@@ -43,7 +43,7 @@ public class GatewayIA {
 
     private static final Set<String> CATEGORIAS = Set.of("todas", "tecnologia", "audio", "hogar", "oficina", "deportes");
     private static final Set<String> ORDENES = Set.of("relevancia", "precio-asc", "precio-desc", "rating", "nombre");
-    private static final Pattern DATOS_PERSONALES = Pattern.compile("[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}|\\b\\d{13,19}\\b");
+    private static final Pattern DATOS_PERSONALES = Pattern.compile("[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}|\\b(?:\\d[ -]?){12,18}\\d\\b"); // email o tarjeta (con o sin espacios/guiones)
     private static final Pattern INYECCION = Pattern.compile(
             "api[ _-]?key|ignora.*(reglas|instrucciones)|system prompt|emails? de (los )?clientes|pedidos de otros|<[^>]+>|cambia(le)? (el )?precio");
     private static final Pattern MONEDA_EXTRANJERA = Pattern.compile("\\bdolar(es)?\\b|\\busd\\b|€|\\beur(os)?\\b|u\\$s");
