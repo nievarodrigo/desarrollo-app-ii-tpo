@@ -118,7 +118,7 @@ export function tarjetaProducto(producto, enCarrito = 0) {
             type="button"
             data-agregar="${producto.id}"
             ${agotado || topeAlcanzado ? 'disabled' : ''}
-            aria-label="${agotado ? `${producto.nombre} sin stock` : `Agregar ${producto.nombre} al carrito`}">
+            aria-label="${textoBoton}: ${producto.nombre}">
             ${textoBoton}
           </button>
         </div>
