@@ -28,7 +28,8 @@ import { tarjetaProducto, detalleProducto } from './componentes/catalogo/present
 import { crearProgresoBusquedaIA } from './componentes/catalogo/presentacion/progreso-busqueda-ia.js';
 import { iniciarCargaCategorias } from './componentes/catalogo/presentacion/carga-categorias.js';
 import { iniciarCarritoView } from './componentes/carrito/presentacion/carrito-view.js';
-import { exigirSesion, iniciarUsuarioView } from './componentes/usuario/presentacion/usuario-view.js';
+import { alPedirPedidos, exigirSesion, iniciarUsuarioView } from './componentes/usuario/presentacion/usuario-view.js';
+import { estadoDePedido } from './componentes/carrito/presentacion/pedido-vista.js';
 import * as usuario from './componentes/usuario/negocio/usuario-service.js';
 import { TEMAS, temaActual, aplicarTema } from './compartido/tema.js';
 import { precio, numero } from './compartido/formato.js';
@@ -36,7 +37,7 @@ import { arteProducto } from './compartido/arte.js';
 import { abrirCapa, cerrarCapa } from './compartido/capa-modal.js';
 import { iniciarMenuMovil } from './compartido/menu-movil.js';
 import { avisar } from './compartido/avisos.js';
-import { ErrorDeRed, hayBackend, publicar } from './compartido/cliente-http.js';
+import { ErrorDeRed, hayBackend, obtener, publicar } from './compartido/cliente-http.js';
 
 /* ------------------------------------------------------------------ */
 /* Estado de la vista de catálogo                                      */
@@ -948,6 +949,22 @@ async function iniciar() {
   /* Los tres componentes se montan acá. Cada uno recibe por parámetro lo que
      necesita del afuera, así ninguno importa al otro. */
   iniciarUsuarioView();
+  /* "Mis pedidos": Usuario muestra, Pedido provee. Se conectan acá para que ninguno importe al otro. */
+  alPedirPedidos(async () => {
+    if (!(await hayBackend())) throw new Error('El historial de pedidos necesita el servidor.');
+    const pedidos = await obtener('pedidos', {}, { requiereSesion: true });
+    return pedidos.map((p) => {
+      const estado = estadoDePedido(p.estado);
+      const unidades = (p.items ?? []).reduce((suma, item) => suma + (item.cantidad ?? 0), 0);
+      return {
+        id: p.id,
+        estado: estado.titulo,
+        tono: estado.tono,
+        total: precio(p.total),
+        productos: `${unidades} ${unidades === 1 ? 'unidad' : 'unidades'}`
+      };
+    });
+  });
   iniciarCarritoView({ alIrAlCatalogo: irAlCatalogo, alExigirSesion: exigirSesion });
   iniciarContador();
   iniciarNewsletter();

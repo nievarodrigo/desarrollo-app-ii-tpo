@@ -24,4 +24,7 @@ public interface PedidoRepository {
 
     /** Pedidos en un estado dado (p. ej. ERROR_ENVIO, para reintentar su publicación). */
     List<Pedido> listarPorEstado(String estado);
+
+    /** Pedidos de un cliente (email), del más nuevo al más viejo, como máximo {@code limite}. */
+    List<Pedido> listarPorCliente(String cliente, int limite);
 }

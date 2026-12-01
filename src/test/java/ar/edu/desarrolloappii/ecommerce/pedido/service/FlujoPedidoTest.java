@@ -5,7 +5,6 @@ import ar.edu.desarrolloappii.ecommerce.pedido.domain.Pedido;
 import ar.edu.desarrolloappii.ecommerce.pedido.domain.SolicitudPedido;
 import ar.edu.desarrolloappii.ecommerce.pedido.domain.TransicionInvalidaException;
 import ar.edu.desarrolloappii.ecommerce.pedido.repository.PedidoEnMemoria;
-import ar.edu.desarrolloappii.ecommerce.seguridad.domain.AccesoDenegadoException;
 import ar.edu.desarrolloappii.ecommerce.seguridad.domain.Identidad;
 import ar.edu.desarrolloappii.ecommerce.seguridad.repository.UsuarioEnMemoria;
 import ar.edu.desarrolloappii.ecommerce.seguridad.service.AuthService;
@@ -184,9 +183,11 @@ class FlujoPedidoTest {
         Identidad otro = ingresar("otro@correo.com", "clave-larga-1");
 
         Pedido p = servicio.crear(unItem(), ana);
-        assertThrows(AccesoDenegadoException.class, () -> servicio.obtener(p.getId(), otro));
-        assertThrows(AccesoDenegadoException.class,
+        // BOLA: ajeno = 404, indistinguible de un id que no existe (nunca el dato)
+        assertThrows(RecursoNoEncontradoException.class, () -> servicio.obtener(p.getId(), otro));
+        assertThrows(RecursoNoEncontradoException.class,
                 () -> servicio.aplicarEvento(p.getId(), EventoPedido.CANCELAR, otro));
+        assertNotEquals("CANCELADO", servicio.obtener(p.getId(), ana).getEstado(), "el ajeno no pudo cancelarlo");
         assertEquals(p.getId(), servicio.obtener(p.getId(), admin).getId());
     }
 

@@ -27,6 +27,10 @@ public class PedidoEntity {
     @Column(length = 320)
     public String cliente;
 
+    /** La pone la base (DEFAULT CURRENT_TIMESTAMP, V4): sirve para ordenar "Mis pedidos". */
+    @Column(name = "creado_en", insertable = false, updatable = false)
+    public java.time.LocalDateTime creadoEn;
+
     @Column(nullable = false, precision = 19, scale = 2)
     public BigDecimal total;
 

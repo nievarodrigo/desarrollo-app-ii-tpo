@@ -50,24 +50,58 @@ function autorizacion() {
 }
 
 /**
- * Pide un JWT al backend con las mismas credenciales del ingreso local. Si no hay
- * backend o la cuenta no existe allá, no es un error: la sesión local sigue andando
- * y las operaciones protegidas del backend responderán 401.
- * @returns {Promise<boolean>} si se obtuvo un token
+ * Pide un JWT al backend. Con servidor, el backend es la fuente de verdad de las cuentas.
+ * @returns {Promise<false|{nombre:string,email:string,rol:string}>} la cuenta del servidor, o
+ *   `false` si no hay backend o las credenciales no valen (mismo resultado para ambos casos de
+ *   credenciales: no se distingue "no existe" de "clave incorrecta").
+ * @throws {ErrorHttp} 429 cuando el servidor bloqueó la cuenta por demasiados intentos.
  */
 export async function ingresarEnBackend(email, clave) {
   if (!(await hayBackend())) return false;
+  let respuesta;
   try {
-    const respuesta = await fetch(new URL('auth/login', baseUrl()), {
+    respuesta = await fetch(new URL('auth/login', baseUrl()), {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, clave })
     });
-    if (!respuesta.ok) { usarToken(null); return false; }
-    usarToken((await respuesta.json()).token);
-    return true;
   } catch {
     return false;
+  }
+  if (respuesta.status === 429) {
+    usarToken(null);
+    throw new ErrorHttp(429, await detalleDe(respuesta, 'Demasiados intentos. Esperá unos minutos y probá de nuevo.'));
+  }
+  if (!respuesta.ok) { usarToken(null); return false; }
+  const cuerpo = await respuesta.json();
+  usarToken(cuerpo.token);
+  return cuerpo.usuario ?? { email, nombre: email, rol: 'CLIENTE' };
+}
+
+/**
+ * Crea la cuenta en el servidor (`POST auth/registro`). El rol no se envía: el backend
+ * siempre crea CLIENTE.
+ * @throws {ErrorHttp} 400 (datos inválidos) o 409 (correo ya registrado) con el detalle del servidor.
+ */
+export async function registrarEnBackend({ nombre, email, clave }) {
+  const url = new URL('auth/registro', baseUrl());
+  const respuesta = await enviar(url, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre, email, clave })
+  });
+  if (!respuesta.ok) {
+    throw new ErrorHttp(respuesta.status, await detalleDe(respuesta, 'No pudimos crear la cuenta.'));
+  }
+  return respuesta.json();
+}
+
+async function detalleDe(respuesta, porDefecto) {
+  try {
+    const problema = await respuesta.json();
+    return problema.detail || problema.error || porDefecto;
+  } catch {
+    return porDefecto;
   }
 }
 

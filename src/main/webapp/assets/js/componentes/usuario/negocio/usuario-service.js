@@ -254,9 +254,13 @@ export function credencialesDeDemo() {
  *
  * @throws {DatosInvalidosError}
  */
-export async function registrar({ nombre, email, clave } = {}) {
-  await asegurarSemilla();
-
+/**
+ * Validación de formato del registro, compartida por el modo local y el modo con servidor
+ * (el backend vuelve a validar: el front sólo ahorra un viaje y da el mensaje en el campo).
+ * @throws {DatosInvalidosError}
+ * @returns {{nombre: string, email: string, clave: string}} los datos normalizados
+ */
+export function validarRegistro({ nombre, email, clave } = {}) {
   const nombreLimpio = String(nombre ?? '').trim();
   const emailLimpio = String(email ?? '').trim().toLowerCase();
 
@@ -269,6 +273,25 @@ export async function registrar({ nombre, email, clave } = {}) {
   if (String(clave ?? '').length < CLAVE_MINIMA) {
     throw new DatosInvalidosError(`La contraseña necesita al menos ${CLAVE_MINIMA} caracteres.`, 'clave');
   }
+  return { nombre: nombreLimpio, email: emailLimpio, clave: String(clave) };
+}
+
+/**
+ * Abre la sesión con la cuenta que devolvió el servidor al ingresar (modo con backend).
+ * El rol sale de la respuesta del servidor, que lo firmó en el JWT: no lo elige el usuario.
+ */
+export function abrirSesionDelServidor({ nombre, email, rol } = {}) {
+  if (!Object.values(ROLES).includes(rol)) {
+    throw new DatosInvalidosError(`Rol desconocido: ${rol}`, 'rol');
+  }
+  abrirSesion({ nombre: String(nombre || email), email: String(email).toLowerCase(), rol });
+  return sesionActual();
+}
+
+export async function registrar(datos = {}) {
+  await asegurarSemilla();
+
+  const { nombre: nombreLimpio, email: emailLimpio, clave } = validarRegistro(datos);
   if (repositorio.buscarPorEmail(emailLimpio)) {
     throw new DatosInvalidosError('Ya existe una cuenta con ese correo.', 'email');
   }

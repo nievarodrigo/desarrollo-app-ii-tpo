@@ -53,4 +53,15 @@ public class PedidoJpa implements PedidoRepository {
                 .map(PedidoMapper::dominio)
                 .toList();
     }
+
+    /** "Mis pedidos": filtra por dueño en la consulta (nunca trae pedidos ajenos a memoria). */
+    public List<Pedido> listarPorCliente(String cliente, int limite) {
+        return em.createQuery("select p from PedidoEntity p where lower(p.cliente) = lower(:cliente) "
+                        + "order by p.creadoEn desc, p.id", PedidoEntity.class)
+                .setParameter("cliente", cliente)
+                .setMaxResults(limite)
+                .getResultStream()
+                .map(PedidoMapper::dominio)
+                .toList();
+    }
 }

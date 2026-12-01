@@ -8,7 +8,6 @@ import ar.edu.desarrolloappii.ecommerce.pedido.domain.PedidoConfirmado;
 import ar.edu.desarrolloappii.ecommerce.pedido.domain.SolicitudPedido;
 import ar.edu.desarrolloappii.ecommerce.pedido.domain.TransicionInvalidaException;
 import ar.edu.desarrolloappii.ecommerce.pedido.repository.PedidoRepository;
-import ar.edu.desarrolloappii.ecommerce.seguridad.domain.AccesoDenegadoException;
 import ar.edu.desarrolloappii.ecommerce.seguridad.domain.Identidad;
 import ar.edu.desarrolloappii.ecommerce.seguridad.domain.Rol;
 import ar.edu.desarrolloappii.ecommerce.shared.exception.RecursoNoEncontradoException;
@@ -113,6 +112,14 @@ public class PedidoService {
         return visiblePara(id, solicitante);
     }
 
+    /** Tope de "Mis pedidos": evita respuestas sin límite (OWASP API4, consumo de recursos). */
+    static final int MAXIMO_HISTORIAL = 50;
+
+    /** "Mis pedidos": SIEMPRE los del solicitante (sale del JWT), también para un ADMIN. */
+    public List<Pedido> listarDe(Identidad solicitante) {
+        return repositorio.listarPorCliente(solicitante.email(), MAXIMO_HISTORIAL);
+    }
+
     /** Aplica un evento de negocio. Si el estado actual no lo acepta, State lanza TransicionInvalidaException (409). */
     public Pedido aplicarEvento(String id, EventoPedido evento, Identidad solicitante) {
         Pedido anterior = visiblePara(id, solicitante);
@@ -142,8 +149,11 @@ public class PedidoService {
         Pedido pedido = repositorio.obtener(id);
         if (pedido == null) throw noExiste(id);
         boolean esDuenio = solicitante.email().equalsIgnoreCase(pedido.getCliente());
+        // BOLA/IDOR: el pedido ajeno responde igual que uno inexistente (404), así no se puede
+        // averiguar qué ids existen probando (OWASP API1). El intento queda en el log del servidor.
         if (solicitante.rol() != Rol.ADMIN && !esDuenio) {
-            throw new AccesoDenegadoException("Ese pedido pertenece a otro cliente.");
+            LOG.warning(() -> "Acceso a pedido ajeno bloqueado (" + id + ")");
+            throw noExiste(id);
         }
         return pedido;
     }

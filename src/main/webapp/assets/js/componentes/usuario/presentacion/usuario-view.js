@@ -18,6 +18,7 @@ import {
   AccesoDenegadoError,
   DatosInvalidosError,
   NoAutenticadoError,
+  abrirSesionDelServidor,
   alCambiarSesion,
   asegurarSemilla,
   cambiarRol,
@@ -27,11 +28,12 @@ import {
   listarUsuarios,
   puede,
   registrar,
+  validarRegistro,
   sesionActual
 } from '../negocio/usuario-service.js';
 import { abrirCapa, cerrarCapa } from '../../../compartido/capa-modal.js';
 import { avisar } from '../../../compartido/avisos.js';
-import { hayBackend, ingresarEnBackend, usarToken } from '../../../compartido/cliente-http.js';
+import { ErrorHttp, hayBackend, ingresarEnBackend, registrarEnBackend, usarToken } from '../../../compartido/cliente-http.js';
 
 const panelCuenta = document.querySelector('[data-cuenta-panel]');
 const botonCuenta = document.querySelector('[data-cuenta-boton]');
@@ -48,6 +50,13 @@ const ICONO_CERRAR =
  * "no sé quién sos" que "sé quién sos y no te alcanza", y el usuario merece
  * saber cuál de las dos le pasó.
  */
+/** Errores HTTP del registro/ingreso (400, 409, 429) → mensaje en el formulario, con su campo si se deduce. */
+function comoDatosInvalidos(error) {
+  if (!(error instanceof ErrorHttp)) return error;
+  const campo = error.estado === 409 ? 'email' : null;
+  return new DatosInvalidosError(error.message, campo);
+}
+
 function mensajeDeError(error) {
   if (error instanceof NoAutenticadoError) return { texto: error.message, tono: 'alerta' };
   if (error instanceof AccesoDenegadoError) return { texto: error.message, tono: 'error' };
@@ -305,6 +314,57 @@ export function abrirRegistro(disparador) {
   mostrar(vistaRegistro(), disparador);
 }
 
+/* ------------------------------------------------------------------ */
+/* Mis pedidos                                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Los pedidos son de otro componente (Pedido/Carrito): este módulo no sabe pedirlos ni
+ * traducir sus estados. main.js, la raíz de composición, registra quién los provee ya
+ * listos para mostrar: [{ id, estado, tono, total, productos }].
+ */
+let proveedorDePedidos = null;
+export function alPedirPedidos(proveedor) { proveedorDePedidos = proveedor; }
+
+export function vistaPedidos(pedidos) {
+  const filas = pedidos.map((p) => `
+              <tr>
+                <td><code class="cuenta__email">${escaparHtml(p.id.slice(0, 8))}</code></td>
+                <td>${escaparHtml(p.productos)}</td>
+                <td>${escaparHtml(p.total)}</td>
+                <td><span class="cuenta__estado" data-tono="${escaparHtml(p.tono)}">${escaparHtml(p.estado)}</span></td>
+              </tr>`).join('');
+  return `
+    <div class="cuenta">
+      ${encabezado('Mis pedidos', pedidos.length
+        ? `Tus últimos ${pedidos.length === 1 ? 'pedido' : `${pedidos.length} pedidos`}, del más nuevo al más viejo`
+        : 'Todavía no hiciste ningún pedido')}
+      ${pedidos.length ? `
+      <div class="cuenta__tabla-marco">
+        <table class="cuenta__tabla">
+          <caption class="visualmente-oculto">Pedidos de tu cuenta y su estado</caption>
+          <thead>
+            <tr><th scope="col">Pedido</th><th scope="col">Productos</th><th scope="col">Total</th><th scope="col">Estado</th></tr>
+          </thead>
+          <tbody>${filas}
+          </tbody>
+        </table>
+      </div>` : '<p class="cuenta__nota">Cuando confirmes una compra, la vas a ver acá con su estado.</p>'}
+    </div>`;
+}
+
+export async function abrirPedidos(disparador) {
+  if (!sesionActual()) { abrirIngreso(disparador); return; }
+  if (!proveedorDePedidos) { avisar('El historial de pedidos necesita el servidor.', 'alerta'); return; }
+  try {
+    mostrar(vistaPedidos(await proveedorDePedidos()), disparador, 'pedidos');
+  } catch (error) {
+    // 401: el cliente HTTP ya avisó la sesión vencida y abrió el ingreso.
+    if (error?.estado === 401) return;
+    avisar(error?.message || 'No pudimos traer tus pedidos. Probá de nuevo.', 'error');
+  }
+}
+
 export function abrirAdmin(disparador) {
   try {
     mostrar(vistaAdmin(), disparador, 'admin');
@@ -342,33 +402,35 @@ async function enviar(formulario) {
   boton.textContent = tipo === 'ingresar' ? 'Verificando…' : 'Creando la cuenta…';
 
   try {
-    const sesion =
-      tipo === 'ingresar'
-        ? await ingresar(
-            formulario.querySelector('#ingreso-email').value,
-            formulario.querySelector('#ingreso-clave').value
-          )
-        : await registrar({
-            nombre: formulario.querySelector('#registro-nombre').value,
-            email: formulario.querySelector('#registro-email').value,
-            clave: formulario.querySelector('#registro-clave').value
-          });
-
-    // Con WildFly, la misma sesión pide su JWT para las operaciones protegidas (comprar).
-    // Las cuentas creadas sólo en el navegador no existen en el backend: ahí no hay token.
     const email = formulario.querySelector(tipo === 'ingresar' ? '#ingreso-email' : '#registro-email').value;
     const clave = formulario.querySelector(tipo === 'ingresar' ? '#ingreso-clave' : '#registro-clave').value;
-    const conToken = await ingresarEnBackend(email, clave);
-    const sinServidor = !conToken && (await hayBackend());
+    let sesion;
+
+    if (await hayBackend()) {
+      // Con WildFly, las cuentas viven en el servidor: registro e ingreso van a la API y la
+      // sesión del front se abre con la cuenta que devuelve el login (JWT incluido).
+      if (tipo !== 'ingresar') {
+        const datos = validarRegistro({
+          nombre: formulario.querySelector('#registro-nombre').value, email, clave
+        });
+        await registrarEnBackend(datos).catch((error) => { throw comoDatosInvalidos(error); });
+      }
+      const cuenta = await ingresarEnBackend(email, clave).catch((error) => { throw comoDatosInvalidos(error); });
+      if (!cuenta) throw new DatosInvalidosError('Correo o contraseña incorrectos.', 'clave');
+      sesion = abrirSesionDelServidor(cuenta);
+    } else {
+      // Sin servidor (sitio estático): cuentas en el navegador, como en el prototipo.
+      sesion = tipo === 'ingresar'
+        ? await ingresar(email, clave)
+        : await registrar({ nombre: formulario.querySelector('#registro-nombre').value, email, clave });
+    }
 
     cerrarCapa();
     avisar(
       tipo === 'ingresar'
         ? `Hola de nuevo, ${sesion.nombre.split(' ')[0]}. Rol ${sesion.rol}.`
-        : sinServidor
-          ? 'Cuenta creada en este navegador. Para comprar en esta demo usá una cuenta de prueba: el servidor todavía no registra cuentas nuevas.'
-          : `Cuenta creada. Ya estás dentro con rol ${sesion.rol}.`,
-      sinServidor && tipo !== 'ingresar' ? 'alerta' : 'ok'
+        : `Cuenta creada. Ya estás dentro con rol ${sesion.rol}.`,
+      'ok'
     );
   } catch (error) {
     const { texto, tono } = mensajeDeError(error);
@@ -427,7 +489,7 @@ export function iniciarUsuarioView() {
       usarToken(null);
       avisar(`Cerraste la sesión${nombre ? `, ${nombre}` : ''}. Tu carrito queda guardado.`, 'alerta');
     } else if (accion === 'pedidos') {
-      avisar('El historial de pedidos llega con el componente Pedido.', 'alerta');
+      abrirPedidos(disparador);
     }
   });
 

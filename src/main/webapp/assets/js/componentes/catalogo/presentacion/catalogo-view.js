@@ -15,9 +15,13 @@ import { arteProducto } from '../../../compartido/arte.js';
 
 const STOCK_BAJO = 5;
 
+/*
+ * El relleno va en pasos de media estrella con una clase (puntaje__relleno--0 … --100) y no con
+ * style="width:…": la Content-Security-Policy no permite estilos en línea (style-src sin 'unsafe-inline').
+ */
 export function estrellas(rating) {
-  const porcentaje = Math.max(0, Math.min(100, (rating / 5) * 100));
-  return `<span class="puntaje__estrellas" aria-hidden="true">★★★★★<span style="width:${porcentaje}%">★★★★★</span></span>`;
+  const medias = Math.round(Math.max(0, Math.min(5, Number(rating) || 0)) * 2);
+  return `<span class="puntaje__estrellas" aria-hidden="true">★★★★★<span class="puntaje__relleno--${medias * 10}">★★★★★</span></span>`;
 }
 
 function puntaje(producto) {

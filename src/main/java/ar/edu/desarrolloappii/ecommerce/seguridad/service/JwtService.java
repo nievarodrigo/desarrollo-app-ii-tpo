@@ -48,7 +48,7 @@ public class JwtService {
 
     @PostConstruct
     void iniciar() {
-        configurar(claveDeConfiguracion(), Duration.ofMinutes(30), Clock.systemUTC());
+        configurar(claveDeConfiguracion(), Duration.ofMinutes(15), Clock.systemUTC());
     }
 
     public JwtService(byte[] clave, Duration vida, Clock reloj) {

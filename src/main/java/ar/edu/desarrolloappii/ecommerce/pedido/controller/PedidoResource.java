@@ -77,6 +77,13 @@ public class PedidoResource {
         }
     }
 
+    /** "Mis pedidos": los del usuario del token, del más nuevo al más viejo (máx. 50). Sin parámetros: no hay id que adivinar. */
+    @GET
+    @RolesAllowed({"CLIENTE", "ADMIN"})
+    public java.util.List<Pedido> misPedidos() {
+        return servicio.listarDe(AutenticacionFilter.identidadDe(seguridad));
+    }
+
     /** Con {@code If-None-Match} igual al ETag actual responde 304 sin cuerpo. */
     @GET
     @Path("/{id}")

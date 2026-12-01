@@ -34,3 +34,13 @@ test('el padrón de admin también escapa los nombres registrados', async () => 
   assert.ok(caja.innerHTML.includes('&lt;b&gt;PRUEBA&lt;/b&gt;'));
   assert.ok(!caja.innerHTML.includes('<b>PRUEBA</b>'));
 });
+
+test('Mis pedidos: lista escapada y estado vacío', async () => {
+  const { vistaPedidos } = await import('../../main/webapp/assets/js/componentes/usuario/presentacion/usuario-view.js');
+  const html = vistaPedidos([{ id: 'abcdef12-3456', estado: 'Pedido procesado', tono: 'ok', total: '$ 10.000', productos: '<b>2</b> unidades' }]);
+  assert.match(html, /Mis pedidos/);
+  assert.match(html, /abcdef12/);
+  assert.doesNotMatch(html, /<b>2<\/b>/, 'escapa HTML que venga en los datos');
+  assert.match(html, /&lt;b&gt;2/);
+  assert.match(vistaPedidos([]), /Todavía no hiciste ningún pedido/);
+});
