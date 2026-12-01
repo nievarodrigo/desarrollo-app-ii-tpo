@@ -10,7 +10,8 @@ info:
     - **Errores en Problem Details** (RFC 9457, `application/problem+json`) para TODA respuesta 4xx/5xx.
     - **Idempotency-Key** obligatoria en `POST /pedidos`.
     - **ETag** en las respuestas de lectura: `If-None-Match` → 304; `If-Match` desactualizado → 412.
-    - Autenticación con **JWT** (HS256, 30 min) en `Authorization: Bearer`.
+    - Autenticación con **JWT** (HS256, 15 min) en `Authorization: Bearer`.
+    - Un pedido ajeno responde **404** (igual que uno inexistente): no se revela qué ids existen (BOLA).
 servers:
   - url: http://localhost:8080/ecommerce/api/v1
     description: WildFly local (./scripts/levantar-wildfly.sh)
@@ -193,6 +194,20 @@ paths:
         '404': { $ref: '#/components/responses/NoEncontrado' }
 
   /pedidos:
+    get:
+      tags: [Pedidos]
+      summary: Mis pedidos (los del usuario del token, del más nuevo al más viejo, máx. 50)
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Pedidos del usuario autenticado (nunca de otro)
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/Pedido' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
     post:
       tags: [Pedidos]
       summary: Crear un pedido (se procesa por cola JMS)
@@ -368,6 +383,30 @@ paths:
                     cuerpo: { type: string, description: 'Recortado a 500 caracteres' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/AccesoDenegado' }
+
+  /admin/mensajeria/dlq/{idMensaje}/reprocesar:
+    post:
+      tags: [Administración]
+      summary: Reprocesar un mensaje de la DLQ (republica el pedido si todavía espera procesamiento)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: idMensaje, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Pedido republicado; el mensaje sale de la DLQ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  idMensaje: { type: string }
+                  pedido: { type: string }
+                  estado: { type: string }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ContenidoNoProcesable' }
 
   /admin/mensajeria/reenviar:
     post:

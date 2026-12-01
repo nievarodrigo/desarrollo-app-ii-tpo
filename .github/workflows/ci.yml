@@ -1,97 +1,234 @@
-# Pipeline de integración continua de GOMARKET.
-# Corre en cada push y pull request: compila, ejecuta los tests de Java y de
-# JavaScript, genera el reporte de cobertura (JaCoCo + node --test) y lo publica
-# como artefacto y en el resumen del job.
+# Pipeline de integración continua de GOMARKET (criterios de testing, G3).
+#
+# Jobs en paralelo (tiempo total objetivo < 15 min):
+#   backend      compila, tests unitarios/integración con H2, umbral de cobertura de negocio (JaCoCo) y mutation testing (PIT)
+#   frontend     tests de JavaScript con cobertura (node --test)
+#   sonarqube    análisis estático con SonarQube (servicio efímero) y Quality Gate obligatorio
+#   seguridad    secretos en TODO el historial (gitleaks) y dependencias con CVE altas/críticas (Trivy)
+#   sistema      arranque desde cero con ./scripts/levantar.sh (G1) + API (Newman) + contrato (Schemathesis)
+#                + E2E y accesibilidad (Playwright/axe) + resiliencia (kill -9 del broker) + carga (k6)
+#   zap          escaneo OWASP ZAP baseline + activo autenticado sobre la API (0 alertas High)
+#   docker       docker compose up --build y healthcheck (alternativa de arranque)
 name: CI
 
 on:
   push:
     branches: [main, "entrega-*"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      carga_completa:
+        description: "Correr k6 completo (50 VU × 5 min) en vez del humo"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: "17"
+
 jobs:
   backend:
-    name: Backend (Java 17 · Maven · JaCoCo)
+    name: Backend (tests · JaCoCo ≥80/70 · PIT ≥60)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: maven
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
 
-      - name: Compilar, testear y medir cobertura
+      - name: Compilar, testear y verificar el umbral de cobertura de negocio
         run: ./mvnw -B verify
 
-      - name: Resumen de cobertura
+      - name: Mutation testing (PIT, umbral 60 %)
+        run: ./mvnw -B -q org.pitest:pitest-maven:mutationCoverage
+
+      - name: Resumen
         if: always()
         run: |
-          if [ -f target/site/jacoco/jacoco.csv ]; then
-            python3 scripts/ci/resumen_cobertura.py >> "$GITHUB_STEP_SUMMARY"
-          fi
+          [ -f target/site/jacoco/jacoco.csv ] && python3 scripts/ci/resumen_cobertura.py >> "$GITHUB_STEP_SUMMARY" || true
+          [ -f target/pit-reports/mutations.xml ] && python3 scripts/ci/resumen_mutaciones.py >> "$GITHUB_STEP_SUMMARY" || true
+          [ -f target/eval-ia.md ] && cat target/eval-ia.md >> "$GITHUB_STEP_SUMMARY" || true
 
-      - name: Resultado del eval set de IA
-        if: always()
-        run: |
-          if [ -f target/eval-ia.md ]; then cat target/eval-ia.md >> "$GITHUB_STEP_SUMMARY"; fi
-
-      - name: Publicar reporte de cobertura
+      - name: Publicar reportes
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cobertura-java
-          path: target/site/jacoco/
-
-      - name: Publicar eval set de IA
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: eval-ia
-          path: target/eval-ia.md
-
-      - name: Publicar resultados de tests
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tests-java
-          path: target/surefire-reports/
+          name: reportes-backend
+          path: |
+            target/site/jacoco/
+            target/pit-reports/
+            target/surefire-reports/
+            target/eval-ia.md
 
       - name: Publicar el WAR
         uses: actions/upload-artifact@v4
-        with:
-          name: ecommerce-war
-          path: target/ecommerce.war
+        with: { name: ecommerce-war, path: target/ecommerce.war }
 
   frontend:
     name: Frontend (node --test)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
+        with: { node-version: "22" }
       - name: Tests de JavaScript con cobertura
-        shell: bash   # activa pipefail: si node --test falla, el paso falla aunque después venga tee
+        shell: bash
         run: |
           node --test --experimental-test-coverage src/test/js/*.test.mjs | tee cobertura-js.txt
-          {
-            echo "## Cobertura de tests de JavaScript (parcial)"
-            echo '```'
-            grep -E "^# (tests|pass|fail)|all files|file  " cobertura-js.txt || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          { echo "## Tests de JavaScript"; echo '```'; grep -E "^# (tests|pass|fail)|all files" cobertura-js.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publicar reporte
+  sonarqube:
+    name: Análisis estático (SonarQube · Quality Gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      sonarqube:
+        image: sonarqube:26.10.0.133078-community
+        ports: ["9000:9000"]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+
+      - name: Esperar SonarQube y crear el Quality Gate de la cátedra
+        id: sonar
+        run: ./scripts/ci/preparar-sonarqube.sh
+
+      - name: Compilar, testear y analizar (falla si el Quality Gate no pasa)
+        run: >
+          ./mvnw -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
+          -Dsonar.host.url=http://localhost:9000
+          -Dsonar.token=${{ steps.sonar.outputs.token }}
+          -Dsonar.projectKey=gomarket
+          -Dsonar.projectName=GOMARKET
+          -Dsonar.qualitygate.wait=true
+          -Dsonar.qualitygate.timeout=600
+
+      - name: Resumen del Quality Gate
+        if: always()
+        run: ./scripts/ci/resumen-sonarqube.sh "${{ steps.sonar.outputs.token }}" >> "$GITHUB_STEP_SUMMARY" || true
+
+  seguridad:
+    name: Secretos (gitleaks) y dependencias (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # TODO el historial: G6 pide ningún secreto en ningún commit
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+
+      - name: gitleaks sobre todo el historial
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --redact --verbose --report-format json --report-path gitleaks.json .
+          echo "## gitleaks: $(git rev-list --all --count) commits revisados, 0 secretos" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Empaquetar el WAR (para escanear las dependencias reales)
+        run: ./mvnw -B -q -DskipTests package
+
+      - name: Trivy (CVE altas y críticas en dependencias)
+        run: |
+          curl -fsSL https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz | tar xz trivy
+          ./trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 --format table pom.xml target/ecommerce.war | tee trivy.txt
+          { echo "## Trivy"; echo '```'; tail -20 trivy.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: reportes-seguridad, path: "gitleaks.json\ntrivy.txt" }
+
+  sistema:
+    name: Sistema completo (G1 + Newman + contrato + E2E + resiliencia + k6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: e2e/package-lock.json }
+
+      # G1: SIN setup-java a propósito. levantar.sh baja JDK 17 y WildFly 41 como en una máquina limpia.
+      - name: Arranque desde cero con un solo comando (./scripts/levantar.sh)
+        run: |
+          inicio=$(date +%s)
+          ./scripts/levantar.sh > wildfly.log 2>&1 &
+          for i in $(seq 1 300); do curl -sf localhost:8080/ecommerce/api/v1/salud && break; sleep 2; done
+          curl -sf localhost:8080/ecommerce/api/v1/salud
+          echo "## G1: sistema arriba en $(( $(date +%s) - inicio )) s desde un runner limpio" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dependencias de pruebas (Newman, Playwright, Schemathesis, k6)
+        run: |
+          cd e2e && npm ci && npx playwright install --with-deps chromium && cd ..
+          pipx install schemathesis==4.34.4
+          curl -fsSL https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz | tar xz --strip-components=1 -C /usr/local/bin k6-v2.4.0-linux-amd64/k6
+
+      - name: API — todos los endpoints con éxito y error (Newman)
+        run: e2e/node_modules/.bin/newman run api/GOMARKET.postman_collection.json --reporters cli,junit --reporter-junit-export reportes/newman.xml
+
+      - name: Contrato — respuestas validadas contra el OpenAPI (Schemathesis)
+        run: ./scripts/pruebas/contrato.sh
+
+      - name: E2E y accesibilidad (Playwright + axe, 360/768/1280 px)
+        run: cd e2e && npx playwright test
+
+      - name: Resiliencia — kill -9 del broker con pedidos en vuelo, mensaje veneno → DLQ
+        run: ./scripts/pruebas/resiliencia.sh
+
+      - name: Carga (k6)
+        run: |
+          if [ "${{ inputs.carga_completa }}" = "true" ]; then k6 run carga/carga.js; else k6 run -e VUS=20 -e DURACION=45s carga/carga.js; fi
+
+      - name: Publicar reportes y log del servidor
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cobertura-js
-          path: cobertura-js.txt
+          name: reportes-sistema
+          path: |
+            reportes/
+            e2e/reporte/
+            carga/resultado.json
+            wildfly.log
+
+  zap:
+    name: OWASP ZAP (baseline + activo autenticado)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Levantar el sistema
+        run: |
+          GOMARKET_BIND=0.0.0.0 ./scripts/levantar.sh > wildfly.log 2>&1 &
+          for i in $(seq 1 300); do curl -sf localhost:8080/ecommerce/api/v1/salud && break; sleep 2; done
+      - name: Escaneo ZAP
+        run: ./scripts/pruebas/zap.sh
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: reportes-zap, path: reportes/zap/ }
+
+  docker:
+    name: Docker (compose up + healthcheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose up --build
+        run: |
+          docker compose up --build -d
+          for i in $(seq 1 120); do curl -sf localhost:8080/ecommerce/api/v1/salud && break; sleep 3; done
+          curl -sf localhost:8080/ecommerce/api/v1/salud
+          curl -sf "localhost:8080/ecommerce/api/v1/productos?categoria=audio" | head -c 200
+      - name: Logs
+        if: always()
+        run: docker compose logs --tail=200
