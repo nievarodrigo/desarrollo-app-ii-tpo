@@ -21,3 +21,6 @@ __pycache__/
 
 # Secretos locales generados por los scripts (nunca se versionan)
 .secretos/
+
+# JDK y WildFly que baja scripts/levantar.sh en una máquina limpia
+.herramientas/
