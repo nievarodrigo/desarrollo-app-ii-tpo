@@ -260,14 +260,14 @@ Tipos: **positivo** (camino feliz), **negativo** (entrada inválida, permiso ins
 
 ## 5. Informe de ejecución
 
-Ejecución en GitHub Actions sobre la rama `entrega-final` (run 46935113008 y anteriores del 02/12) y la misma suite en local. El run definitivo será el del tag `v1.0-final`. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código, con resultados idénticos (291/0/0 y 110/0). El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
+Ejecución en GitHub Actions sobre la rama `entrega-final` (run 46979782321 y anteriores del 02/12) y la misma suite en local. El run definitivo será el del tag `v1.0-final`. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código, con resultados idénticos (291/0/0 y 110/0). El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
 
 ### 5.1 Totales por nivel
 
 | Nivel | Ejecutados | Pasados | Fallados | Bloqueados | Tiempo (CI) |
 |---|---|---|---|---|---|
 | Unitario + integración backend (JUnit 5, H2 real) | 305 | 305 | 0 | 0 | ≈ 40 s |
-| Mutación (PIT, *.domain + *.service) | 621 mutantes | 524 muertos | 97 sobreviven o sin cobertura | 0 | ≈ 4,5 min |
+| Mutación (PIT, *.domain + *.service) | 645 mutantes | 547 muertos | 98 sobreviven o sin cobertura | 0 | ≈ 4,5 min |
 | Unitario front (`node --test`) | 110 | 110 | 0 | 0 | ≈ 5 s |
 | API (Newman) | 75 requests / 150 aserciones | 150 | 0 | 0 | ≈ 20 s |
 | Contrato (Schemathesis) | 957 casos generados | 957 | 0 | 0 | ≈ 10 s |
@@ -285,15 +285,15 @@ Criterios de aceptación: **38 de 38 ejecutados y pasados (100 %)**, en las 9 HU
 
 | Alcance | Líneas | Ramas | Umbral |
 |---|---|---|---|
-| **Capa de negocio/dominio** (`*.domain` + `*.service`) | **90,8 %** | **80,1 %** | ≥ 80 % / ≥ 70 % — `jacoco:check` falla el build si baja |
-| Total del backend (incluye controllers y DTO) | 76,2 % | 69,5 % | informativo |
-| Front (JavaScript) | 83,2 % | 90,8 % | informativo |
+| **Capa de negocio/dominio** (`*.domain` + `*.service`) | **90,5 %** | **80,1 %** | ≥ 80 % / ≥ 70 % — `jacoco:check` falla el build si baja |
+| Total del backend (incluye controllers y DTO) | 76,3 % | 70,0 % | informativo |
+| Front (JavaScript) | 83,2 % | 90,5 % | informativo |
 
 Los controllers JAX-RS se ejercitan contra el servidor real (Newman, Schemathesis y E2E), no con tests unitarios, y por eso bajan el total.
 
 ### 5.3 Mutation testing
 
-PIT 1.17.4 sobre `*.domain` y `*.service`: **621 mutantes, 524 muertos → mutation score 84 %** (umbral 60 %) y *test strength* 91 %. Los que sobreviven son sobre todo mensajes de log y valores por defecto de constructores para CDI.
+PIT 1.17.4 sobre `*.domain` y `*.service`: **645 mutantes, 547 muertos → mutation score 85 %** (umbral 60 %) y *test strength* 91 %. Los que sobreviven son sobre todo mensajes de log y valores por defecto de constructores para CDI.
 
 **Ensayo de la verificación en vivo** (la cátedra cambia el código y pide correr la suite). Lo hicimos nosotros antes de la entrega, a mano, uno por uno:
 
