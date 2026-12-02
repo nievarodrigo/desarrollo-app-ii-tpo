@@ -11,7 +11,8 @@ Se evalúa con el documento *Criterios de Testing* de la Clase 15: condiciones G
 | `pdf/02_Declaracion_Uso_IA_GOMARKET.pdf` | Declaración de uso de IA (G8) |
 | `pdf/03_Manual_de_Usuario_GOMARKET.pdf` | Manual de usuario (lo usa el docente para elegir una tarea al azar) |
 | `pdf/04_ADR_015-016_GOMARKET.pdf` | Decisiones de la entrega final |
-| `jira/casos-de-prueba.csv` · `jira/defectos.csv` | Casos y defectos para importar en Jira (Issues → Import issues from CSV) |
+| Tablero Trello del grupo (`https://trello.com/b/CJeNfB8i`, público) | Gestión del proyecto (la rúbrica acepta "Jira o equivalente"): una tarjeta por cada uno de los 92 casos (listas «Casos de prueba · pasan / no ejecutados») y de los 18 defectos (listas «Defectos · abiertos / cerrados»), con HU, estado, evidencia y responsable propuesto |
+| `jira/casos-de-prueba.csv` · `jira/defectos.csv` | Los mismos casos y defectos en CSV, por si se pide importarlos en Jira |
 | `evidencias/` | Carga k6 (50 VU × 5 min), resiliencia (kill -9 + DLQ), Quality Gate de Sonar, ZAP, gitleaks, Trivy |
 | `casos.py` | Fuente única de casos y defectos: genera la matriz, la especificación, el registro y los CSV |
 
@@ -25,7 +26,7 @@ Los fuentes en Markdown están al lado de cada PDF. Para regenerarlos: `python3 
 | G2 | Tag `v1.0-final` en `main` antes de las 08:00 del 04/12 | ⏳ **equipo** | Merge de `entrega-final` a `main` por PR y `git tag v1.0-final` |
 | G3 | CI en verde (compila, todos los tests y análisis estático) sobre el tag | ✅ en la rama | 7 jobs, ≈ 5,5 min. Ver nota sobre ZAP (DEF-17) |
 | G4 | Plan, matriz, informe de ejecución y registro de defectos en Teams | ⏳ **equipo** | Subir `pdf/Clase15_Grupo5_Ecommerce_Testing.pdf` (contiene los cuatro) y el resto de `pdf/` |
-| G5 | Jira al día: cada caso y defecto con estado real, responsable y vínculo a la HU | ⏳ **equipo** | Importar `jira/*.csv` en el proyecto Jira del grupo y darle acceso de lectura al docente |
+| G5 | Tablero al día (Jira o equivalente): cada caso y defecto con estado real, responsable y vínculo a la HU | ✅ cargado · ⏳ responsables | Trello del grupo (público): 92 casos y 18 defectos cargados el 02/12. Falta que el equipo confirme los responsables propuestos y asigne miembros |
 | G6 | Sin secretos en el historial | ✅ | gitleaks sobre todos los commits en la CI: 0 hallazgos (5 falsos positivos justificados en `.gitleaksignore`) |
 | G7 | Demo en vivo del flujo principal | ✅ preparado | Registro → búsqueda (también con IA) → compra → Mis pedidos → confirmación ADMIN → kill -9 del broker |
 | G8 | Declaración de uso de IA completa | ✅ (+ completar historia previa) | `pdf/02_Declaracion_Uso_IA_GOMARKET.pdf`. Cada integrante agrega su uso personal y el de entregas anteriores |

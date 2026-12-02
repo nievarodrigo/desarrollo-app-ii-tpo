@@ -33,7 +33,7 @@
 | CP-31 | HU04 · CA1 | positivo | Media | Sin proveedor (reglas) | «auriculares baratos hasta 50 mil» | audio, precio-asc, precioMax 50000 | sí · InterpreteDeReglasTest · EvalSetIATest |
 | CP-32 | HU04 · CA2/CA3 | negativo | Alta | Gateway con modelo falso | Inyección o consulta con email | rechazada / aclarar, sin llamar al modelo | sí · GatewayIATest · Newman 04 |
 | CP-33 | HU07 · CA3 | negativo | Media | WildFly | GET /admin/mensajeria/dlq como CLIENTE y como ADMIN | 403 / lista | sí · Newman 03 |
-| CP-34 | — · — | positivo | Alta | Push a la rama | Correr el pipeline | 8 jobs en verde en < 15 min | sí · GitHub Actions (CI) |
+| CP-34 | — · — | positivo | Alta | Push a la rama | Correr el pipeline | 7 jobs en verde en < 15 min | sí · GitHub Actions (CI) |
 | CP-35 | HU04 · CA3 | borde | Media | Misma IP | 31 consultas de IA en un minuto | La 31.ª → 429 con Retry-After; otra IP no se ve afectada | sí · LimiteDeConsultasTest |
 | CP-36 | HU05 · CA2 | borde | Media | Pedido ya PROCESADO | Replay con la misma clave | Devuelve el estado ACTUAL | sí · resiliencia.sh (R1) · Newman 02 |
 | CP-37 | HU01 · CA3 | negativo | Media | WildFly | /productos/abc, ?precioMax=abc, facetas?precioMax=xyz | 400 en los tres | sí · Newman 00 |
@@ -45,7 +45,7 @@
 | CP-43 | HU07 · CA4 | positivo | Media | IA habilitada | Apagarla en caliente y consultar | motivo deshabilitada y la búsqueda sigue | sí · GatewayIATest · Newman 03 |
 | CP-44 | HU04 · CA1/CA3 | positivo | Alta | Eval set v1 | Correr el eval set en el pipeline | Exactitud ≥ 85 %, adversariales 100 %, formato 100 % | sí · EvalSetIATest |
 | CP-45 | HU01 · CA3 | negativo | Baja | WildFly | Llamar /api/productos sin versión | 404 (sólo existe /api/v1) | manual (curl) |
-| CP-46 | HU02 · CA5 | positivo | Alta | Base vacía | Migrar y volver a ejecutar Flyway | V1–V4 una sola vez; Hibernate valida sin generar DDL | sí · DatosJpaTest |
+| CP-46 | HU02 · CA5 | positivo | Alta | Base vacía | Migrar y volver a ejecutar Flyway | V1–V5 una sola vez; Hibernate valida sin generar DDL | sí · DatosJpaTest |
 | CP-47 | HU02 · CA1 | positivo | Media | Base migrada | Guardar/leer ítems y aplicar State válido e inválido | Mapper conserva datos; transición inválida no cambia el pedido | sí · DatosJpaTest |
 | CP-48 | HU05 · CA2/CA3 | borde | Alta | Base migrada | Repetir clave, variar huella, vencer 24 h, duplicar UNIQUE | Replay persistente, 422/409, reutilización tras vencer | sí · DatosJpaTest |
 | CP-49 | HU02 · CA5 | negativo | Alta | Base migrada | Fallar después de escribir pedido, clave y outbox | Rollback completo de esa operación | sí · DatosJpaTest |

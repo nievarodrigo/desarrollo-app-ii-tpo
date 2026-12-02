@@ -14,7 +14,7 @@ Estructura basada en ISO/IEC/IEEE 29119-3, según el documento *Criterios de Tes
 | E2E y accesibilidad | `e2e/` (Playwright + axe) |
 | Carga | `carga/carga.js` (k6) · resultado completo en `entrega-final/evidencias/carga-k6-50vu-5min.txt` |
 | Reportes | artefactos del run de CI: `reportes-backend` (JaCoCo, PIT, surefire), `reportes-sistema`, `reportes-zap`, `reportes-seguridad` |
-| Tablero | Trello del equipo (`https://trello.com/b/CJeNfB8i`) y exportación para Jira en `entrega-final/jira/` |
+| Tablero | Trello del equipo (`https://trello.com/b/CJeNfB8i`, público): una tarjeta por cada caso de prueba y cada defecto, con HU, estado y evidencia. Exportación CSV para Jira en `entrega-final/jira/` |
 
 ---
 
@@ -337,7 +337,7 @@ Quality Gate **«Catedra DAPII»**, creado con las condiciones de la cátedra y 
 
 ## 6. Registro de defectos
 
-Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden con los issues del tablero (`entrega-final/jira/defectos.csv`, importable en Jira).
+Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden con las tarjetas del tablero Trello (listas «Defectos · abiertos / cerrados») y con `entrega-final/jira/defectos.csv`.
 
 <!-- incluir: generado/registro-defectos.md -->
 

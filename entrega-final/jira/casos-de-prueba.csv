@@ -167,7 +167,7 @@ Automatizado: Newman 03"
 CP-34 Correr el pipeline,Test,Alta,testing positivo —,—,Rodrigo,Done,"HU — · —
 Precondición: Push a la rama
 Pasos: Correr el pipeline
-Esperado: 8 jobs en verde en < 15 min
+Esperado: 7 jobs en verde en < 15 min
 Automatizado: GitHub Actions (CI)"
 CP-35 31 consultas de IA en un minuto,Test,Media,testing borde HU04,HU04,Rodrigo,Done,"HU HU04 · CA3
 Precondición: Misma IP
@@ -227,7 +227,7 @@ Automatizado: manual (curl)"
 CP-46 Migrar y volver a ejecutar Flyway,Test,Alta,testing positivo HU02,HU02,Nicolás,Done,"HU HU02 · CA5
 Precondición: Base vacía
 Pasos: Migrar y volver a ejecutar Flyway
-Esperado: V1–V4 una sola vez; Hibernate valida sin generar DDL
+Esperado: V1–V5 una sola vez; Hibernate valida sin generar DDL
 Automatizado: DatosJpaTest"
 CP-47 Guardar/leer ítems y aplicar State válido e inválido,Test,Media,testing positivo HU02,HU02,Nicolás,Done,"HU HU02 · CA1
 Precondición: Base migrada

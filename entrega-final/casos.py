@@ -51,7 +51,7 @@ CASOS = [
     ("CP-31", "HU04", "CA1", POS, "Media", "Sin proveedor (reglas)", "«auriculares baratos hasta 50 mil»", "audio, precio-asc, precioMax 50000", "InterpreteDeReglasTest · EvalSetIATest", "Rodrigo"),
     ("CP-32", "HU04", "CA2/CA3", NEG, "Alta", "Gateway con modelo falso", "Inyección o consulta con email", "rechazada / aclarar, sin llamar al modelo", "GatewayIATest · Newman 04", "Rodrigo"),
     ("CP-33", "HU07", "CA3", NEG, "Media", "WildFly", "GET /admin/mensajeria/dlq como CLIENTE y como ADMIN", "403 / lista", "Newman 03", "Iván"),
-    ("CP-34", "—", "—", POS, "Alta", "Push a la rama", "Correr el pipeline", "8 jobs en verde en < 15 min", "GitHub Actions (CI)", "Rodrigo"),
+    ("CP-34", "—", "—", POS, "Alta", "Push a la rama", "Correr el pipeline", "7 jobs en verde en < 15 min", "GitHub Actions (CI)", "Rodrigo"),
     ("CP-35", "HU04", "CA3", BORDE, "Media", "Misma IP", "31 consultas de IA en un minuto", "La 31.ª → 429 con Retry-After; otra IP no se ve afectada", "LimiteDeConsultasTest", "Rodrigo"),
     ("CP-36", "HU05", "CA2", BORDE, "Media", "Pedido ya PROCESADO", "Replay con la misma clave", "Devuelve el estado ACTUAL", "resiliencia.sh (R1) · Newman 02", "Folco"),
     ("CP-37", "HU01", "CA3", NEG, "Media", "WildFly", "/productos/abc, ?precioMax=abc, facetas?precioMax=xyz", "400 en los tres", "Newman 00", "Tomás"),
@@ -63,7 +63,7 @@ CASOS = [
     ("CP-43", "HU07", "CA4", POS, "Media", "IA habilitada", "Apagarla en caliente y consultar", "motivo deshabilitada y la búsqueda sigue", "GatewayIATest · Newman 03", "Rodrigo"),
     ("CP-44", "HU04", "CA1/CA3", POS, "Alta", "Eval set v1", "Correr el eval set en el pipeline", "Exactitud ≥ 85 %, adversariales 100 %, formato 100 %", "EvalSetIATest", "Rodrigo"),
     ("CP-45", "HU01", "CA3", NEG, "Baja", "WildFly", "Llamar /api/productos sin versión", "404 (sólo existe /api/v1)", "manual (curl)", "Rodrigo"),
-    ("CP-46", "HU02", "CA5", POS, "Alta", "Base vacía", "Migrar y volver a ejecutar Flyway", "V1–V4 una sola vez; Hibernate valida sin generar DDL", "DatosJpaTest", "Nicolás"),
+    ("CP-46", "HU02", "CA5", POS, "Alta", "Base vacía", "Migrar y volver a ejecutar Flyway", "V1–V5 una sola vez; Hibernate valida sin generar DDL", "DatosJpaTest", "Nicolás"),
     ("CP-47", "HU02", "CA1", POS, "Media", "Base migrada", "Guardar/leer ítems y aplicar State válido e inválido", "Mapper conserva datos; transición inválida no cambia el pedido", "DatosJpaTest", "Nicolás"),
     ("CP-48", "HU05", "CA2/CA3", BORDE, "Alta", "Base migrada", "Repetir clave, variar huella, vencer 24 h, duplicar UNIQUE", "Replay persistente, 422/409, reutilización tras vencer", "DatosJpaTest", "Nicolás"),
     ("CP-49", "HU02", "CA5", NEG, "Alta", "Base migrada", "Fallar después de escribir pedido, clave y outbox", "Rollback completo de esa operación", "DatosJpaTest", "Nicolás"),
@@ -163,7 +163,7 @@ DEFECTOS = [
      "Comprar las 8 unidades de un producto y volver a comprar", "El segundo pedido se rechaza por falta de stock", "Se acepta: el catálogo es de sólo lectura (JSON semilla)",
      "PedidoService.validarYCalcular", "Abierto", "El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP).", "Revisión de reglas de negocio (02/12)", "Folco"),
     ("DEF-17", "ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar", "Menor", "Media", "HU04",
-     "Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'", "0 alertas High", "1 High en 2 de 5 corridas",
+     "Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'", "0 alertas High", "1 High en 2 de 8 corridas",
      "reportes-zap/api.json (run 46933432475)", "Abierto", "Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429).", "ZAP en la CI (02/12)", "Iván"),
     ("DEF-18", "Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas", "Mayor", "Alta", "—",
      "Trivy sobre pom.xml y el WAR", "0 CVE altas o críticas", "7 HIGH en jackson-core y jackson-databind 2.15.2",
@@ -172,7 +172,7 @@ DEFECTOS = [
 
 WORKAROUND = {
     "DEF-17": "Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis.",
-    "DEF-16": "El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + V5).",
+    "DEF-16": "El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + migración V6).",
 }
 
 
