@@ -61,6 +61,7 @@ export async function ingresarEnBackend(email, clave) {
   let respuesta;
   try {
     respuesta = await fetch(new URL('auth/login', baseUrl()), {
+      signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, clave })
@@ -127,10 +128,20 @@ export class SesionVencidaError extends ErrorHttp {
   }
 }
 
+/**
+ * SEC-07 (Clase 11): ninguna llamada espera para siempre. A los 10 s se corta y se avisa.
+ * El backend ya acota su propia espera (gateway de IA: 5 s), así que 10 s sólo se alcanzan si el
+ * servidor o la red no responden.
+ */
+export const ESPERA_MAXIMA_MS = 10_000;
+
 async function enviar(url, opciones) {
   try {
-    return await fetch(url, opciones);
+    return await fetch(url, { ...opciones, signal: AbortSignal.timeout(ESPERA_MAXIMA_MS) });
   } catch (causa) {
+    if (causa?.name === 'TimeoutError') {
+      throw new ErrorDeRed('El servidor tardó demasiado en responder. Intentá de nuevo en unos segundos.', causa);
+    }
     throw new ErrorDeRed('No pudimos conectarnos con el servidor. Intentá de nuevo.', causa);
   }
 }
@@ -211,7 +222,7 @@ let sondeo = null;
 export function hayBackend() {
   if (sondeo) return sondeo;
 
-  sondeo = fetch(new URL('salud', baseUrl()), { headers: { Accept: 'application/json' } })
+  sondeo = fetch(new URL('salud', baseUrl()), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(ESPERA_MAXIMA_MS) })
     .then((r) => (r.ok ? r.json() : { disponible: false }))
     .then((estado) => estado?.disponible === true)
     .catch(() => false);

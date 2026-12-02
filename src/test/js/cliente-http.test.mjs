@@ -84,3 +84,15 @@ test('una credencial rechazada en el ingreso no emite sesión vencida', async (t
   assert.equal(await ingresarEnBackend('prueba@example.test', 'clave-de-prueba'), false);
   assert.deepEqual(eventos, []);
 });
+
+test('SEC-07: si el servidor no responde, la llamada se corta con un error claro (no espera para siempre)', async (t) => {
+  const { ESPERA_MAXIMA_MS, ErrorDeRed } = await import('../../main/webapp/assets/js/compartido/cliente-http.js');
+  assert.equal(ESPERA_MAXIMA_MS, 10_000);
+  let senal;
+  t.mock.method(globalThis, 'fetch', async (url, opciones) => {
+    senal = opciones.signal;
+    throw Object.assign(new Error('timeout'), { name: 'TimeoutError' });
+  });
+  await assert.rejects(obtener('productos'), (error) => error instanceof ErrorDeRed && /tardó demasiado/.test(error.message));
+  assert.ok(senal instanceof AbortSignal, 'toda llamada lleva una señal de corte');
+});
