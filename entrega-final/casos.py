@@ -165,6 +165,9 @@ DEFECTOS = [
     ("DEF-17", "ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar", "Menor", "Media", "HU04",
      "Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'", "0 alertas High", "1 High en 2 de 5 corridas",
      "reportes-zap/api.json (run 46933432475)", "Abierto", "Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429).", "ZAP en la CI (02/12)", "Iván"),
+    ("DEF-18", "Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas", "Mayor", "Alta", "—",
+     "Trivy sobre pom.xml y el WAR", "0 CVE altas o críticas", "7 HIGH en jackson-core y jackson-databind 2.15.2",
+     "job seguridad (trivy.txt)", "Cerrado", "Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error).", "Trivy en la CI, una vez corregido el paso (02/12)", "Iván"),
 ]
 
 WORKAROUND = {

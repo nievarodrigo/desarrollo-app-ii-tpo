@@ -103,3 +103,9 @@ Evidencia: reportes-zap/api.json (run 46933432475)
 Causa raíz: Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429).
 Detectado por: ZAP en la CI (02/12)
 Workaround: Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis."
+DEF-18 Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas,Bug,Alta,defecto severidad-mayor,—,Iván,Done,"Pasos: Trivy sobre pom.xml y el WAR
+Esperado: 0 CVE altas o críticas
+Obtenido: 7 HIGH en jackson-core y jackson-databind 2.15.2
+Evidencia: job seguridad (trivy.txt)
+Causa raíz: Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error).
+Detectado por: Trivy en la CI, una vez corregido el paso (02/12)"

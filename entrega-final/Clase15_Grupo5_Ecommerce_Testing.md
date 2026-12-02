@@ -264,7 +264,7 @@ Ejecución sobre el tag `v1.0-final` en GitHub Actions (y la misma suite en loca
 | Nivel | Ejecutados | Pasados | Fallados | Bloqueados | Tiempo (CI) |
 |---|---|---|---|---|---|
 | Unitario + integración backend (JUnit 5, H2 real) | 291 | 291 | 0 | 0 | ≈ 40 s |
-| Mutación (PIT, *.domain + *.service) | 603 mutantes | 507 muertos | 96 sobreviven o sin cobertura | 0 | ≈ 4,5 min |
+| Mutación (PIT, *.domain + *.service) | 621 mutantes | 524 muertos | 97 sobreviven o sin cobertura | 0 | ≈ 4,5 min |
 | Unitario front (`node --test`) | 110 | 110 | 0 | 0 | ≈ 5 s |
 | API (Newman) | 75 requests / 150 aserciones | 150 | 0 | 0 | ≈ 20 s |
 | Contrato (Schemathesis) | 957 casos generados | 957 | 0 | 0 | ≈ 10 s |
@@ -290,7 +290,7 @@ Los controllers JAX-RS se ejercitan contra el servidor real (Newman, Schemathesi
 
 ### 5.3 Mutation testing
 
-PIT 1.17.4 sobre `*.domain` y `*.service`: **603 mutantes, 507 muertos → mutation score 84 %** (umbral 60 %) y *test strength* 91 %. Los que sobreviven son sobre todo mensajes de log y valores por defecto de constructores para CDI.
+PIT 1.17.4 sobre `*.domain` y `*.service`: **621 mutantes, 524 muertos → mutation score 84 %** (umbral 60 %) y *test strength* 91 %. Los que sobreviven son sobre todo mensajes de log y valores por defecto de constructores para CDI.
 
 **Ensayo de la verificación en vivo** (la cátedra cambia el código y pide correr la suite). Lo hicimos nosotros antes de la entrega, a mano, uno por uno:
 
@@ -389,7 +389,7 @@ Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden c
   - Las Low que quedan:
   - *Unexpected Content-Type*: ZAP espera `application/json` y los errores salen en `application/problem+json`, como pide el RFC 9457.
   - *ZAP is Out of Date*: es de la herramienta, no de la app.
-- **Trivy 0.76.2.** Se escanean `pom.xml` y el WAR con sus dependencias reales: **0 CVE altas o críticas**. `.trivyignore` está vacío.
+- **Trivy 0.76.2.** Se escanean `pom.xml` y el WAR con sus dependencias reales: **0 CVE altas o críticas**. `.trivyignore` está vacío. *Hallazgo del proceso:* el paso de Trivy estuvo en verde varias corridas **sin escanear**: le pasábamos dos rutas, imprimía la ayuda y `tee` ocultaba el código de salida. Al corregirlo aparecieron 7 CVE altas en Jackson 2.15.2, una dependencia transitiva (DEF-18). Se fijó `jackson-bom` 2.21.7 y ahora el paso usa `pipefail` y verifica que el reporte exista.
 - **gitleaks 8.30.1** sobre los **todos los commits del historial**: 0 secretos. Hubo 5 falsos positivos de commits del 01/12 (el `admin/admin` de fábrica del SonarQube efímero y JWT inválidos armados para los tests). Se corrigieron en el commit siguiente y se documentaron uno por uno en `.gitleaksignore`.
 
 ---
