@@ -54,7 +54,7 @@ export function modoDeDatos() {
 
 /** FACTORY: resuelve e instancia la implementación del contrato, una sola vez. */
 function implementacion() {
-  if (elegida) return elegida;
+  if (elegida !== null) return elegida;
 
   elegida = hayBackend().then((disponible) => {
     modo = disponible ? 'remoto' : 'local';

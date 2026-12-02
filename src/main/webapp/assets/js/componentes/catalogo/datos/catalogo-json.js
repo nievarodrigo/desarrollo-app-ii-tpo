@@ -23,7 +23,7 @@ let enCurso = null;
  * llame, el JSON se descarga una sola vez.
  */
 export function cargarCatalogo() {
-  if (enCurso) return enCurso;
+  if (enCurso !== null) return enCurso;
 
   enCurso = fetch(new URL(RUTA, document.baseURI), { headers: { Accept: 'application/json' } })
     .then((respuesta) => {

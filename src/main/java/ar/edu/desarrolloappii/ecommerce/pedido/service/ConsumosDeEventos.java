@@ -45,29 +45,39 @@ public class ConsumosDeEventos {
         }
     }
 
+    /**
+     * Cerrojo privado en vez de métodos {@code synchronized}: la versión JPA (un EJB @Stateless) extiende
+     * esta clase y un EJB no debe usar {@code synchronized} (el contenedor maneja la concurrencia).
+     */
+    private final Object cerrojo = new Object();
+
     /** @return false si ese suscriptor ya había procesado el evento (duplicado descartado). */
-    public synchronized boolean consumir(String suscriptor, PedidoConfirmado evento) {
-        if (!vistosPorSuscriptor.computeIfAbsent(suscriptor, k -> new HashSet<>()).add(evento.idEvento())) return false;
-        switch (suscriptor) {
-            case NOTIFICACIONES -> notificacionesEnviadas++;
-            case AUDITORIA -> {
-                auditoria.addFirst(evento);
-                while (auditoria.size() > 500) auditoria.removeLast();
+    public boolean consumir(String suscriptor, PedidoConfirmado evento) {
+        synchronized (cerrojo) {
+            if (!vistosPorSuscriptor.computeIfAbsent(suscriptor, k -> new HashSet<>()).add(evento.idEvento())) return false;
+            switch (suscriptor) {
+                case NOTIFICACIONES -> notificacionesEnviadas++;
+                case AUDITORIA -> {
+                    auditoria.addFirst(evento);
+                    while (auditoria.size() > 500) auditoria.removeLast();
+                }
+                case ESTADISTICAS -> {
+                    pedidosConfirmados++;
+                    if (evento.total() != null) facturacion = facturacion.add(evento.total());
+                }
+                default -> throw new IllegalArgumentException("Suscriptor desconocido: " + suscriptor);
             }
-            case ESTADISTICAS -> {
-                pedidosConfirmados++;
-                if (evento.total() != null) facturacion = facturacion.add(evento.total());
-            }
-            default -> throw new IllegalArgumentException("Suscriptor desconocido: " + suscriptor);
+            return true;
         }
-        return true;
     }
 
-    public synchronized Map<String, Object> resumen() {
-        Map<String, Object> r = new TreeMap<>();
-        r.put("notificacionesEnviadas", notificacionesEnviadas);
-        r.put("estadisticas", Map.of("pedidosConfirmados", pedidosConfirmados, "facturacion", facturacion));
-        r.put("auditoria", List.copyOf(auditoria));
-        return Collections.unmodifiableMap(r);
+    public Map<String, Object> resumen() {
+        synchronized (cerrojo) {
+            Map<String, Object> r = new TreeMap<>();
+            r.put("notificacionesEnviadas", notificacionesEnviadas);
+            r.put("estadisticas", Map.of("pedidosConfirmados", pedidosConfirmados, "facturacion", facturacion));
+            r.put("auditoria", List.copyOf(auditoria));
+            return Collections.unmodifiableMap(r);
+        }
     }
 }

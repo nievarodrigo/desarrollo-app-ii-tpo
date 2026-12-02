@@ -1,0 +1,10 @@
+target
+.git
+.herramientas
+.secretos
+.entrega2
+entrega-diseno
+guion-defensa-final
+node_modules
+*.pdf
+*.zip

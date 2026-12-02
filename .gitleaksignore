@@ -1,0 +1,13 @@
+# Falsos positivos de gitleaks, revisados a mano el 02/12/2026 (G6 de los criterios de testing).
+# Ninguno es un secreto: están en dos commits del 01/12 y se corrigieron en el commit siguiente,
+# así que ya no aparecen en el código actual. Formato: commit:archivo:regla:línea
+#
+# 1) Credencial DE FÁBRICA de la imagen oficial de SonarQube (admin/admin, documentada públicamente).
+#    El contenedor es efímero: vive sólo en el job de CI y el script la reemplaza por una aleatoria.
+03bc054bce4d0b94caef96a2483f15c6d970fa01:scripts/ci/preparar-sonarqube.sh:curl-auth-user:11
+# 2) JWT INVÁLIDOS armados a propósito para probar el rechazo (alg=none sin firma y uno vencido con
+#    firma falsa). No autentican contra ningún sistema: el test verifica que la API responda 401.
+f08ff884561f07c6f23a1b9101dca0584faa08bb:api/generar_coleccion.py:jwt:109
+f08ff884561f07c6f23a1b9101dca0584faa08bb:api/generar_coleccion.py:jwt:111
+f08ff884561f07c6f23a1b9101dca0584faa08bb:api/GOMARKET.postman_collection.json:jwt:913
+f08ff884561f07c6f23a1b9101dca0584faa08bb:api/GOMARKET.postman_collection.json:jwt:948

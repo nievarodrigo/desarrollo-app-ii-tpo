@@ -20,6 +20,11 @@ public class PedidoEnMemoria implements PedidoRepository {
         return pedidos.computeIfPresent(id, (clave, anterior) -> anterior.transicionar(evento));
     }
 
+    /** En memoria (sólo tests) no hay fecha de alta: sin orden garantizado. */
+    @Override public List<Pedido> listarPorCliente(String cliente, int limite) {
+        return pedidos.values().stream().filter(p -> cliente.equalsIgnoreCase(p.getCliente())).limit(limite).toList();
+    }
+
     @Override public List<Pedido> listarPorEstado(String estado) {
         return pedidos.values().stream().filter(p -> estado.equals(p.getEstado())).toList();
     }

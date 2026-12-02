@@ -34,7 +34,8 @@ const LATENCIA_MS = [220, 480];
 
 function demorar() {
   const [min, max] = LATENCIA_MS;
-  return new Promise((resolve) => setTimeout(resolve, min + Math.random() * (max - min)));
+  const azar = globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32; // sin Math.random (S2245)
+  return new Promise((resolve) => setTimeout(resolve, min + azar * (max - min)));
 }
 
 /**

@@ -1,0 +1,342 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: carga/carga.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 5m30s max duration (incl. graceful stop):
+              * compradores: 50 looping VUs for 5m0s (gracefulStop: 30s)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+time="2026-12-01T17:19:16-03:00" level=warning msg="The test has generated metrics with 100031 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     ✓ búsqueda 200
+     ✓ compra 202
+     ✓ consulta 200
+
+   ✓ checks.........................: 100.00% ✓ 44550     ✗ 0    
+     data_received..................: 347 MB  1.2 MB/s
+     data_sent......................: 14 MB   48 kB/s
+     http_req_blocked...............: avg=2.68µs  min=601ns    med=2.01µs  p(90)=3.62µs  p(95)=4.42µs  p(99)=7.68µs   max=1.69ms  
+     http_req_connecting............: avg=223ns   min=0s       med=0s      p(90)=0s      p(95)=0s      p(99)=0s       max=1.13ms  
+   ✓ http_req_duration..............: avg=3.56ms  min=450.95µs med=3.21ms  p(90)=6.33ms  p(95)=7.7ms   p(99)=15.18ms  max=130.87ms
+       { expected_response:true }...: avg=3.56ms  min=450.95µs med=3.21ms  p(90)=6.33ms  p(95)=7.7ms   p(99)=15.18ms  max=130.87ms
+   ✓ http_req_failed................: 0.00%   ✓ 0         ✗ 44552
+     http_req_receiving.............: avg=35.52µs min=7.24µs   med=29.05µs p(90)=55.86µs p(95)=71.39µs p(99)=119.92µs max=3.18ms  
+     http_req_sending...............: avg=7.68µs  min=1.89µs   med=6.42µs  p(90)=12.34µs p(95)=14.77µs p(99)=21.06µs  max=1.11ms  
+     http_req_tls_handshaking.......: avg=0s      min=0s       med=0s      p(90)=0s      p(95)=0s      p(99)=0s       max=0s      
+     http_req_waiting...............: avg=3.52ms  min=434.83µs med=3.17ms  p(90)=6.29ms  p(95)=7.64ms  p(99)=15.08ms  max=130.76ms
+     http_reqs......................: 44552   148.10907/s
+     iteration_duration.............: avg=1.01s   min=1s       med=1.01s   p(90)=1.01s   p(95)=1.01s   p(99)=1.03s    max=1.09s   
+     iterations.....................: 14850   49.367474/s
+   ✓ t_buscar_productos.............: avg=2.11ms  min=545.94µs med=1.61ms  p(90)=3.66ms  p(95)=4.46ms  p(99)=11.07ms  max=32.08ms 
+   ✓ t_consultar_pedido.............: avg=3.05ms  min=450.95µs med=3.23ms  p(90)=4.32ms  p(95)=5.07ms  p(99)=8.89ms   max=32.06ms 
+   ✓ t_crear_pedido.................: avg=5.53ms  min=1.89ms   med=4.86ms  p(90)=8.01ms  p(95)=9.86ms  p(99)=21.12ms  max=76.08ms 
+     vus............................: 50      min=50      max=50 
+     vus_max........................: 50      min=50      max=50 
+compradores ✓ [ 100% ] 50 VUs  5m0s
+exit=0

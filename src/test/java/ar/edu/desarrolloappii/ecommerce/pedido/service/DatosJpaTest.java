@@ -54,7 +54,7 @@ class DatosJpaTest {
     static void esquema() {
         String url = "jdbc:h2:mem:datos;DB_CLOSE_DELAY=-1";
         var flyway = Flyway.configure().dataSource(url, "sa", "").load();
-        assertEquals(3, flyway.migrate().migrationsExecuted);
+        assertEquals(6, flyway.migrate().migrationsExecuted);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         fabrica = Persistence.createEntityManagerFactory("gomarket-test",
                 Map.of("jakarta.persistence.jdbc.url", url,

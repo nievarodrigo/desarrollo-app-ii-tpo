@@ -15,9 +15,12 @@ public class LimiteDeIntentos {
     static final Duration VENTANA = Duration.ofMinutes(15);
 
     private final Clock reloj;
+    private final int maximo;
     private final Map<String, Deque<Instant>> fallos = new ConcurrentHashMap<>();
 
-    public LimiteDeIntentos(Clock reloj) { this.reloj = reloj; }
+    public LimiteDeIntentos(Clock reloj) { this(reloj, MAXIMO); }
+
+    public LimiteDeIntentos(Clock reloj, int maximo) { this.reloj = reloj; this.maximo = maximo; }
 
     /** Llamar ANTES de verificar la clave. */
     public void verificarDisponible(String clave) {
@@ -25,7 +28,7 @@ public class LimiteDeIntentos {
         if (lista == null) return;
         synchronized (lista) {
             purgar(lista);
-            if (lista.size() >= MAXIMO) {
+            if (lista.size() >= maximo) {
                 long espera = Duration.between(reloj.instant(), lista.peekFirst().plus(VENTANA)).toSeconds() + 1;
                 throw new DemasiadosIntentosException(Math.max(espera, 1));
             }

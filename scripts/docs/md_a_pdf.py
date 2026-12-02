@@ -2,6 +2,7 @@
 """Convierte los .md de la entrega a PDF con el estilo de la marca (sin dependencias).
 
     python3 scripts/docs/md_a_pdf.py          # genera entrega-3/pdf/*.pdf
+    python3 scripts/docs/md_a_pdf.py --final  # genera entrega-final/pdf/*.pdf
 
 Soporta lo que usan nuestros documentos: títulos, párrafos, listas, tablas, bloques de
 código, citas, separadores, imágenes, negrita, cursiva, código en línea y enlaces.
@@ -14,6 +15,15 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "entrega-3" / "pdf"
 ESTILO = RAIZ / "entrega-3" / "presentacion" / "estilo.css"
+
+DOCUMENTOS_FINAL = [
+    ("entrega-final/Clase15_Grupo5_Ecommerce_Testing.md", "Clase15_Grupo5_Ecommerce_Testing", "Testing y aseguramiento de calidad"),
+    ("entrega-final/DOCUMENTO_FINAL.md", "01_Documento_Final_GOMARKET", "Documento final consolidado"),
+    ("entrega-final/DECLARACION_USO_IA.md", "02_Declaracion_Uso_IA_GOMARKET", "Declaración de uso de IA"),
+    ("entrega-final/MANUAL_DE_USUARIO.md", "03_Manual_de_Usuario_GOMARKET", "Manual de usuario"),
+    (["docs/adr/adr-015.md", "docs/adr/adr-016.md"], "04_ADR_015-016_GOMARKET", "ADR de la entrega final"),
+]
+ENCABEZADO = "GOMARKET · Grupo 5 · Desarrollo de Aplicaciones II · 3.er checkpoint · 20/11/2026"
 
 DOCUMENTOS = [
     ("entrega-3/RESUMEN.md", "01_Informe_Checkpoint3_GOMARKET", "Informe de entrega"),
@@ -91,14 +101,25 @@ def convertir(md: str, base: Path) -> str:
     return "\n".join(salida)
 
 
+def incluir(md: str, base: Path) -> str:
+    """Reemplaza las líneas `<!-- incluir: ruta -->` por el contenido de ese archivo (tablas generadas)."""
+    return re.sub(r"<!-- incluir: (\S+) -->", lambda m: (base / m.group(1)).read_text(encoding="utf-8"), md)
+
+
 def main():
+    import sys
+    global SALIDA, ENCABEZADO
+    documentos = DOCUMENTOS
+    if "--final" in sys.argv:
+        SALIDA, documentos = RAIZ / "entrega-final" / "pdf", DOCUMENTOS_FINAL
+        ENCABEZADO = "GOMARKET · Grupo 5 · Desarrollo de Aplicaciones II · Entrega final · 04/12/2026"
     SALIDA.mkdir(parents=True, exist_ok=True)
-    for fuentes, nombre, titulo in DOCUMENTOS:
+    for fuentes, nombre, titulo in documentos:
         fuentes = fuentes if isinstance(fuentes, list) else [fuentes]
-        cuerpo = "\n".join(convertir((RAIZ / f).read_text(encoding="utf-8"), (RAIZ / f).parent) for f in fuentes)
+        cuerpo = "\n".join(convertir(incluir((RAIZ / f).read_text(encoding="utf-8"), (RAIZ / f).parent), (RAIZ / f).parent) for f in fuentes)
         pagina = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>{titulo} · GOMARKET</title>
-<link rel="stylesheet" href="{ESTILO.as_uri()}"><style>@page:first{{margin:18mm 16mm}} h1{{font-size:20pt;color:#1e332c;border-bottom:2px solid #bd3a1e;padding-bottom:2mm}}</style></head>
-<body><p class="ojo">GOMARKET · Grupo 5 · Desarrollo de Aplicaciones II · 3.er checkpoint · 20/11/2026</p>{cuerpo}</body></html>"""
+<link rel="stylesheet" href="{ESTILO.as_uri()}"><style>@page:first{{margin:18mm 16mm}} h1{{font-size:20pt;color:#1e332c;border-bottom:2px solid #bd3a1e;padding-bottom:2mm}} pre{{font-size:6.9pt;line-height:1.35;white-space:pre;overflow:hidden}}</style></head>
+<body><p class="ojo">{ENCABEZADO}</p>{cuerpo}</body></html>"""
         archivo_html = SALIDA / f"{nombre}.html"
         archivo_html.write_text(pagina, encoding="utf-8")
         subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", "--no-pdf-header-footer",

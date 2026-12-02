@@ -2,6 +2,7 @@ package ar.edu.desarrolloappii.ecommerce.ia.controller;
 
 import ar.edu.desarrolloappii.ecommerce.ia.service.GatewayIA;
 import jakarta.annotation.security.RolesAllowed;
+import ar.edu.desarrolloappii.ecommerce.shared.exception.DatosInvalidosException;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -22,7 +23,8 @@ import java.util.TreeMap;
 public class IAAdminResource {
     @Inject GatewayIA gateway;
 
-    public record Cambio(boolean habilitada) { }
+    /** {@code Boolean} y no {@code boolean}: un cuerpo sin el campo tiene que ser un error, no "apagar". */
+    public record Cambio(Boolean habilitada) { }
 
     @GET
     @RolesAllowed("ADMIN")
@@ -42,7 +44,10 @@ public class IAAdminResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed("ADMIN")
     public Map<String, Object> cambiar(Cambio cambio) {
-        gateway.interruptor().cambiar(cambio != null && cambio.habilitada());
+        if (cambio == null || cambio.habilitada() == null) {
+            throw new DatosInvalidosException("Mandá {\"habilitada\": true} o {\"habilitada\": false}.");
+        }
+        gateway.interruptor().cambiar(cambio.habilitada());
         return estado();
     }
 }

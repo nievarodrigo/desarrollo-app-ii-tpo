@@ -23,4 +23,13 @@ public class BuzonMensajesMuertos {
     }
 
     public synchronized List<MensajeMuerto> listar() { return List.copyOf(mensajes); }
+
+    public synchronized java.util.Optional<MensajeMuerto> buscar(String idMensaje) {
+        return mensajes.stream().filter(m -> idMensaje != null && idMensaje.equals(m.idMensaje())).findFirst();
+    }
+
+    /** Lo saca del buzón una vez reprocesado: no se reprocesa dos veces el mismo mensaje muerto. */
+    public synchronized boolean quitar(String idMensaje) {
+        return mensajes.removeIf(m -> idMensaje != null && idMensaje.equals(m.idMensaje()));
+    }
 }

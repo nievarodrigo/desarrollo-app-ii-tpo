@@ -25,6 +25,7 @@ import java.util.List;
 public class AuthResource {
     @Inject AuthService auth;
     @Context SecurityContext seguridad;
+    @Context jakarta.servlet.http.HttpServletRequest http;
 
     /** Cuerpos de entrada. Registro NO tiene campo rol: aunque lo manden, se ignora. */
     public static class Credenciales {
@@ -60,7 +61,7 @@ public class AuthResource {
     @Path("/login")
     public TokenResponse login(Credenciales c) {
         if (c == null) throw new DatosInvalidosException("Falta el cuerpo con email y clave.");
-        AuthService.Sesion sesion = auth.ingresar(c.getEmail(), c.getClave());
+        AuthService.Sesion sesion = auth.ingresar(c.getEmail(), c.getClave(), http == null ? null : http.getRemoteAddr());
         return new TokenResponse(sesion.token(), "Bearer", sesion.expiraEnSegundos(), CuentaResponse.desde(sesion.usuario()));
     }
 

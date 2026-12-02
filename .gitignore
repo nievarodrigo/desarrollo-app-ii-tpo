@@ -21,3 +21,13 @@ __pycache__/
 
 # Secretos locales generados por los scripts (nunca se versionan)
 .secretos/
+
+# JDK y WildFly que baja scripts/levantar.sh en una máquina limpia
+.herramientas/
+
+# Salidas locales de las pruebas (en CI se publican como artefactos)
+/wildfly.log
+/reportes/
+/carga/resultado.json
+/.schemathesis/
+/carga/resultado.txt

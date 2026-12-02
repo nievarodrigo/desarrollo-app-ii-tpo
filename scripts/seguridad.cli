@@ -1,0 +1,50 @@
+# Endurecimiento de Undertow (servidor web de WildFly) para lo que NO es la app.
+# La app pone sus propias cabeceras (CabecerasDeSeguridadFilter). Esto cubre la raíz y los
+# archivos de bienvenida de WildFly, que ZAP marcaba sin CSP ni nosniff.
+# Ejecutar sin WildFly en marcha. Es idempotente.
+embed-server --server-config=standalone-full.xml --std-out=discard
+
+# 1) Sin página de bienvenida de WildFly (expone versión y logos): la raíz redirige a la tienda.
+if (outcome == success) of /subsystem=undertow/server=default-server/host=default-host/location=\/:read-resource
+    /subsystem=undertow/server=default-server/host=default-host/location=\/:remove
+end-if
+if (outcome != success) of /subsystem=undertow/configuration=filter/expression-filter=raiz-a-tienda:read-resource
+    /subsystem=undertow/configuration=filter/expression-filter=raiz-a-tienda:add(expression="path('/') -> redirect('/ecommerce/')")
+    /subsystem=undertow/server=default-server/host=default-host/filter-ref=raiz-a-tienda:add
+end-if
+
+# 2) Cabeceras de seguridad en toda respuesta fuera de /ecommerce (404, redirecciones, errores).
+# form-action, base-uri y frame-ancestors no heredan de default-src: van explícitas.
+if (outcome != success) of /subsystem=undertow/configuration=filter/response-header=csp-servidor:read-resource
+    /subsystem=undertow/configuration=filter/response-header=csp-servidor:add(header-name=Content-Security-Policy, header-value="default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
+    /subsystem=undertow/server=default-server/host=default-host/filter-ref=csp-servidor:add(predicate="not path-prefix('/ecommerce')")
+else
+    /subsystem=undertow/configuration=filter/response-header=csp-servidor:write-attribute(name=header-value, value="default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
+end-if
+if (outcome != success) of /subsystem=undertow/configuration=filter/response-header=nosniff-servidor:read-resource
+    /subsystem=undertow/configuration=filter/response-header=nosniff-servidor:add(header-name=X-Content-Type-Options, header-value=nosniff)
+    /subsystem=undertow/server=default-server/host=default-host/filter-ref=nosniff-servidor:add(predicate="not path-prefix('/ecommerce')")
+end-if
+if (outcome != success) of /subsystem=undertow/configuration=filter/response-header=permisos-servidor:read-resource
+    /subsystem=undertow/configuration=filter/response-header=permisos-servidor:add(header-name=Permissions-Policy, header-value="camera=(), microphone=(), geolocation=()")
+    /subsystem=undertow/server=default-server/host=default-host/filter-ref=permisos-servidor:add(predicate="not path-prefix('/ecommerce')")
+end-if
+if (outcome != success) of /subsystem=undertow/configuration=filter/response-header=corp-servidor:read-resource
+    /subsystem=undertow/configuration=filter/response-header=corp-servidor:add(header-name=Cross-Origin-Resource-Policy, header-value=same-origin)
+    /subsystem=undertow/server=default-server/host=default-host/filter-ref=corp-servidor:add(predicate="not path-prefix('/ecommerce')")
+end-if
+
+# 3) Tope de 1 MB para cualquier cuerpo (la app ya rechaza más de 64 KB en /api con 413).
+/subsystem=undertow/server=default-server/http-listener=default:write-attribute(name=max-post-size, value=1048576)
+
+# 4) No anunciar el servidor ni la versión (por si una versión futura trae estos filtros por defecto).
+if (outcome == success) of /subsystem=undertow/configuration=filter/response-header=server-header:read-resource
+    /subsystem=undertow/server=default-server/host=default-host/filter-ref=server-header:remove
+    /subsystem=undertow/configuration=filter/response-header=server-header:remove
+end-if
+if (outcome == success) of /subsystem=undertow/configuration=filter/response-header=x-powered-by-header:read-resource
+    /subsystem=undertow/server=default-server/host=default-host/filter-ref=x-powered-by-header:remove
+    /subsystem=undertow/configuration=filter/response-header=x-powered-by-header:remove
+end-if
+
+stop-embedded-server

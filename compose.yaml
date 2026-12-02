@@ -1,0 +1,28 @@
+# Sistema completo con un comando:  docker compose up --build
+# App (WildFly 41) + base (H2 en volumen) + broker (Artemis embebido en WildFly).
+# Opcional, IA local:  docker compose --profile ia up --build   (Ollama + qwen2.5:3b)
+services:
+  gomarket:
+    build: .
+    image: gomarket:local
+    ports:
+      - "8080:8080"
+    environment:
+      # Sin valor: la app genera una clave aleatoria al arrancar (no hay secretos en el repo).
+      GOMARKET_JWT_SECRET: ${GOMARKET_JWT_SECRET:-}
+      GOMARKET_IA_PROVEEDOR: ${GOMARKET_IA_PROVEEDOR:-}
+      GOMARKET_IA_LOCAL_URL: http://ollama:11434
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - datos:/opt/jboss/wildfly/standalone/data   # base H2 + journal de Artemis: sobreviven a reinicios
+
+  ollama:
+    profiles: ["ia"]
+    image: ollama/ollama:0.12.6
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 3 && ollama pull qwen2.5:3b && wait"]
+    volumes:
+      - modelos:/root/.ollama
+
+volumes:
+  datos:
+  modelos:

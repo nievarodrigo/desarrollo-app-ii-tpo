@@ -25,15 +25,19 @@
 import * as catalogo from './componentes/catalogo/negocio/catalogo-service.js';
 import * as carrito from './componentes/carrito/negocio/carrito-service.js';
 import { tarjetaProducto, detalleProducto } from './componentes/catalogo/presentacion/catalogo-view.js';
+import { crearProgresoBusquedaIA } from './componentes/catalogo/presentacion/progreso-busqueda-ia.js';
+import { iniciarCargaCategorias } from './componentes/catalogo/presentacion/carga-categorias.js';
 import { iniciarCarritoView } from './componentes/carrito/presentacion/carrito-view.js';
-import { exigirSesion, iniciarUsuarioView } from './componentes/usuario/presentacion/usuario-view.js';
+import { alPedirPedidos, exigirSesion, iniciarUsuarioView } from './componentes/usuario/presentacion/usuario-view.js';
+import { estadoDePedido } from './componentes/carrito/presentacion/pedido-vista.js';
 import * as usuario from './componentes/usuario/negocio/usuario-service.js';
 import { TEMAS, temaActual, aplicarTema } from './compartido/tema.js';
 import { precio, numero } from './compartido/formato.js';
 import { arteProducto } from './compartido/arte.js';
 import { abrirCapa, cerrarCapa } from './compartido/capa-modal.js';
+import { iniciarMenuMovil } from './compartido/menu-movil.js';
 import { avisar } from './compartido/avisos.js';
-import { hayBackend, publicar } from './compartido/cliente-http.js';
+import { ErrorDeRed, hayBackend, obtener, publicar } from './compartido/cliente-http.js';
 
 /* ------------------------------------------------------------------ */
 /* Estado de la vista de catálogo                                      */
@@ -89,6 +93,17 @@ function filtrosEfectivos() {
     ? { ...resto, precioMax }
     : resto;
 }
+
+const busquedaIA = crearProgresoBusquedaIA(
+  (consulta) => publicar('ia/interpretar', { consulta }),
+  (ocupado) => {
+    const varita = $('[data-buscador-ia]');
+    if (ocupado) varita?.setAttribute('aria-busy', 'true');
+    else varita?.removeAttribute('aria-busy');
+    const progreso = $('[data-progreso-ia]');
+    if (progreso) progreso.textContent = ocupado ? 'Interpretando tu búsqueda…' : '';
+  }
+);
 
 function irAlCatalogo() {
   $('#catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -224,24 +239,7 @@ function iniciarCabecera() {
     });
   }
 
-  /* Menú móvil */
-  const botonMenu = $('[data-abrir-menu]');
-  const menuMovil = $('[data-menu-movil]');
-
-  if (botonMenu && menuMovil) {
-    botonMenu.addEventListener('click', () => {
-      const abierto = !menuMovil.hidden;
-      menuMovil.hidden = abierto;
-      botonMenu.setAttribute('aria-expanded', String(!abierto));
-    });
-
-    menuMovil.addEventListener('click', (evento) => {
-      if (evento.target.closest('a, [data-cuenta-accion]')) {
-        menuMovil.hidden = true;
-        botonMenu.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
+  iniciarMenuMovil($('[data-abrir-menu]'), $('[data-menu-movil]'));
 
 }
 
@@ -271,34 +269,12 @@ async function iniciarHero() {
 /* Categorías                                                          */
 /* ------------------------------------------------------------------ */
 
-async function iniciarCategorias() {
+function iniciarCategorias() {
   const lista = $('[data-categorias]');
-  if (!lista) return;
-
-  try {
-    categorias = await catalogo.listarCategorias();
-  } catch {
-    lista.innerHTML = '';
-    return;
-  }
-
-  const { porCategoria: conteo } = await catalogo.contarPorCategoria({});
-
-  lista.innerHTML = categorias
-    .map(
-      (categoria, indice) => `
-        <li>
-          <button class="categoria" type="button" data-categoria="${categoria.slug}" aria-pressed="false">
-            <span class="categoria__indice">${String(indice + 1).padStart(2, '0')}</span>
-            <span class="categoria__cuerpo">
-              <span class="categoria__nombre">${categoria.nombre}</span>
-              <span class="categoria__bajada">${categoria.bajada}</span>
-              <span class="categoria__cantidad">${conteo[categoria.slug] ?? 0} productos</span>
-            </span>
-          </button>
-        </li>`
-    )
-    .join('');
+  const estado = $('[data-categorias-estado]');
+  const mensaje = $('[data-categorias-mensaje]');
+  const reintentar = $('[data-categorias-reintentar]');
+  if (!lista || !estado || !mensaje || !reintentar) return;
 
   lista.addEventListener('click', (evento) => {
     const boton = evento.target.closest('[data-categoria]');
@@ -306,11 +282,33 @@ async function iniciarCategorias() {
     const slug = boton.dataset.categoria;
     filtros.categoria = filtros.categoria === slug ? 'todas' : slug;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
     irAlCatalogo();
   });
 
-  pintarCategoriaActiva();
+  void iniciarCargaCategorias({
+    lista, estado, mensaje, reintentar,
+    cargar: async () => {
+      categorias = await catalogo.listarCategorias();
+      const conteo = await catalogo.contarPorCategoria({}).then((r) => r.porCategoria, () => ({}));
+      lista.innerHTML = categorias
+        .map((categoria, indice) => `
+          <li>
+            <button class="categoria" type="button" data-categoria="${categoria.slug}" aria-pressed="false">
+              <span class="categoria__indice">${String(indice + 1).padStart(2, '0')}</span>
+              <span class="categoria__cuerpo">
+                <span class="categoria__nombre">${categoria.nombre}</span>
+                <span class="categoria__bajada">${categoria.bajada}</span>
+                ${conteo[categoria.slug] == null ? '' : `<span class="categoria__cantidad">${conteo[categoria.slug]} productos</span>`}
+              </span>
+            </button>
+          </li>`)
+        .join('');
+      document.dispatchEvent(new CustomEvent('categorias-listas'));
+      sincronizarFiltros();
+      void actualizarConteos();
+    }
+  });
 }
 
 function pintarCategoriaActiva() {
@@ -354,7 +352,7 @@ function iniciarFiltros() {
       if (!boton) return;
       filtros.categoria = boton.dataset.filtroCategoria;
       sincronizarFiltros();
-      cargarCatalogo();
+      void cargarCatalogo();
     });
   }
 
@@ -371,7 +369,7 @@ function iniciarFiltros() {
     const actualizar = esperar(() => {
       filtros.precioMax = Number(deslizador.value);
       pintarFichas(); // si no, el filtro de precio se aplicaba pero no aparecía su ficha
-      cargarCatalogo();
+      void cargarCatalogo();
     }, 220);
 
     deslizador.addEventListener('input', () => {
@@ -384,13 +382,13 @@ function iniciarFiltros() {
   $('[data-filtro-stock]')?.addEventListener('change', (evento) => {
     filtros.soloStock = evento.target.checked;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Orden */
   $('[data-filtro-orden]')?.addEventListener('change', (evento) => {
     filtros.orden = evento.target.value;
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Limpiar */
@@ -402,7 +400,7 @@ function iniciarFiltros() {
   /* Error simulado, para poder mostrar el estado de error en vivo */
   $('[data-simular-error]')?.addEventListener('click', () => {
     catalogo.forzarProximoError();
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Panel plegable en pantallas chicas */
@@ -423,7 +421,7 @@ function iniciarFiltros() {
     filtros.precioMax = rango.max;
     filtros.soloStock = false;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
     irAlCatalogo();
   });
 }
@@ -441,8 +439,9 @@ function iniciarFiltros() {
 async function buscarConEnter(consulta, { forzarIA = false } = {}) {
   const esFrase = forzarIA || consulta.split(/\s+/).length >= 3;
   if (esFrase && (await hayBackend())) {
+    if (busquedaIA.ocupado) return;
     try {
-      const respuesta = await publicar('ia/interpretar', { consulta });
+      const respuesta = await busquedaIA.interpretar(consulta);
       if (respuesta.estado === 'sugerencia' && respuesta.criterios) {
         const c = respuesta.criterios;
         filtros.q = c.q ?? '';
@@ -460,7 +459,7 @@ async function buscarConEnter(consulta, { forzarIA = false } = {}) {
           } catch { /* si falla la consulta, se sigue con los filtros tal cual */ }
         }
         sincronizarFiltros();
-        cargarCatalogo();
+        void cargarCatalogo();
         irAlCatalogo();
         const modo = respuesta.origen === 'modelo' ? 'con IA' : '(modo básico)';
         avisar(sinTexto
@@ -480,7 +479,7 @@ async function buscarConEnter(consulta, { forzarIA = false } = {}) {
   }
   filtros.q = consulta;
   sincronizarFiltros();
-  cargarCatalogo();
+  void cargarCatalogo();
   irAlCatalogo();
 }
 
@@ -491,7 +490,7 @@ function limpiarFiltros() {
   filtros.soloStock = false;
   filtros.precioMax = rango.max;
   sincronizarFiltros();
-  cargarCatalogo();
+  void cargarCatalogo();
 }
 
 /** Refleja el estado en todos los controles (hay dos buscadores y dos listas). */
@@ -544,6 +543,12 @@ function pintarFichas() {
   if (filtros.soloStock) fichas.push({ tipo: 'stock', texto: 'Sólo con stock' });
   if (filtros.precioMax < rango.max) fichas.push({ tipo: 'precio', texto: `Hasta ${precio(filtros.precioMax)}` });
 
+  const contador = $('[data-contador-filtros]');
+  if (contador) {
+    contador.textContent = `(${fichas.length})`;
+    contador.hidden = fichas.length === 0;
+  }
+
   contenedor.hidden = fichas.length === 0;
   contenedor.innerHTML = fichas
     .map(
@@ -562,7 +567,7 @@ function iniciarBuscadores() {
   const buscarConDemora = esperar((valor) => {
     filtros.q = valor;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
   }, 280);
 
   $$('[data-buscador-input]').forEach((entrada) => {
@@ -578,21 +583,21 @@ function iniciarBuscadores() {
         /* Si quedaba pendiente la búsqueda literal de la última tecla, se descarta:
            si no, llegaba después de la IA y pisaba sus filtros con la frase entera. */
         buscarConDemora.cancelar();
-        buscarConEnter(entrada.value.trim());
+        void buscarConEnter(entrada.value.trim());
       }
       if (evento.key === 'Escape' && entrada.value) {
         evento.preventDefault();
         entrada.value = '';
         filtros.q = '';
         sincronizarFiltros();
-        cargarCatalogo();
+        void cargarCatalogo();
       }
     });
   });
 
   /* Varita: búsqueda con IA explícita. Ocupada mientras espera para no disparar dos veces. */
   $$('[data-buscador-ia]').forEach((varita) => {
-    varita.addEventListener('click', async () => {
+    varita.addEventListener('click', () => {
       const entrada = varita.parentElement?.querySelector('[data-buscador-input]');
       const consulta = entrada?.value.trim() ?? '';
       if (!consulta) {
@@ -600,14 +605,8 @@ function iniciarBuscadores() {
         entrada?.focus();
         return;
       }
-      if (varita.getAttribute('aria-busy') === 'true') return;
       buscarConDemora.cancelar();
-      varita.setAttribute('aria-busy', 'true');
-      try {
-        await buscarConEnter(consulta, { forzarIA: true });
-      } finally {
-        varita.removeAttribute('aria-busy');
-      }
+      void buscarConEnter(consulta, { forzarIA: true });
     });
   });
 
@@ -615,7 +614,7 @@ function iniciarBuscadores() {
     boton.addEventListener('click', () => {
       filtros.q = '';
       sincronizarFiltros();
-      cargarCatalogo();
+      void cargarCatalogo();
       boton.parentElement?.querySelector('input')?.focus();
     });
   });
@@ -631,7 +630,7 @@ function iniciarBuscadores() {
     if (tipo === 'precio') filtros.precioMax = rango.max;
 
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Atajo: "/" enfoca el buscador, como en las tiendas grandes. */
@@ -736,7 +735,7 @@ async function cargarCatalogo() {
           : `${numero(total)} ${total === 1 ? 'producto' : 'productos'}${filtros.q ? ` para “${filtros.q}”` : ''}`;
     }
 
-    actualizarConteos();
+    void actualizarConteos();
 
     if (total === 0) {
       mostrarEstado('vacio');
@@ -779,8 +778,13 @@ async function abrirDetalle(id, disparador) {
     try {
       producto = await catalogo.obtener(id);
       porId.set(producto.id, producto);
-    } catch {
-      avisar('No pudimos abrir el detalle del producto.', 'error');
+    } catch (error) {
+      const mensaje = error instanceof catalogo.RecursoNoEncontradoError
+        ? 'Este producto ya no está disponible.'
+        : error instanceof ErrorDeRed
+          ? 'Se perdió la conexión con el catálogo. Intentá abrir el producto de nuevo.'
+          : 'No pudimos abrir el detalle del producto. Intentá de nuevo.';
+      avisar(mensaje, 'error');
       return;
     }
   }
@@ -836,7 +840,7 @@ function iniciarInteraccionesCatalogo() {
       return;
     }
     const ver = evento.target.closest('[data-ver]');
-    if (ver) abrirDetalle(ver.dataset.ver, ver);
+    if (ver) void abrirDetalle(ver.dataset.ver, ver);
   });
 
   modalCaja?.addEventListener('click', (evento) => {
@@ -945,6 +949,22 @@ async function iniciar() {
   /* Los tres componentes se montan acá. Cada uno recibe por parámetro lo que
      necesita del afuera, así ninguno importa al otro. */
   iniciarUsuarioView();
+  /* "Mis pedidos": Usuario muestra, Pedido provee. Se conectan acá para que ninguno importe al otro. */
+  alPedirPedidos(async () => {
+    if (!(await hayBackend())) throw new Error('El historial de pedidos necesita el servidor.');
+    const pedidos = await obtener('pedidos', {}, { requiereSesion: true });
+    return pedidos.map((p) => {
+      const estado = estadoDePedido(p.estado);
+      const unidades = (p.items ?? []).reduce((suma, item) => suma + (item.cantidad ?? 0), 0);
+      return {
+        id: p.id,
+        estado: estado.titulo,
+        tono: estado.tono,
+        total: precio(p.total),
+        productos: `${unidades} ${unidades === 1 ? 'unidad' : 'unidades'}`
+      };
+    });
+  });
   iniciarCarritoView({ alIrAlCatalogo: irAlCatalogo, alExigirSesion: exigirSesion });
   iniciarContador();
   iniciarNewsletter();
@@ -960,19 +980,15 @@ async function iniciar() {
 
   iniciarFiltros();
 
-  iniciarHero();
-  cargarCatalogo();
-  iniciarCategorias().then(() => {
-    document.dispatchEvent(new CustomEvent('categorias-listas'));
-    sincronizarFiltros();
-    actualizarConteos();
-  });
+  void iniciarHero();
+  void cargarCatalogo();
+  iniciarCategorias();
 }
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', iniciar);
 } else {
-  iniciar();
+  void iniciar();
 }
 
 /**

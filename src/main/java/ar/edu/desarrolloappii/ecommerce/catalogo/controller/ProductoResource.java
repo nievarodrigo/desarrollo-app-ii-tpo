@@ -8,6 +8,7 @@ import ar.edu.desarrolloappii.ecommerce.shared.dto.ListadoProductosResponse;
 import ar.edu.desarrolloappii.ecommerce.shared.dto.ProductoResponse;
 import ar.edu.desarrolloappii.ecommerce.shared.http.Etags;
 import ar.edu.desarrolloappii.ecommerce.shared.http.Precondiciones;
+import ar.edu.desarrolloappii.ecommerce.shared.exception.DatosInvalidosException;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
@@ -102,6 +103,10 @@ public class ProductoResource {
     /** Única responsabilidad "propia" del controller: validar el formato de entrada. */
     private CriteriosDeBusqueda criterios(String q, String categoria, String orden,
                                           boolean soloStock, BigDecimal precioMax) {
+        // Validación de entrada (ASVS V5): textos acotados. Un q de 10 MB no llega al servicio.
+        if ((q != null && q.length() > 100) || (categoria != null && categoria.length() > 40)) {
+            throw new DatosInvalidosException("La búsqueda admite hasta 100 caracteres y la categoría hasta 40.");
+        }
         return new CriteriosDeBusqueda(
                 q == null ? "" : q.trim(),
                 categoria == null || categoria.isBlank() ? CriteriosDeBusqueda.TODAS : categoria.trim(),

@@ -8,9 +8,8 @@
   <meta name="color-scheme" content="light dark">
   <title>GOMARKET — Tecnología, hogar y equipamiento con envío a todo el país</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&display=swap">
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fuentes.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
@@ -68,13 +67,15 @@
         <span class="buscador__lupa" aria-hidden="true">
           <svg viewBox="0 0 20 20" focusable="false"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13.5 13.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </span>
-        <input id="q-cabecera" type="search" name="q" placeholder="Buscá o pedí a la IA" autocomplete="off" data-buscador-input>
+        <input id="q-cabecera" type="search" name="q" placeholder="Buscá o pedí a la IA" autocomplete="off" aria-describedby="ayuda-buscador-ia" data-buscador-input>
         <button class="buscador__limpiar" type="button" hidden data-buscador-limpiar aria-label="Limpiar búsqueda">
           <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
         <button class="buscador__ia" type="button" data-buscador-ia aria-label="Buscar con IA" title="Buscar con IA: describí lo que querés (ej. auriculares baratos hasta 300 mil)">
           <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 2.5 9.4 6.6 13.5 8 9.4 9.4 8 13.5 6.6 9.4 2.5 8 6.6 6.6Z" fill="currentColor"/><path d="M14.5 11 15.3 13.2 17.5 14 15.3 14.8 14.5 17 13.7 14.8 11.5 14 13.7 13.2Z" fill="currentColor"/></svg>
         </button>
+        <p id="ayuda-buscador-ia" class="buscador__ayuda">Describí qué buscás y tocá la varita. Ejemplo: auriculares con stock hasta $300.000.</p>
+        <p class="buscador__ayuda buscador__progreso" data-progreso-ia role="status"></p>
       </form>
 
       <div class="cabecera__acciones">
@@ -179,7 +180,11 @@
           </div>
           <p class="seccion__nota">Cinco rubros, un mismo criterio de selección.</p>
         </header>
-        <ul class="categorias__grilla" data-categorias>
+        <div class="estado estado--error" data-categorias-estado hidden>
+          <p data-categorias-mensaje role="status"></p>
+          <button class="boton boton--fantasma" type="button" data-categorias-reintentar>Reintentar categorías</button>
+        </div>
+        <ul class="categorias__grilla" data-categorias tabindex="-1">
           <li class="categoria-esqueleto" aria-hidden="true"></li>
           <li class="categoria-esqueleto" aria-hidden="true"></li>
           <li class="categoria-esqueleto" aria-hidden="true"></li>
@@ -203,7 +208,7 @@
         <div class="catalogo__cuerpo">
           <button class="boton boton--fantasma catalogo__abrir-filtros" type="button" data-abrir-filtros aria-expanded="false" aria-controls="filtros">
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5h14M6 10h8M8.5 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Filtros
+            Filtros<span data-contador-filtros hidden></span>
           </button>
 
           <form class="filtros" id="filtros" data-filtros>
@@ -227,7 +232,7 @@
             </fieldset>
 
             <div class="filtros__bloque">
-              <h3 class="filtros__titulo">Precio máximo</h3>
+              <h3 class="filtros__titulo"><label for="precio-max">Precio máximo</label></h3>
               <input type="range" id="precio-max" name="precioMax" data-filtro-precio>
               <p class="filtros__valor">Hasta <output for="precio-max" data-filtro-precio-valor></output></p>
             </div>
@@ -345,17 +350,17 @@
         </header>
         <ul class="testimonios__grilla">
           <li class="testimonio">
-            <p class="testimonio__puntaje" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
+            <p class="testimonio__puntaje" role="img" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
             <blockquote><p>“Pedí el monitor un martes y el jueves lo tenía en Rosario. Llegó impecable y con la factura adentro de la caja.”</p></blockquote>
             <footer><strong>Julián M.</strong><span>Rosario · compró Monitor 27" QHD</span></footer>
           </li>
           <li class="testimonio">
-            <p class="testimonio__puntaje" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
+            <p class="testimonio__puntaje" role="img" aria-label="5 de 5 estrellas"><span aria-hidden="true">★★★★★</span></p>
             <blockquote><p>“Me equivoqué con el talle de la mochila y el cambio fue por chat, sin discutir. Eso vale más que el descuento.”</p></blockquote>
             <footer><strong>Carolina P.</strong><span>CABA · compró Mochila Técnica 28 L</span></footer>
           </li>
           <li class="testimonio">
-            <p class="testimonio__puntaje" aria-label="4 de 5 estrellas"><span aria-hidden="true">★★★★☆</span></p>
+            <p class="testimonio__puntaje" role="img" aria-label="4 de 5 estrellas"><span aria-hidden="true">★★★★☆</span></p>
             <blockquote><p>“La silla es tal cual la descripción. Tardó un día más de lo previsto, pero me avisaron antes de que preguntara.”</p></blockquote>
             <footer><strong>Damián R.</strong><span>Córdoba · compró Silla Ergonómica Malla</span></footer>
           </li>
@@ -486,7 +491,8 @@
   </div>
 
   <!-- ================================ AVISOS =============================== -->
-  <div class="avisos" data-avisos role="status" aria-live="polite"></div>
+  <div class="avisos" data-avisos></div>
+  <p class="visualmente-oculto" data-aviso-anuncio role="status"></p>
 
   <!-- Definiciones SVG compartidas: una sola vez por documento. -->
   <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">

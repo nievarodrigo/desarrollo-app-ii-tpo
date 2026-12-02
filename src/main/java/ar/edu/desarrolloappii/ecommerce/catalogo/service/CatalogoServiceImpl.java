@@ -37,6 +37,9 @@ public class CatalogoServiceImpl implements CatalogoService {
     private final ProductoRepository productos;
     private final CategoriaRepository categorias;
 
+    /** Stock real (V6). Sin inventario (tests unitarios) se usa el stock del catálogo semilla. */
+    @jakarta.inject.Inject ar.edu.desarrolloappii.ecommerce.catalogo.repository.InventarioRepository inventario;
+
     /** Requerido por el contenedor EJB. */
     protected CatalogoServiceImpl() {
         this(null, null);
@@ -50,7 +53,9 @@ public class CatalogoServiceImpl implements CatalogoService {
 
     @Override
     public List<Producto> buscar(CriteriosDeBusqueda criterios) {
+        Map<Long, Integer> stock = inventario == null ? Map.of() : inventario.disponibles();
         return productos.buscarTodos().stream()
+                .map(p -> conStockReal(p, stock))
                 .filter(Producto::isActivo)
                 .filter(p -> cumpleCategoria(p, criterios))
                 .filter(p -> cumpleTexto(p, criterios))
@@ -62,7 +67,9 @@ public class CatalogoServiceImpl implements CatalogoService {
 
     @Override
     public Producto obtener(long id) {
+        Map<Long, Integer> stock = inventario == null ? Map.of() : inventario.disponibles();
         return productos.buscarPorId(id)
+                .map(p -> conStockReal(p, stock))
                 .filter(Producto::isActivo)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "No existe un producto activo con id " + id));
@@ -94,6 +101,11 @@ public class CatalogoServiceImpl implements CatalogoService {
 
         if (precios.isEmpty()) return RangoDePrecios.vacio();
         return new RangoDePrecios(precios.get(0), precios.get(precios.size() - 1));
+    }
+
+    private static Producto conStockReal(Producto p, Map<Long, Integer> stock) {
+        Integer disponible = stock.get(p.getId());
+        return disponible == null ? p : p.conStock(disponible);
     }
 
     /* ---------------------------- criterios ---------------------------- */

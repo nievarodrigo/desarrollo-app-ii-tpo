@@ -30,6 +30,7 @@ public class ConsumosDeEventosJpa extends ConsumosDeEventos {
     /** Registra el efecto una vez por suscriptor y evento para que las reentregas no lo dupliquen. */
     @Override
     public boolean consumir(String suscriptor, PedidoConfirmado evento) {
+        // EJB: la concurrencia la maneja el contenedor; la deduplicación real la da la PK de consumo_evento.
         if (!Set.of(NOTIFICACIONES, AUDITORIA, ESTADISTICAS).contains(suscriptor)) {
             throw new IllegalArgumentException("Suscriptor desconocido: " + suscriptor);
         }

@@ -28,6 +28,7 @@ const baseUrl = () => new URL('api/v1/', document.baseURI);
 /* ------------------------------------------------------------------ */
 
 const CLAVE_TOKEN = 'gomarket.tokenApi';
+let versionSesion = 0;
 
 /** JWT que emite `POST api/auth/login`. Vive en sessionStorage: se borra al cerrar la pestaña. */
 let tokenApi = (() => {
@@ -37,6 +38,7 @@ let tokenApi = (() => {
 /** Guarda (o borra, con `null`) el token que viaja como `Authorization: Bearer`. */
 export function usarToken(token) {
   tokenApi = token || null;
+  versionSesion += 1;
   try {
     if (tokenApi) globalThis.sessionStorage?.setItem(CLAVE_TOKEN, tokenApi);
     else globalThis.sessionStorage?.removeItem(CLAVE_TOKEN);
@@ -48,40 +50,133 @@ function autorizacion() {
 }
 
 /**
- * Pide un JWT al backend con las mismas credenciales del ingreso local. Si no hay
- * backend o la cuenta no existe allá, no es un error: la sesión local sigue andando
- * y las operaciones protegidas del backend responderán 401.
- * @returns {Promise<boolean>} si se obtuvo un token
+ * Pide un JWT al backend. Con servidor, el backend es la fuente de verdad de las cuentas.
+ * @returns {Promise<false|{nombre:string,email:string,rol:string}>} la cuenta del servidor, o
+ *   `false` si no hay backend o las credenciales no valen (mismo resultado para ambos casos de
+ *   credenciales: no se distingue "no existe" de "clave incorrecta").
+ * @throws {ErrorHttp} 429 cuando el servidor bloqueó la cuenta por demasiados intentos.
  */
 export async function ingresarEnBackend(email, clave) {
   if (!(await hayBackend())) return false;
+  let respuesta;
   try {
-    const respuesta = await fetch(new URL('auth/login', baseUrl()), {
+    respuesta = await fetch(new URL('auth/login', baseUrl()), {
+      signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, clave })
     });
-    if (!respuesta.ok) { usarToken(null); return false; }
-    usarToken((await respuesta.json()).token);
-    return true;
   } catch {
     return false;
+  }
+  if (respuesta.status === 429) {
+    usarToken(null);
+    throw new ErrorHttp(429, await detalleDe(respuesta, 'Demasiados intentos. Esperá unos minutos y probá de nuevo.'));
+  }
+  if (!respuesta.ok) { usarToken(null); return false; }
+  const cuerpo = await respuesta.json();
+  usarToken(cuerpo.token);
+  return cuerpo.usuario ?? { email, nombre: email, rol: 'CLIENTE' };
+}
+
+/**
+ * Crea la cuenta en el servidor (`POST auth/registro`). El rol no se envía: el backend
+ * siempre crea CLIENTE.
+ * @throws {ErrorHttp} 400 (datos inválidos) o 409 (correo ya registrado) con el detalle del servidor.
+ */
+export async function registrarEnBackend({ nombre, email, clave }) {
+  const url = new URL('auth/registro', baseUrl());
+  const respuesta = await enviar(url, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre, email, clave })
+  });
+  if (!respuesta.ok) {
+    throw new ErrorHttp(respuesta.status, await detalleDe(respuesta, 'No pudimos crear la cuenta.'));
+  }
+  return respuesta.json();
+}
+
+async function detalleDe(respuesta, porDefecto) {
+  try {
+    const problema = await respuesta.json();
+    return problema.detail || problema.error || porDefecto;
+  } catch {
+    return porDefecto;
   }
 }
 
 export class ErrorDeRed extends Error {
-  constructor(mensaje) {
-    super(mensaje);
+  constructor(mensaje, causa) {
+    super(mensaje, { cause: causa });
     this.name = 'ErrorDeRed';
   }
+}
+
+export class ErrorHttp extends Error {
+  constructor(estado, mensaje = `La API respondió ${estado}`) {
+    super(mensaje);
+    this.name = 'ErrorHttp';
+    this.estado = estado;
+  }
+}
+
+export class SesionVencidaError extends ErrorHttp {
+  constructor() {
+    super(401, 'Tu sesión en el servidor venció o no está activa. Ingresá de nuevo para continuar.');
+    this.name = 'SesionVencidaError';
+  }
+}
+
+/**
+ * SEC-07 (Clase 11): ninguna llamada espera para siempre. A los 10 s se corta y se avisa.
+ * El backend ya acota su propia espera (gateway de IA: 5 s), así que 10 s sólo se alcanzan si el
+ * servidor o la red no responden.
+ */
+export const ESPERA_MAXIMA_MS = 10_000;
+
+async function enviar(url, opciones) {
+  try {
+    return await fetch(url, { ...opciones, signal: AbortSignal.timeout(ESPERA_MAXIMA_MS) });
+  } catch (causa) {
+    if (causa?.name === 'TimeoutError') {
+      throw new ErrorDeRed('El servidor tardó demasiado en responder. Intentá de nuevo en unos segundos.', causa);
+    }
+    throw new ErrorDeRed('No pudimos conectarnos con el servidor. Intentá de nuevo.', causa);
+  }
+}
+
+async function solicitar(url, opciones, { requiereSesion = false, leerDetalle = false } = {}) {
+  const versionAlEnviar = versionSesion;
+  const respuesta = await enviar(url, opciones);
+  if (respuesta.status === 401 && requiereSesion) {
+    // Una respuesta atrasada no invalida un token nuevo ni vuelve a abrir el ingreso.
+    if (versionSesion === versionAlEnviar) {
+      usarToken(null);
+      globalThis.dispatchEvent?.(new CustomEvent('gm:sesion-vencida'));
+    }
+    throw new SesionVencidaError();
+  }
+  if (!respuesta.ok) {
+    let detalle;
+    if (leerDetalle) {
+      try {
+        const problema = await respuesta.json();
+        detalle = problema.detail || problema.error;
+      } catch { /* respuesta sin JSON */ }
+    }
+    throw new ErrorHttp(respuesta.status, detalle || undefined);
+  }
+  return respuesta.json();
 }
 
 /**
  * GET sobre la API.
  * @param {string} ruta ruta relativa al recurso, con o sin barra inicial
  * @param {Record<string, unknown>} params query params; se omiten los vacíos
+ * @param {{requiereSesion?: boolean}} opciones notifica el 401 de un recurso protegido
  */
-export async function obtener(ruta, params = {}) {
+export async function obtener(ruta, params = {}, opciones = {}) {
   /* La barra inicial se quita para que `ruta` se resuelva contra la base de la API y no
      contra la raíz del host. */
   const url = new URL(ruta.replace(/^\//, ''), baseUrl());
@@ -89,41 +184,22 @@ export async function obtener(ruta, params = {}) {
     if (valor !== null && valor !== undefined && valor !== '') url.searchParams.set(clave, valor);
   });
 
-  const respuesta = await fetch(url, { headers: { Accept: 'application/json', ...autorizacion() } });
-  if (!respuesta.ok) throw new ErrorDeRed(`La API respondió ${respuesta.status}`);
-  return respuesta.json();
+  return solicitar(url, { headers: { Accept: 'application/json', ...autorizacion() } }, opciones);
 }
 
 /**
  * POST JSON hacia la API. Una respuesta 202 indica aceptación, no procesamiento final.
  * @param {Record<string, string>} cabeceras extra, p. ej. `Idempotency-Key` para que un
  *   reintento no duplique la operación en el servidor.
+ * @param {{requiereSesion?: boolean}} opciones notifica el 401 de un recurso protegido
  */
-export async function publicar(ruta, cuerpo, cabeceras = {}) {
+export async function publicar(ruta, cuerpo, cabeceras = {}, opciones = {}) {
   const url = new URL(ruta.replace(/^\//, ''), baseUrl());
-  const respuesta = await fetch(url, {
+  return solicitar(url, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...autorizacion(), ...cabeceras },
     body: JSON.stringify(cuerpo)
-  });
-  if (respuesta.status === 401) {
-    /* Sin token válido: venció (dura 30 min), se cerró la pestaña (vive en sessionStorage)
-       o la cuenta existe sólo en el navegador. Se descarta el token y se avisa a quien
-       maneje la sesión (usuario-view) para que pida ingresar de nuevo. El mensaje es
-       para la persona, no el detalle técnico del Problem Details. */
-    usarToken(null);
-    globalThis.dispatchEvent?.(new CustomEvent('gm:sesion-vencida'));
-    throw new ErrorDeRed('Tu sesión en el servidor venció. Ingresá de nuevo para confirmar la compra: tu carrito queda guardado. (Cuentas que el servidor conoce: las de prueba.)');
-  }
-  if (!respuesta.ok) {
-    let detalle;
-    try {
-      const problema = await respuesta.json();
-      detalle = problema.detail || problema.error;
-    } catch { /* respuesta sin JSON */ }
-    throw new ErrorDeRed(detalle || `La API respondió ${respuesta.status}`);
-  }
-  return respuesta.json();
+  }, { ...opciones, leerDetalle: true });
 }
 
 /* ------------------------------------------------------------------ */
@@ -144,9 +220,9 @@ let sondeo = null;
  * que ninguno de los dos destinos ensucie la consola con errores de red.
  */
 export function hayBackend() {
-  if (sondeo) return sondeo;
+  if (sondeo !== null) return sondeo;
 
-  sondeo = fetch(new URL('salud', baseUrl()), { headers: { Accept: 'application/json' } })
+  sondeo = fetch(new URL('salud', baseUrl()), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(ESPERA_MAXIMA_MS) })
     .then((r) => (r.ok ? r.json() : { disponible: false }))
     .then((estado) => estado?.disponible === true)
     .catch(() => false);

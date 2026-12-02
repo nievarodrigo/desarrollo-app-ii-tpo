@@ -37,6 +37,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class JwtService {
     public static final String EMISOR = "gomarket";
     private static final Logger LOG = Logger.getLogger(JwtService.class.getName());
+    private static final SecureRandom AZAR = new SecureRandom();
     private static final String CABECERA = base64url("{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8));
 
     private byte[] clave;
@@ -48,7 +49,7 @@ public class JwtService {
 
     @PostConstruct
     void iniciar() {
-        configurar(claveDeConfiguracion(), Duration.ofMinutes(30), Clock.systemUTC());
+        configurar(claveDeConfiguracion(), Duration.ofMinutes(15), Clock.systemUTC());
     }
 
     public JwtService(byte[] clave, Duration vida, Clock reloj) {
@@ -129,7 +130,7 @@ public class JwtService {
         LOG.warning("GOMARKET_JWT_SECRET no está definida: se genera una clave al azar. "
                 + "Los tokens dejarán de valer al reiniciar el servidor.");
         byte[] azar = new byte[32];
-        new SecureRandom().nextBytes(azar);
+        AZAR.nextBytes(azar);
         return azar;
     }
 }

@@ -8,7 +8,6 @@ import ar.edu.desarrolloappii.ecommerce.pedido.domain.PedidoConfirmado;
 import ar.edu.desarrolloappii.ecommerce.pedido.domain.SolicitudPedido;
 import ar.edu.desarrolloappii.ecommerce.pedido.domain.TransicionInvalidaException;
 import ar.edu.desarrolloappii.ecommerce.pedido.repository.PedidoRepository;
-import ar.edu.desarrolloappii.ecommerce.seguridad.domain.AccesoDenegadoException;
 import ar.edu.desarrolloappii.ecommerce.seguridad.domain.Identidad;
 import ar.edu.desarrolloappii.ecommerce.seguridad.domain.Rol;
 import ar.edu.desarrolloappii.ecommerce.shared.exception.RecursoNoEncontradoException;
@@ -39,6 +38,8 @@ public class PedidoService {
     @Inject PublicadorDeEventos eventos;
     EventosPendientes pendientes;
     @Inject OutboxPedidos outbox;
+    /** Stock real (DEF-16). Null en los tests por constructor: ahí sólo se valida contra el catálogo. */
+    @Inject ar.edu.desarrolloappii.ecommerce.catalogo.repository.InventarioRepository inventario;
 
     public PedidoService() { }
 
@@ -62,6 +63,7 @@ public class PedidoService {
      */
     public Pedido crear(SolicitudPedido solicitud, Identidad solicitante) {
         BigDecimal total = validarYCalcular(solicitud, catalogo);
+        reservarStock(solicitud);
         List<SolicitudPedido.Item> copia = solicitud.getItems().stream()
                 .map(i -> new SolicitudPedido.Item(i.getIdProducto(), i.getCantidad())).toList();
         Pedido pedido = new Pedido(UUID.randomUUID().toString(), "PENDIENTE", copia, total,
@@ -83,6 +85,22 @@ public class PedidoService {
             return repositorio.obtener(pedido.getId());
         }
         return pedido;
+    }
+
+    /**
+     * Descuenta el stock de cada ítem en la transacción del pedido. Si un ítem no alcanza, se lanza y la
+     * transacción hace rollback: tampoco quedan descontados los ítems anteriores (todo o nada).
+     */
+    void reservarStock(SolicitudPedido solicitud) {
+        if (inventario == null) return;
+        // En orden de id: dos pedidos con los mismos productos toman los bloqueos en el mismo orden (sin deadlock).
+        for (SolicitudPedido.Item item : solicitud.getItems().stream()
+                .sorted(java.util.Comparator.comparingLong(SolicitudPedido.Item::getIdProducto)).toList()) {
+            if (!inventario.reservar(item.getIdProducto(), item.getCantidad())) {
+                throw new IllegalArgumentException("No hay stock suficiente para el producto " + item.getIdProducto()
+                        + ": otra compra se llevó las últimas unidades.");
+            }
+        }
     }
 
     /** Regla pura, testeable sin broker: nunca se acepta precio enviado por el cliente. */
@@ -113,11 +131,24 @@ public class PedidoService {
         return visiblePara(id, solicitante);
     }
 
+    /** Tope de "Mis pedidos": evita respuestas sin límite (OWASP API4, consumo de recursos). */
+    static final int MAXIMO_HISTORIAL = 50;
+
+    /** "Mis pedidos": SIEMPRE los del solicitante (sale del JWT), también para un ADMIN. */
+    public List<Pedido> listarDe(Identidad solicitante) {
+        return repositorio.listarPorCliente(solicitante.email(), MAXIMO_HISTORIAL);
+    }
+
     /** Aplica un evento de negocio. Si el estado actual no lo acepta, State lanza TransicionInvalidaException (409). */
     public Pedido aplicarEvento(String id, EventoPedido evento, Identidad solicitante) {
         Pedido anterior = visiblePara(id, solicitante);
         Pedido actualizado = repositorio.aplicar(id, evento);
         if (actualizado == null) throw noExiste(id);
+        // Cancelar devuelve el stock reservado (una sola vez: sólo en la transición real a CANCELADO).
+        if (inventario != null && !"CANCELADO".equals(anterior.getEstado()) && "CANCELADO".equals(actualizado.getEstado())
+                && actualizado.getItems() != null) {
+            actualizado.getItems().forEach(i -> inventario.liberar(i.getIdProducto(), i.getCantidad()));
+        }
         // Sólo la transición REAL a CONFIRMADO publica el evento: confirmar dos veces no lo repite.
         if (!"CONFIRMADO".equals(anterior.getEstado()) && "CONFIRMADO".equals(actualizado.getEstado())) {
             anunciarConfirmacion(actualizado);
@@ -142,8 +173,11 @@ public class PedidoService {
         Pedido pedido = repositorio.obtener(id);
         if (pedido == null) throw noExiste(id);
         boolean esDuenio = solicitante.email().equalsIgnoreCase(pedido.getCliente());
+        // BOLA/IDOR: el pedido ajeno responde igual que uno inexistente (404), así no se puede
+        // averiguar qué ids existen probando (OWASP API1). El intento queda en el log del servidor.
         if (solicitante.rol() != Rol.ADMIN && !esDuenio) {
-            throw new AccesoDenegadoException("Ese pedido pertenece a otro cliente.");
+            LOG.warning(() -> "Acceso a pedido ajeno bloqueado (" + id + ")");
+            throw noExiste(id);
         }
         return pedido;
     }
