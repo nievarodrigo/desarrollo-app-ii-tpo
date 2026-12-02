@@ -375,7 +375,7 @@ Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden c
 | Dependencias (Trivy) | 0 CVE críticas/altas sin mitigar | **0** | `reportes-seguridad/trivy.txt` |
 | Cabeceras, CORS y cookies | CSP, HSTS, nosniff; CORS sin comodín; cookies seguras | CSP `'self'` sin `unsafe-*`, HSTS, nosniff, DENY, COOP/COEP/CORP. **Sin CORS** (mismo origen). **Sin cookies**: el JWT viaja en `Authorization` | `CabecerasDeSeguridadFilterTest`, Newman |
 | Logs y mensajes de error | Sin stack traces al cliente ni datos personales en logs | El 500 es genérico. Los logs no tienen tokens ni claves. Un intento BOLA se loguea con el id del pedido, sin datos del cliente | `ProblemasTest`, Newman |
-| Datos sensibles | TLS y hash adaptativo | PBKDF2 600k (adaptativo, recomendado por OWASP). HSTS enviado; TLS en el proxy en producción (ADR-016) | `PasswordHasherTest` |
+| Datos sensibles | TLS y hash adaptativo | Hash: **CUMPLE** (PBKDF2 600k, adaptativo, recomendado por OWASP). TLS: **NO VERIFICABLE en la demo** (HTTP en localhost; HSTS se envía y en producción el TLS se termina en el proxy, ADR-016) | `PasswordHasherTest` |
 
 ### 7.3 Resultados de ZAP, SCA y escaneo de secretos
 
