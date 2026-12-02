@@ -448,6 +448,6 @@ Otro caso: al armar la colección, la IA escribió JWT de ejemplo literales (`ey
 | **DEF-13** 33 bugs de análisis estático | No había análisis estático en la CI (sólo tests). Las promesas sin manejar del front no rompen ningún test: fallan en silencio en el navegador | Quality Gate de SonarQube obligatorio en el pipeline, evaluado sobre todo el código |
 
 Otras conclusiones del equipo:
-- **Medir lo que pide la cátedra, no lo que es fácil de medir.** La cobertura total del 3.er checkpoint (69 %) no decía nada. La de la capa de negocio con umbral en el build (91 %), más el mutation score (84 %), sí.
+- **Medir lo que pide la cátedra, no lo que es fácil de medir.** La cobertura total del 3.er checkpoint (69 %) no decía nada. La de la capa de negocio con umbral en el build (90,5 %), más el mutation score (85 %), sí.
 - **La CI encontró problemas que en local no aparecían:** cortes de red al bajar dependencias, permisos de Docker y el `admin/admin` de Sonar. Por eso toda descarga tiene reintentos.
 - **La accesibilidad necesita una herramienta.** A ojo la tienda "se veía bien" y axe encontró 4 tipos de violación serios.
