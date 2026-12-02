@@ -282,11 +282,11 @@ function iniciarCategorias() {
     const slug = boton.dataset.categoria;
     filtros.categoria = filtros.categoria === slug ? 'todas' : slug;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
     irAlCatalogo();
   });
 
-  iniciarCargaCategorias({
+  void iniciarCargaCategorias({
     lista, estado, mensaje, reintentar,
     cargar: async () => {
       categorias = await catalogo.listarCategorias();
@@ -306,7 +306,7 @@ function iniciarCategorias() {
         .join('');
       document.dispatchEvent(new CustomEvent('categorias-listas'));
       sincronizarFiltros();
-      actualizarConteos();
+      void actualizarConteos();
     }
   });
 }
@@ -352,7 +352,7 @@ function iniciarFiltros() {
       if (!boton) return;
       filtros.categoria = boton.dataset.filtroCategoria;
       sincronizarFiltros();
-      cargarCatalogo();
+      void cargarCatalogo();
     });
   }
 
@@ -369,7 +369,7 @@ function iniciarFiltros() {
     const actualizar = esperar(() => {
       filtros.precioMax = Number(deslizador.value);
       pintarFichas(); // si no, el filtro de precio se aplicaba pero no aparecía su ficha
-      cargarCatalogo();
+      void cargarCatalogo();
     }, 220);
 
     deslizador.addEventListener('input', () => {
@@ -382,13 +382,13 @@ function iniciarFiltros() {
   $('[data-filtro-stock]')?.addEventListener('change', (evento) => {
     filtros.soloStock = evento.target.checked;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Orden */
   $('[data-filtro-orden]')?.addEventListener('change', (evento) => {
     filtros.orden = evento.target.value;
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Limpiar */
@@ -400,7 +400,7 @@ function iniciarFiltros() {
   /* Error simulado, para poder mostrar el estado de error en vivo */
   $('[data-simular-error]')?.addEventListener('click', () => {
     catalogo.forzarProximoError();
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Panel plegable en pantallas chicas */
@@ -421,7 +421,7 @@ function iniciarFiltros() {
     filtros.precioMax = rango.max;
     filtros.soloStock = false;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
     irAlCatalogo();
   });
 }
@@ -459,7 +459,7 @@ async function buscarConEnter(consulta, { forzarIA = false } = {}) {
           } catch { /* si falla la consulta, se sigue con los filtros tal cual */ }
         }
         sincronizarFiltros();
-        cargarCatalogo();
+        void cargarCatalogo();
         irAlCatalogo();
         const modo = respuesta.origen === 'modelo' ? 'con IA' : '(modo básico)';
         avisar(sinTexto
@@ -479,7 +479,7 @@ async function buscarConEnter(consulta, { forzarIA = false } = {}) {
   }
   filtros.q = consulta;
   sincronizarFiltros();
-  cargarCatalogo();
+  void cargarCatalogo();
   irAlCatalogo();
 }
 
@@ -490,7 +490,7 @@ function limpiarFiltros() {
   filtros.soloStock = false;
   filtros.precioMax = rango.max;
   sincronizarFiltros();
-  cargarCatalogo();
+  void cargarCatalogo();
 }
 
 /** Refleja el estado en todos los controles (hay dos buscadores y dos listas). */
@@ -567,7 +567,7 @@ function iniciarBuscadores() {
   const buscarConDemora = esperar((valor) => {
     filtros.q = valor;
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
   }, 280);
 
   $$('[data-buscador-input]').forEach((entrada) => {
@@ -583,14 +583,14 @@ function iniciarBuscadores() {
         /* Si quedaba pendiente la búsqueda literal de la última tecla, se descarta:
            si no, llegaba después de la IA y pisaba sus filtros con la frase entera. */
         buscarConDemora.cancelar();
-        buscarConEnter(entrada.value.trim());
+        void buscarConEnter(entrada.value.trim());
       }
       if (evento.key === 'Escape' && entrada.value) {
         evento.preventDefault();
         entrada.value = '';
         filtros.q = '';
         sincronizarFiltros();
-        cargarCatalogo();
+        void cargarCatalogo();
       }
     });
   });
@@ -606,7 +606,7 @@ function iniciarBuscadores() {
         return;
       }
       buscarConDemora.cancelar();
-      buscarConEnter(consulta, { forzarIA: true });
+      void buscarConEnter(consulta, { forzarIA: true });
     });
   });
 
@@ -614,7 +614,7 @@ function iniciarBuscadores() {
     boton.addEventListener('click', () => {
       filtros.q = '';
       sincronizarFiltros();
-      cargarCatalogo();
+      void cargarCatalogo();
       boton.parentElement?.querySelector('input')?.focus();
     });
   });
@@ -630,7 +630,7 @@ function iniciarBuscadores() {
     if (tipo === 'precio') filtros.precioMax = rango.max;
 
     sincronizarFiltros();
-    cargarCatalogo();
+    void cargarCatalogo();
   });
 
   /* Atajo: "/" enfoca el buscador, como en las tiendas grandes. */
@@ -735,7 +735,7 @@ async function cargarCatalogo() {
           : `${numero(total)} ${total === 1 ? 'producto' : 'productos'}${filtros.q ? ` para “${filtros.q}”` : ''}`;
     }
 
-    actualizarConteos();
+    void actualizarConteos();
 
     if (total === 0) {
       mostrarEstado('vacio');
@@ -840,7 +840,7 @@ function iniciarInteraccionesCatalogo() {
       return;
     }
     const ver = evento.target.closest('[data-ver]');
-    if (ver) abrirDetalle(ver.dataset.ver, ver);
+    if (ver) void abrirDetalle(ver.dataset.ver, ver);
   });
 
   modalCaja?.addEventListener('click', (evento) => {
@@ -980,15 +980,15 @@ async function iniciar() {
 
   iniciarFiltros();
 
-  iniciarHero();
-  cargarCatalogo();
+  void iniciarHero();
+  void cargarCatalogo();
   iniciarCategorias();
 }
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', iniciar);
 } else {
-  iniciar();
+  void iniciar();
 }
 
 /**

@@ -29,7 +29,8 @@ public class ConsumosDeEventosJpa extends ConsumosDeEventos {
 
     /** Registra el efecto una vez por suscriptor y evento para que las reentregas no lo dupliquen. */
     @Override
-    public boolean consumir(String suscriptor, PedidoConfirmado evento) {
+    public synchronized boolean consumir(String suscriptor, PedidoConfirmado evento) {
+        // synchronized por contrato con la clase base; la deduplicación real la da la PK de consumo_evento.
         if (!Set.of(NOTIFICACIONES, AUDITORIA, ESTADISTICAS).contains(suscriptor)) {
             throw new IllegalArgumentException("Suscriptor desconocido: " + suscriptor);
         }
@@ -56,7 +57,7 @@ public class ConsumosDeEventosJpa extends ConsumosDeEventos {
 
     /** Reúne los efectos persistidos para mostrar notificaciones, estadísticas y auditoría de la demo. */
     @Override
-    public Map<String, Object> resumen() {
+    public synchronized Map<String, Object> resumen() {
         var auditoria = em.createQuery("select c.payload from ConsumoEventoEntity c where c.suscriptor=:s order by c.creado desc", String.class)
                 .setParameter("s", AUDITORIA)
                 .setMaxResults(500)

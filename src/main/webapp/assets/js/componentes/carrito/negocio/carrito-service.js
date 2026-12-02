@@ -226,7 +226,7 @@ class CarritoService {
     }
 
     const pedido = {
-      codigo: `GM-${String(Math.floor(Math.random() * 90000) + 10000)}`,
+      codigo: `GM-${String(10000 + (globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 90000))}`,
       total: resumen.total,
       unidades: resumen.unidades,
       confirmadoEn: new Date().toISOString()

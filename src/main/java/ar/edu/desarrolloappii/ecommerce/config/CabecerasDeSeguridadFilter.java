@@ -32,8 +32,8 @@ public class CabecerasDeSeguridadFilter extends HttpFilter {
     static final String CSP = String.join("; ",
             "default-src 'self'",
             "script-src 'self' " + HASH_SCRIPT_TEMA,
-            "style-src 'self' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com",
+            "style-src 'self'",
+            "font-src 'self'",
             "img-src 'self' data:",
             "connect-src 'self'",
             "object-src 'none'",
@@ -51,6 +51,7 @@ public class CabecerasDeSeguridadFilter extends HttpFilter {
         CABECERAS.put("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
         CABECERAS.put("Cross-Origin-Opener-Policy", "same-origin");
         CABECERAS.put("Cross-Origin-Resource-Policy", "same-origin");
+        CABECERAS.put("Cross-Origin-Embedder-Policy", "require-corp"); // aislamiento de sitio (Spectre)
     }
 
     @Override

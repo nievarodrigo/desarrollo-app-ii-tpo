@@ -114,12 +114,8 @@ async function hashear(clave, salt) {
 }
 
 function nuevoSalt() {
-  const bytes = new Uint8Array(16);
-  if (globalThis.crypto?.getRandomValues) {
-    globalThis.crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
-  }
+  // Sólo un generador criptográfico: Math.random() es predecible y no sirve para una sal.
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
   return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
@@ -221,7 +217,7 @@ const SEMILLA = [
 let semillaLista = null;
 
 export function asegurarSemilla() {
-  if (semillaLista) return semillaLista;
+  if (semillaLista !== null) return semillaLista;
 
   semillaLista = (async () => {
     // Cuenta por cuenta, no "¿hay alguien?": si el almacén trae usuarios de una

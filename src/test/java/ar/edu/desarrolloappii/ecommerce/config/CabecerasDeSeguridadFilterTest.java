@@ -21,6 +21,7 @@ class CabecerasDeSeguridadFilterTest {
         assertTrue(csp.contains("frame-ancestors 'none'"));
         assertTrue(csp.contains("object-src 'none'"));
         assertTrue(csp.startsWith("default-src 'self'"));
+        assertFalse(csp.contains("https://"), "sin terceros: las fuentes se sirven desde el propio servidor");
     }
 
     @Test

@@ -459,7 +459,7 @@ async function enviar(formulario) {
 export function iniciarUsuarioView() {
   /* La semilla se prepara al arrancar: si alguien abre el ingreso, las cuentas
      de demostración ya tienen que existir. */
-  asegurarSemilla();
+  void asegurarSemilla();
 
   /* Suscripción al OBSERVER del negocio: pinta el menú ahora y en cada cambio. */
   alCambiarSesion(pintarMenu);
@@ -489,7 +489,7 @@ export function iniciarUsuarioView() {
       usarToken(null);
       avisar(`Cerraste la sesión${nombre ? `, ${nombre}` : ''}. Tu carrito queda guardado.`, 'alerta');
     } else if (accion === 'pedidos') {
-      abrirPedidos(disparador);
+      void abrirPedidos(disparador);
     }
   });
 
@@ -527,7 +527,7 @@ export function iniciarUsuarioView() {
     const formulario = evento.target.closest('[data-cuenta-formulario]');
     if (!formulario) return;
     evento.preventDefault();
-    enviar(formulario);
+    void enviar(formulario);
   });
 
   /* Cambio de rol desde el panel de administración. */

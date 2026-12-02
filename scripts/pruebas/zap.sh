@@ -13,6 +13,8 @@ cp "$RAIZ/docs/openapi.yaml" "$SALIDA/openapi.yaml"
 TOKEN=$(curl -s -X POST "$A/auth/login" -H 'Content-Type: application/json' -d '{"email":"admin@gomarket.com.ar","clave":"admin123"}' \
   | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
 
+for intento in 1 2 3 4; do docker pull -q "$IMAGEN" && break; echo "reintento de descarga $intento"; sleep 10; done
+
 echo "== Baseline (pasivo) sobre la tienda"
 docker run --rm --network host -v "$SALIDA:/zap/wrk:rw" "$IMAGEN" \
   zap-baseline.py -t http://localhost:8080/ecommerce/ -J baseline.json -r baseline.html -I -m 2

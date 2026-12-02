@@ -220,7 +220,7 @@ let sondeo = null;
  * que ninguno de los dos destinos ensucie la consola con errores de red.
  */
 export function hayBackend() {
-  if (sondeo) return sondeo;
+  if (sondeo !== null) return sondeo;
 
   sondeo = fetch(new URL('salud', baseUrl()), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(ESPERA_MAXIMA_MS) })
     .then((r) => (r.ok ? r.json() : { disponible: false }))

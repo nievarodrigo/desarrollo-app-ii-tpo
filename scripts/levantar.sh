@@ -101,9 +101,10 @@ if [ "${GOMARKET_SIN_COMPILAR:-}" != "1" ] || [ ! -f "$RAIZ/target/ecommerce.war
 fi
 
 # ---------- 4. Base + broker ----------
-info "Configurando datasource H2 y mensajería (Artemis) ..."
+info "Configurando datasource H2, mensajería (Artemis) y cabeceras de seguridad de Undertow ..."
 "$WF/bin/jboss-cli.sh" --file="$RAIZ/scripts/datasource.cli" >/dev/null
 "$WF/bin/jboss-cli.sh" --file="$RAIZ/scripts/mensajeria.cli" >/dev/null
+"$WF/bin/jboss-cli.sh" --file="$RAIZ/scripts/seguridad.cli" >/dev/null
 
 # ---------- 5. Desplegar y arrancar ----------
 rm -f "$WF"/standalone/deployments/ecommerce.war*

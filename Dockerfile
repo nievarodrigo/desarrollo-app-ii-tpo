@@ -12,9 +12,10 @@ RUN ./mvnw -q -B -DskipTests package
 
 # --- Etapa 2: WildFly 41 con la base H2 y el broker Artemis configurados ---
 FROM quay.io/wildfly/wildfly:41.0.1.Final-jdk21
-COPY scripts/datasource.cli scripts/mensajeria.cli /tmp/cli/
+COPY scripts/datasource.cli scripts/mensajeria.cli scripts/seguridad.cli /tmp/cli/
 RUN /opt/jboss/wildfly/bin/jboss-cli.sh --file=/tmp/cli/datasource.cli \
  && /opt/jboss/wildfly/bin/jboss-cli.sh --file=/tmp/cli/mensajeria.cli \
+ && /opt/jboss/wildfly/bin/jboss-cli.sh --file=/tmp/cli/seguridad.cli \
  && rm -rf /opt/jboss/wildfly/standalone/configuration/standalone_xml_history
 COPY --from=build /src/target/ecommerce.war /opt/jboss/wildfly/standalone/deployments/
 EXPOSE 8080
