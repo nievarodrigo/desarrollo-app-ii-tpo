@@ -52,7 +52,7 @@ else
   case "$(uname -m)" in x86_64|amd64) ARQ=x64 ;; arm64|aarch64) ARQ=aarch64 ;; *) falla "Arquitectura $(uname -m) no soportada." ;; esac
   info "No encontré Java 17+: bajo un JDK 17 portable (Adoptium) a .herramientas/jdk ..."
   mkdir -p "$HERRAMIENTAS/jdk"
-  curl -fsSL "https://api.adoptium.net/v3/binary/latest/17/ga/$SO/$ARQ/jdk/hotspot/normal/eclipse" \
+  curl -fsSL --retry 5 --retry-all-errors "https://api.adoptium.net/v3/binary/latest/17/ga/$SO/$ARQ/jdk/hotspot/normal/eclipse" \
     | tar xz -C "$HERRAMIENTAS/jdk" --strip-components=1
   # En macOS el tar trae Contents/Home
   [ -d "$HERRAMIENTAS/jdk/Contents/Home" ] && JAVA_HOME="$HERRAMIENTAS/jdk/Contents/Home" || JAVA_HOME="$HERRAMIENTAS/jdk"
@@ -73,7 +73,7 @@ if [ ! -x "$WF/bin/standalone.sh" ]; then
   [ -n "${WILDFLY_HOME:-}" ] && falla "WILDFLY_HOME=$WILDFLY_HOME no tiene bin/standalone.sh."
   info "No encontré WildFly $VERSION_WF: lo bajo a .herramientas/ (~265 MB) ..."
   mkdir -p "$HERRAMIENTAS"
-  curl -fsSL "https://github.com/wildfly/wildfly/releases/download/$VERSION_WF/wildfly-$VERSION_WF.tar.gz" \
+  curl -fsSL --retry 5 --retry-all-errors "https://github.com/wildfly/wildfly/releases/download/$VERSION_WF/wildfly-$VERSION_WF.tar.gz" \
     | tar xz -C "$HERRAMIENTAS"
 fi
 info "WildFly: $WF"
