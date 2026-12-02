@@ -14,9 +14,12 @@ if (outcome != success) of /subsystem=undertow/configuration=filter/expression-f
 end-if
 
 # 2) Cabeceras de seguridad en toda respuesta fuera de /ecommerce (404, redirecciones, errores).
+# form-action, base-uri y frame-ancestors no heredan de default-src: van explícitas.
 if (outcome != success) of /subsystem=undertow/configuration=filter/response-header=csp-servidor:read-resource
-    /subsystem=undertow/configuration=filter/response-header=csp-servidor:add(header-name=Content-Security-Policy, header-value="default-src 'none'; frame-ancestors 'none'")
+    /subsystem=undertow/configuration=filter/response-header=csp-servidor:add(header-name=Content-Security-Policy, header-value="default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
     /subsystem=undertow/server=default-server/host=default-host/filter-ref=csp-servidor:add(predicate="not path-prefix('/ecommerce')")
+else
+    /subsystem=undertow/configuration=filter/response-header=csp-servidor:write-attribute(name=header-value, value="default-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'")
 end-if
 if (outcome != success) of /subsystem=undertow/configuration=filter/response-header=nosniff-servidor:read-resource
     /subsystem=undertow/configuration=filter/response-header=nosniff-servidor:add(header-name=X-Content-Type-Options, header-value=nosniff)

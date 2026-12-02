@@ -31,6 +31,9 @@ curl -sf "$A/salud" >/dev/null || { echo "No hay servidor en $A"; exit 1; }
 C=$(token cliente@gomarket.com.ar cliente123); AD=$(token admin@gomarket.com.ar admin123)
 
 log "== R1 · broker caído con pedidos en la cola ($(date -Is))"
+CUENTA="resiliencia-$(date +%s)@correo.com"
+curl -s -o /dev/null -X POST "$A/auth/registro" -H 'Content-Type: application/json' \
+  -d "{\"nombre\":\"Resiliencia\",\"email\":\"$CUENTA\",\"clave\":\"clave-larga-123\"}" && log "  cuenta nueva registrada antes de la caída: $CUENTA"
 "$WF/bin/jboss-cli.sh" -c --command="/deployment=ecommerce.war/subsystem=ejb3/message-driven-bean=ProcesarPedidoMDB:stop-delivery" >/dev/null \
   && log "  consumidor frenado (stop-delivery): los mensajes quedan en ProcesarPedidoQueue"
 IDS=(); CLAVE=$(python3 -c 'import uuid;print(uuid.uuid4())')
@@ -59,6 +62,9 @@ R=$(curl -s -i -X POST "$A/pedidos" -H "Authorization: Bearer $C" -H "Idempotenc
 echo "$R" | grep -qi "idempotent-replayed: true" && echo "$R" | tail -1 | grep -q "${IDS[0]}" \
   && ok "reintento con la misma Idempotency-Key tras el reinicio → mismo pedido, sin duplicar" \
   || mal "el reintento creó otro pedido o no marcó Idempotent-Replayed"
+
+[ -n "$(token "$CUENTA" clave-larga-123 2>/dev/null)" ] && ok "la cuenta registrada antes del kill -9 sigue ingresando (usuarios en la base, V5)" \
+  || mal "la cuenta registrada antes de la caída se perdió"
 
 log "== R2 · mensaje veneno → DLQ"
 if [ -f "$WF/bin/client/jboss-client.jar" ]; then
