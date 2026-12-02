@@ -101,6 +101,11 @@ def convertir(md: str, base: Path) -> str:
     return "\n".join(salida)
 
 
+def incluir(md: str, base: Path) -> str:
+    """Reemplaza las líneas `<!-- incluir: ruta -->` por el contenido de ese archivo (tablas generadas)."""
+    return re.sub(r"<!-- incluir: (\S+) -->", lambda m: (base / m.group(1)).read_text(encoding="utf-8"), md)
+
+
 def main():
     import sys
     global SALIDA, ENCABEZADO
@@ -111,7 +116,7 @@ def main():
     SALIDA.mkdir(parents=True, exist_ok=True)
     for fuentes, nombre, titulo in documentos:
         fuentes = fuentes if isinstance(fuentes, list) else [fuentes]
-        cuerpo = "\n".join(convertir((RAIZ / f).read_text(encoding="utf-8"), (RAIZ / f).parent) for f in fuentes)
+        cuerpo = "\n".join(convertir(incluir((RAIZ / f).read_text(encoding="utf-8"), (RAIZ / f).parent), (RAIZ / f).parent) for f in fuentes)
         pagina = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>{titulo} · GOMARKET</title>
 <link rel="stylesheet" href="{ESTILO.as_uri()}"><style>@page:first{{margin:18mm 16mm}} h1{{font-size:20pt;color:#1e332c;border-bottom:2px solid #bd3a1e;padding-bottom:2mm}}</style></head>
 <body><p class="ojo">{ENCABEZADO}</p>{cuerpo}</body></html>"""

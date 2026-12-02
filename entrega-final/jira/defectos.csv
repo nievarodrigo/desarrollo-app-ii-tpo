@@ -1,0 +1,105 @@
+Summary,Issue Type,Priority,Labels,Epic Link,Assignee,Status,Description
+DEF-01 «Mis pedidos» no estaba implementado,Bug,Alta,defecto severidad-mayor,HU09,Rodrigo,Done,"Pasos: Ingresar como cliente → menú de cuenta → Mis pedidos
+Esperado: Listado de los pedidos propios
+Obtenido: Aviso «El historial de pedidos llega con el componente Pedido»
+Evidencia: INFORME-PRUEBAS.pdf (prueba 38)
+Causa raíz: La HU quedó fuera del 3.er checkpoint por tiempo; el front tenía el botón sin backend.
+Detectado por: Prueba exploratoria (20/11)"
+DEF-02 Las cuentas registradas en la tienda no podían comprar,Bug,Alta,defecto severidad-mayor,HU08,Rodrigo,Done,"Pasos: Registrarse en la tienda con WildFly → agregar al carrito → confirmar
+Esperado: Compra aceptada
+Obtenido: La cuenta sólo existía en el navegador: el servidor respondía 401
+Evidencia: INFORME-PRUEBAS.pdf · E2E-02
+Causa raíz: El registro del front escribía en localStorage y nunca llamaba a POST /auth/registro.
+Detectado por: Prueba exploratoria (20/11)"
+DEF-03 PUT /admin/ia/habilitada con cuerpo {} apagaba la IA,Bug,Media,defecto severidad-mayor,HU07,Rodrigo,Done,"Pasos: PUT /admin/ia/habilitada con {} y token ADMIN
+Esperado: 400 (falta el campo)
+Obtenido: 200 y la IA quedaba deshabilitada
+Evidencia: Newman 03 («sin campo → 400»)
+Causa raíz: El record usaba boolean primitivo: un campo ausente se deserializaba como false.
+Detectado por: Exploración previa a la colección Newman (01/12)"
+DEF-04 La política de IA no detectaba tarjetas escritas con espacios o guiones,Bug,Alta,defecto severidad-mayor,HU04,Rodrigo,Done,"Pasos: POST /ia/interpretar «mi tarjeta es 4111 1111 1111 1111»
+Esperado: aclarar sin llamar al proveedor
+Obtenido: sugerencia: el texto llegaba al modelo
+Evidencia: Newman 04 · GatewayIATest
+Causa raíz: La regex sólo aceptaba 13–19 dígitos seguidos.
+Detectado por: Colección Newman (01/12)"
+DEF-05 El front podía quedar esperando para siempre si la API no respondía (SEC-07),Bug,Media,defecto severidad-mayor,HU02,Tomás,Done,"Pasos: Simular una API colgada y buscar o comprar
+Esperado: Corte con mensaje a los pocos segundos
+Obtenido: La promesa de fetch quedaba pendiente indefinidamente
+Evidencia: cliente-http.test.mjs · Clase 11 (SEC-07 NO CUMPLE)
+Causa raíz: fetch no tiene timeout por defecto y no se usaba AbortSignal.
+Detectado por: Revisión de la matriz SEC (02/12)"
+DEF-06 Contraste insuficiente en etiquetas de sección y stock bajo,Bug,Media,defecto severidad-menor,—,Tomás,Done,"Pasos: axe sobre la tienda a 360/768/1280 px
+Esperado: Contraste ≥ 4.5:1 (WCAG 1.4.3)
+Obtenido: 4.23:1 en la etiqueta de sección y 2.77:1 en «stock bajo»
+Evidencia: e2e/tests/accesibilidad.spec.mjs
+Causa raíz: Se usaba el color de acento y mostaza puros sobre fondos claros.
+Detectado por: axe en Playwright (01/12)"
+DEF-07 Nombre accesible del botón «Agregar» no incluía el texto visible,Bug,Baja,defecto severidad-menor,HU02,Tomás,Done,"Pasos: axe sobre la grilla de productos
+Esperado: El nombre accesible empieza con el texto visible (WCAG 2.5.3)
+Obtenido: aria-label «Agregar X al carrito» con texto visible distinto
+Evidencia: e2e/tests/accesibilidad.spec.mjs
+Causa raíz: aria-label armado sin partir del texto del botón.
+Detectado por: axe en Playwright (01/12)"
+DEF-08 aria-label en <p> sin rol y rango de precio sin label,Bug,Baja,defecto severidad-menor,HU01,Tomás,Done,"Pasos: axe sobre la tienda
+Esperado: Atributos ARIA válidos y todo control con label
+Obtenido: aria-prohibited-attr y label (crítica)
+Evidencia: e2e/tests/accesibilidad.spec.mjs
+Causa raíz: Marcado de testimonios y filtro de precio sin revisar con un validador.
+Detectado por: axe en Playwright (01/12)"
+DEF-09 Un pedido ajeno respondía 403 (confirmaba que el id existía),Bug,Media,defecto severidad-menor,HU03,Rodrigo,Done,"Pasos: Cliente B: GET /pedidos/{id de A}
+Esperado: 404, igual que un id inexistente
+Obtenido: 403 «Ese pedido pertenece a otro cliente»
+Evidencia: FlujoPedidoTest · Newman 02
+Causa raíz: Se distinguía «no existe» de «no es tuyo».
+Detectado por: Revisión del eje D (01/12)"
+DEF-10 JWT de 30 minutos (la política pide 15),Bug,Baja,defecto severidad-menor,HU08,Iván,Done,"Pasos: Ingresar y leer expiraEnSegundos
+Esperado: 900
+Obtenido: 1800
+Evidencia: JwtInvalidosTest · Newman 01
+Causa raíz: Valor fijado en el 2.º parcial y no revisado.
+Detectado por: Revisión del eje D (01/12)"
+DEF-11 Búsqueda sin límite de longitud,Bug,Baja,defecto severidad-menor,HU01,Tomás,Done,"Pasos: GET /productos?q=<10 000 caracteres>
+Esperado: 400
+Obtenido: 200 (se procesaba el texto entero)
+Evidencia: Newman 00
+Causa raíz: Faltaba validación de entrada en el controller.
+Detectado por: Revisión del eje D (01/12)"
+DEF-12 Página de bienvenida de WildFly sin CSP ni nosniff y fuentes de terceros sin SRI,Bug,Media,defecto severidad-menor,—,Iván,Done,"Pasos: ZAP baseline sobre localhost:8080
+Esperado: 0 Medium sin justificar
+Obtenido: 2 Medium: CSP ausente en / y SRI ausente en Google Fonts
+Evidencia: reportes-zap/baseline.json
+Causa raíz: La raíz de Undertow no pasa por el filtro de la app; las fuentes venían de Google.
+Detectado por: ZAP en la CI (02/12)"
+DEF-13 33 bugs y 3 vulnerabilidades en el análisis estático,Bug,Alta,defecto severidad-mayor,—,Rodrigo,Done,"Pasos: Análisis de SonarQube con el Quality Gate de la cátedra
+Esperado: Gate aprobado (rating A)
+Obtenido: Rating D en confiabilidad, C en seguridad
+Evidencia: job sonarqube (gate-sonarqube.sh)
+Causa raíz: Promesas sin manejar, Math.random en sal y código de pedido, SecureRandom por llamada, synchronized perdido.
+Detectado por: SonarQube en la CI (02/12)"
+DEF-14 El reproceso de la DLQ no existía,Bug,Media,defecto severidad-menor,HU07,Nicolás,Done,"Pasos: ADMIN quiere reprocesar un mensaje muerto
+Esperado: Endpoint de reproceso
+Obtenido: Sólo se podía ver la DLQ
+Evidencia: ReprocesoDlqTest
+Causa raíz: Se había implementado sólo la lectura.
+Detectado por: Revisión del eje C (01/12)"
+DEF-15 Las cuentas creadas por registro se pierden al reiniciar el servidor,Bug,Media,defecto severidad-mayor,HU08,Nicolás,Done,"Pasos: Registrar una cuenta → reiniciar WildFly → ingresar
+Esperado: La cuenta sigue existiendo
+Obtenido: 401: el repositorio de usuarios es en memoria (los pedidos sí persisten)
+Evidencia: UsuarioJpaTest · resiliencia.sh (R1)
+Causa raíz: Los usuarios no se habían migrado a JPA (sólo pedidos, outbox e inbox). Se agregó UsuarioJpa + V5 + semilla al arrancar.
+Detectado por: Prueba de resiliencia (02/12)"
+DEF-16 El stock no se descuenta al confirmar un pedido,Bug,Media,defecto severidad-mayor,HU02,Folco,In Progress,"Pasos: Comprar las 8 unidades de un producto y volver a comprar
+Esperado: El segundo pedido se rechaza por falta de stock
+Obtenido: Se acepta: el catálogo es de sólo lectura (JSON semilla)
+Evidencia: PedidoService.validarYCalcular
+Causa raíz: El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP).
+Detectado por: Revisión de reglas de negocio (02/12)
+Workaround: El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + V5)."
+DEF-17 ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar,Bug,Media,defecto severidad-menor,HU04,Iván,In Progress,"Pasos: Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'
+Esperado: 0 alertas High
+Obtenido: 1 High en 1 de 4 corridas
+Evidencia: reportes-zap/api.json (run 46933432475)
+Causa raíz: Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación probable es el rate limit (429) durante el escaneo.
+Detectado por: ZAP en la CI (02/12)
+Workaround: Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis."
