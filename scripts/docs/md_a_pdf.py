@@ -118,7 +118,7 @@ def main():
         fuentes = fuentes if isinstance(fuentes, list) else [fuentes]
         cuerpo = "\n".join(convertir(incluir((RAIZ / f).read_text(encoding="utf-8"), (RAIZ / f).parent), (RAIZ / f).parent) for f in fuentes)
         pagina = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>{titulo} · GOMARKET</title>
-<link rel="stylesheet" href="{ESTILO.as_uri()}"><style>@page:first{{margin:18mm 16mm}} h1{{font-size:20pt;color:#1e332c;border-bottom:2px solid #bd3a1e;padding-bottom:2mm}}</style></head>
+<link rel="stylesheet" href="{ESTILO.as_uri()}"><style>@page:first{{margin:18mm 16mm}} h1{{font-size:20pt;color:#1e332c;border-bottom:2px solid #bd3a1e;padding-bottom:2mm}} pre{{font-size:6.9pt;line-height:1.35;white-space:pre;overflow:hidden}}</style></head>
 <body><p class="ojo">{ENCABEZADO}</p>{cuerpo}</body></html>"""
         archivo_html = SALIDA / f"{nombre}.html"
         archivo_html.write_text(pagina, encoding="utf-8")

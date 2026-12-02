@@ -8,7 +8,7 @@ Trabajo Práctico Integrador de **Desarrollo de Aplicaciones II** · UADE · Com
 Java 17 · Jakarta EE 10 · WildFly 41 · JAX-RS · CDI + EJB · JMS (Artemis) · JUnit 5 · GitHub Actions
 ```
 
-🔗 [Tienda publicada (modo estático, sin backend)](https://landing-ecommerce-tau.vercel.app) · 📄 [Resumen del 3.er checkpoint](entrega-3/RESUMEN.md) · 📐 [Contrato OpenAPI](docs/openapi.yaml)
+🔗 [Tienda publicada (modo estático, sin backend)](https://landing-ecommerce-tau.vercel.app) · 📄 [Entrega final](entrega-final/LEEME.md) · 🧪 [Informe de testing](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) · 📐 [Contrato OpenAPI](docs/openapi.yaml)
 
 ---
 
@@ -27,25 +27,38 @@ Java 17 · Jakarta EE 10 · WildFly 41 · JAX-RS · CDI + EJB · JMS (Artemis) �
 
 ---
 
-## Arranque rápido
+## Arranque rápido (un solo comando, máquina limpia)
 
-**Requisitos:** JDK 17 o superior y WildFly 41 (`wildfly-41.0.1.Final`). No hace falta instalar Maven: el proyecto trae el wrapper.
+**Requisitos:** `bash`, `curl` y `tar` (Linux o macOS). **No hace falta tener Java, Maven ni WildFly instalados:** si no los encuentra, el script baja un JDK 17 portable y WildFly 41 a `.herramientas/` (dentro del proyecto, ignorado por git). Primera vez: unos 2–5 minutos según la conexión (medido: 136 s).
 
 ```bash
-# 1. Tests + reporte de cobertura (target/site/jacoco/index.html) + eval set de IA (target/eval-ia.md)
-./mvnw verify
-node --test src/test/js/*.test.mjs
+git clone https://github.com/nievarodrigo/desarrollo-app-ii-tpo.git
+cd desarrollo-app-ii-tpo
+./scripts/levantar.sh
+```
 
-# 2. Levantar todo: compila, crea el datasource, configura la mensajería y arranca WildFly con JMS
-#    (WILDFLY_HOME por defecto: ~/.local/wildfly/wildfly-41.0.1.Final)
-./scripts/levantar-wildfly.sh
-#    → http://localhost:8080/ecommerce/
+Abre la tienda en **http://localhost:8080/ecommerce/** (la API en `/ecommerce/api/v1`). Levanta la **app**, la **base** (H2 en archivo, migrada con Flyway) y el **broker** (Artemis embebido, con colas, tópico, reintentos y DLQ). Se baja con `Ctrl+C`.
 
-# 3. En otra terminal: demo de resiliencia (Idempotency-Key, ETag, Problem Details, IA, DLQ)
-./scripts/probar-resiliencia.sh            # --broker agrega la prueba de kill -9
+**Alternativa en cualquier sistema operativo (Windows incluido): Docker**
+
+```bash
+docker compose up --build              # misma app y configuración, base y journal en un volumen
+docker compose --profile ia up --build # opcional: suma Ollama con un modelo local para la búsqueda con IA
 ```
 
 **Cuentas de prueba:** `cliente@gomarket.com.ar` / `cliente123` · `admin@gomarket.com.ar` / `admin123`.
+
+**Correr las pruebas** (con el sistema levantado para las de integración):
+
+```bash
+./mvnw verify                                   # 291 tests + umbral de cobertura de negocio (80/70)
+./mvnw -q org.pitest:pitest-maven:mutationCoverage   # mutation testing (≥ 60 %)
+node --test src/test/js/*.test.mjs              # 110 tests del front
+cd e2e && npm ci && npx playwright install chromium && npx playwright test && cd ..   # E2E + accesibilidad
+e2e/node_modules/.bin/newman run api/GOMARKET.postman_collection.json              # API: 75 requests
+./scripts/pruebas/resiliencia.sh                # kill -9 del broker con pedidos en vuelo + DLQ
+k6 run carga/carga.js                           # carga: 50 usuarios × 5 min
+```
 
 | Variable de entorno | Para qué | Si falta |
 |---|---|---|
@@ -100,24 +113,29 @@ Tres capas por componente (las dependencias apuntan hacia adentro) e integracion
 | **Transactional Outbox** | `OutboxPedidos`, `PublicacionInmediata`, `RelayOutbox` | Guardar y publicar en la misma transacción: nunca "guardé pero no publiqué" |
 | **Puertos (DIP)** | `PedidoRepository`, `PublicadorPedidos`, `PublicadorDeEventos` | El negocio no depende de la base ni de JMS |
 
-Cada decisión está registrada en [`docs/adr/`](docs/adr/) (ADR-001 a ADR-014).
+Cada decisión está registrada en [`docs/adr/`](docs/adr/) (ADR-001 a ADR-016).
 
 ### Estructura
 
 ```text
 src/main/java/ar/edu/desarrolloappii/ecommerce/
-├── config/          JaxRsActivator (/api/v1), SaludResource
+├── config/          JaxRsActivator (/api/v1), SaludResource, CabecerasDeSeguridadFilter (CSP, HSTS…)
 ├── catalogo/        controller · service · repository · domain
 ├── pedido/          controller · service (MDB, publicadores, reenvío, idempotencia) · repository · domain (State, eventos)
-├── seguridad/       JWT, roles, hash de contraseñas, límite de intentos
+├── seguridad/       JWT, roles, hash de contraseñas, límite de intentos, cuentas en la base (UsuarioJpa)
 ├── ia/              GatewayIA, CircuitoIA, ModeloClaude, InterpreteDeReglas, métricas, apagado
 └── shared/          DTO, Problem Details, ETag
 src/main/resources/ia/      prompts versionados (busqueda-v1, v2 y v3, la vigente)
-src/main/resources/db/      migraciones Flyway (V1 pedidos, V2 idempotencia e inbox, V3 outbox)
+src/main/resources/db/      migraciones Flyway (V1 pedidos, V2 idempotencia e inbox, V3 outbox, V4 mis pedidos, V5 usuarios)
 src/main/webapp/            la tienda (componentes catalogo, carrito, usuario en capas)
 src/test/                   JUnit 5 (+ eval set de IA) y node --test
-scripts/                    levantar-wildfly.sh, datasource.cli, mensajeria.cli, probar-resiliencia.sh, recorrido-ui.mjs
+e2e/                        Playwright (6 escenarios críticos) + axe (accesibilidad)
+api/                        colección Newman (generada por api/generar_coleccion.py)
+carga/                      prueba de carga k6
+scripts/                    levantar.sh (un comando), datasource/mensajeria/seguridad.cli, pruebas/ (contrato, resiliencia, ZAP), ci/
+Dockerfile · compose.yaml   alternativa de arranque con Docker
 docs/                       adr/, openapi.yaml, ia/FICHA_IA.md
+entrega-final/              informe de testing, documento final, manual, declaración de IA, Jira (CSV), evidencias y PDF
 entrega-3/                  documentos, evidencias, capturas, PDF y presentación del 3.er checkpoint
 ```
 
@@ -125,19 +143,21 @@ entrega-3/                  documentos, evidencias, capturas, PDF y presentació
 
 ## API
 
-Base: **`/ecommerce/api/v1`** · contrato completo en [`docs/openapi.yaml`](docs/openapi.yaml) · colección Postman: [`entrega-3/GOMARKET-checkpoint3.postman_collection.json`](entrega-3/GOMARKET-checkpoint3.postman_collection.json).
+Base: **`/ecommerce/api/v1`** · contrato completo en [`docs/openapi.yaml`](docs/openapi.yaml) · colección Postman/Newman: [`api/GOMARKET.postman_collection.json`](api/GOMARKET.postman_collection.json) (todos los endpoints con éxito y error).
 
 | Método y ruta | Quién | Notas |
 |---|---|---|
 | `GET /salud` | público | Health check |
-| `POST /auth/login` · `POST /auth/registro` · `GET /auth/yo` | público / autenticado | JWT de 30 min; 429 tras 5 intentos fallidos |
+| `POST /auth/login` · `POST /auth/registro` · `GET /auth/yo` | público / autenticado | JWT de 15 min; 429 tras 5 intentos fallidos; el registro siempre crea CLIENTE |
+| `GET /auth/usuarios` | ADMIN | Cuentas (sin hashes) |
 | `GET /categorias` · `GET /productos` · `/productos/facetas` · `/productos/{id}` | público | ETag + 304 |
 | `POST /pedidos` | CLIENTE | **Idempotency-Key obligatoria**; 202 + Location; 422 si se reusa la clave con otro cuerpo |
-| `GET /pedidos/{id}` | dueño o ADMIN | ETag + 304 |
+| `GET /pedidos` | autenticado | **Mis pedidos**: sólo los del token, máx. 50 |
+| `GET /pedidos/{id}` | dueño o ADMIN | ETag + 304; un pedido ajeno responde **404** (como uno inexistente) |
 | `POST /pedidos/{id}/cancelar` · `/confirmar` | dueño o ADMIN / ADMIN | `If-Match` opcional → 412; transición inválida → 409 |
 | `POST /ia/interpretar` | público (30/min por IP) | Filtros sugeridos; nunca falla: si la IA no responde, contesta el fallback |
 | `GET /admin/ia` · `PUT /admin/ia/habilitada` | ADMIN | Métricas y apagado en caliente de la IA |
-| `GET /admin/mensajeria/dlq` · `POST /admin/mensajeria/reenviar` | ADMIN | Mensajes muertos y reenvío forzado |
+| `GET /admin/mensajeria/dlq` · `POST /admin/mensajeria/dlq/{id}/reprocesar` · `POST /admin/mensajeria/reenviar` | ADMIN | Mensajes muertos, reproceso y reenvío forzado |
 | `GET /admin/eventos` | ADMIN | Qué recibió cada suscriptor del tópico |
 
 **Todo error** sale en `application/problem+json` (RFC 9457), sin stack traces ni detalles internos.
@@ -146,25 +166,31 @@ Base: **`/ecommerce/api/v1`** · contrato completo en [`docs/openapi.yaml`](docs
 
 ## Calidad
 
+Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) en cada push: 7 jobs en paralelo, ≈ 5,5 min.
+
 | | |
 |---|---|
-| **Tests** | 147 JUnit (negocio, State, idempotencia, ETag, gateway de IA, circuit breaker, pub/sub, JPA con H2 y las mismas migraciones, adapter del modelo local, errores) + 90 del front con `node --test` |
-| **Eval set de IA** | 24 casos (8 adversariales) con umbrales; si no se cumplen, el build falla |
-| **Cobertura (parcial)** | 72 % en Java según JaCoCo (69 % de líneas, 63 % de ramas) y 80 % en JS |
-| **Pruebas exploratorias** | 41 pruebas de punta a punta en el navegador, con capturas y los 5 arreglos que salieron: [`INFORME-PRUEBAS.pdf`](INFORME-PRUEBAS.pdf) |
-| **CI** | [`.github/workflows/ci.yml`](.github/workflows/ci.yml): tests, cobertura, eval set y WAR como artefactos en cada push y PR |
-| **Integración real** | `scripts/probar-resiliencia.sh` contra WildFly; `scripts/recorrido-ui.mjs` recorre la tienda en Chrome y saca capturas |
-| **Evidencias** | [`entrega-3/evidencias/`](entrega-3/evidencias/): kill -9 sin pérdida (también con el pedido en la base), DLQ, pub/sub, migraciones, apagado de la IA |
+| **Tests** | 291 JUnit (negocio, State con la matriz completa, idempotencia, JWT inválidos, gateway de IA, adaptadores JMS, JPA con H2 y migraciones reales, valores límite) + 110 del front |
+| **Cobertura de negocio** | 91,0 % de líneas y 79,2 % de ramas en `*.domain` + `*.service` — el build falla si baja de 80 / 70 |
+| **Mutation testing** | PIT: 84 % (umbral 60 %) |
+| **Análisis estático** | SonarQube con el Quality Gate de la cátedra: rating A en confiabilidad y seguridad, 0 vulnerabilidades, 0 % de duplicación |
+| **API y contrato** | Newman: 75 requests / 150 aserciones · Schemathesis: 957 casos contra el OpenAPI |
+| **E2E y accesibilidad** | Playwright: 6 escenarios críticos · axe: WCAG 2.2 AA a 360/768/1280 px |
+| **Resiliencia** | `scripts/pruebas/resiliencia.sh`: kill -9 con mensajes en la cola, sin pérdidas ni duplicados; mensaje veneno → DLQ |
+| **Carga** | k6, 50 usuarios × 5 min: p95 = 7,7 ms, 0 % de errores |
+| **Seguridad** | OWASP ZAP (baseline + activo autenticado), Trivy (dependencias), gitleaks (todo el historial) |
+| **Arranque** | El job `sistema` levanta todo con `./scripts/levantar.sh` en un runner sin Java ni WildFly; el job `docker`, con `docker compose` |
 
-Plan de pruebas (54 casos), matriz de trazabilidad BR → HU → CP y manual de usuario: [`entrega-3/`](entrega-3/).
+Detalle: [informe de testing](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) (plan, matriz, 92 casos, ejecución, defectos, seguridad, IA).
 
 ---
 
 ## Límites conocidos
 
-- **Base local:** la demo usa H2 en archivo dentro de WildFly. Pasar a PostgreSQL requiere su driver y el módulo `flyway-database-postgresql` (ADR-014). El catálogo sigue en JSON y los usuarios en memoria.
-- **IA:** verificada con un modelo real local (Ollama, `qwen2.5:3b`; eval set con 92 % de exactitud). Falta correrla contra Claude Haiku, que requiere `ANTHROPIC_API_KEY`.
-- Las cuentas creadas sólo en el navegador no existen en el backend; para comprar contra WildFly hay que usar una cuenta del servidor.
+- **Stock:** el servidor valida que cada pedido no supere el stock del catálogo, pero todavía no lo descuenta (DEF-16, plan en el documento final).
+- **Base local:** H2 en archivo dentro de WildFly. Pasar a PostgreSQL requiere su driver y el módulo de Flyway correspondiente (ADR-014).
+- **IA:** verificada con un modelo real local (Ollama, `qwen2.5:3b`; eval set 92 %). Falta correrla contra Claude Haiku, que requiere `ANTHROPIC_API_KEY`.
+- **SOAP:** no aplica (ADR-009/013).
 
 ---
 
@@ -182,11 +208,12 @@ Nadie commitea directo a `main`. Commits con [Conventional Commits](https://www.
 
 ## Documentación y entregas
 
+- **Entrega final (04/12):** [índice](entrega-final/LEEME.md) · [informe de testing (Clase 15)](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) · [documento final](entrega-final/DOCUMENTO_FINAL.md) · [manual](entrega-final/MANUAL_DE_USUARIO.md) · [declaración de IA](entrega-final/DECLARACION_USO_IA.md) · [ADR-015](docs/adr/adr-015.md) · [ADR-016](docs/adr/adr-016.md) · [PDF](entrega-final/pdf/)
 - **3.er checkpoint (20/11):** [resumen](entrega-3/RESUMEN.md) · [plan de pruebas](entrega-3/PLAN_DE_PRUEBAS.md) · [matriz de trazabilidad](entrega-3/MATRIZ_TRAZABILIDAD.md) · [manual de usuario](entrega-3/MANUAL_DE_USUARIO.md) · [declaración de uso de IA](entrega-3/DECLARACION_USO_IA.md) · [PDF](entrega-3/pdf/) · [presentación](entrega-3/presentacion/Presentacion_Checkpoint3_GOMARKET.pdf)
 - **IA:** [ficha de gobernanza](docs/ia/FICHA_IA.md) · [ADR-012](docs/adr/adr-012.md)
-- **Diseño (06/11):** [`entrega-diseno/`](entrega-diseno/) — BRD, historias de usuario, contratos y diagramas
+- **Diseño (06/11):** entregado por Teams (documento de diseño, BRD, historias de usuario, contratos y diagramas)
 - **Entregas anteriores:** [Checkpoint 1](ENTREGA_CHECKPOINT_1.md) · [clase 10 (REST)](entrega-clase10/LEEME.md) · [arquitectura del front](docs/ARQUITECTURA_FRONT.md) · [prototipo Figma](figma-checkpoint-1/README.md)
 
 ### Uso de IA generativa
 
-Este proyecto usó asistentes de IA (Claude Code y Codex) para implementar, documentar y revisar, con revisión y pruebas del equipo. El detalle está en la [declaración de uso de IA](entrega-3/DECLARACION_USO_IA.md).
+Este proyecto usó asistentes de IA (Claude Code y Codex) para implementar, documentar y revisar, con revisión y pruebas del equipo. El detalle está en la [declaración de uso de IA](entrega-final/DECLARACION_USO_IA.md).

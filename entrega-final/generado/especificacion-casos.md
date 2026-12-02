@@ -1,4 +1,4 @@
-| ID | HU · CA | Tipo | Prioridad | Precondición | Datos y pasos | Resultado esperado | Automatizado | Responsable |
+| ID | HU · CA | Tipo | Prioridad | Precondición | Datos y pasos | Resultado esperado | Automatizado | Responsable (propuesto) |
 |---|---|---|---|---|---|---|---|---|
 | CP-01 | HU01 · CA2 | positivo | Alta | Catálogo semilla | Buscar `cafe` (sin acento ni mayúscula) | Aparece «Cafetera» | sí · `CatalogoServiceImplTest` | Tomás |
 | CP-02 | HU01 · CA2 | borde | Media | Catálogo semilla | Buscar dos palabras que no están juntas en ningún producto | 0 resultados (exige todas las palabras) | sí · `CatalogoServiceImplTest` | Tomás |

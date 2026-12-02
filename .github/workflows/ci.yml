@@ -145,6 +145,7 @@ jobs:
       - run: for i in 1 2 3 4 5; do ./mvnw -B -q -v && break; echo "reintento $i"; sleep 15; done
 
       - name: gitleaks sobre todo el historial
+        shell: bash
         run: |
           curl -fsSL --retry 5 --retry-all-errors https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar xz gitleaks
           ./gitleaks git --redact --verbose --report-format json --report-path gitleaks.json .
@@ -154,10 +155,17 @@ jobs:
         run: ./mvnw -B -q -DskipTests package
 
       - name: Trivy (CVE altas y críticas en dependencias)
+        shell: bash   # pipefail: si trivy falla, el paso falla aunque después venga tee
         run: |
           curl -fsSL --retry 5 --retry-all-errors https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz | tar xz trivy
-          ./trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 --format table pom.xml target/ecommerce.war | tee trivy.txt
-          { echo "## Trivy"; echo '```'; tail -20 trivy.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # 1) Manifiesto Maven (dependencias declaradas y transitivas)
+          ./trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 \
+            --skip-dirs target --skip-dirs e2e --skip-dirs node_modules --format table . | tee trivy.txt
+          # 2) El WAR que se despliega (bibliotecas empaquetadas en WEB-INF/lib)
+          mkdir -p war && cp target/ecommerce.war war/
+          ./trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 --format table war | tee -a trivy.txt
+          grep -q "pom.xml" trivy.txt || { echo "Trivy no analizó pom.xml"; exit 1; }
+          { echo "## Trivy (CVE altas y críticas)"; echo '```'; grep -E "Total:|pom.xml|ecommerce.war|Legend" trivy.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar reportes
         if: always()

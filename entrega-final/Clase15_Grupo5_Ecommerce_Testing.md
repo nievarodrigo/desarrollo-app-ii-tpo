@@ -380,10 +380,10 @@ Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden c
 ### 7.3 Resultados de ZAP, SCA y escaneo de secretos
 
 - **ZAP 2.16.1.** Baseline sobre la tienda y escaneo activo autenticado (JWT de ADMIN) sobre los 21 endpoints del OpenAPI. **0 Medium** después de corregir DEF-12.
-  - **High intermitente (DEF-17).** En 1 de 4 corridas, la regla 40018 (*SQL Injection* booleana) marcó `POST /ia/interpretar` (parámetro `consulta`, payloads `John Doe' AND '1'='1' --` y `John Doe' OR '1'='1' --`). Análisis:
+  - **High intermitente (DEF-17).** En 2 de 5 corridas, la regla 40018 (*SQL Injection* booleana) marcó `POST /ia/interpretar` (parámetro `consulta`, payloads `John Doe' AND '1'='1' --` y `John Doe' OR '1'='1' --`). Análisis:
     1. El paquete `ia` no accede a ninguna base de datos: la consulta se interpreta con reglas o con el modelo y nunca forma parte de una sentencia SQL. El resto del sistema usa JPQL con parámetros.
     2. Con los tres payloads, la API responde exactamente lo mismo (`estado: manual, origen: reglas`).
-    3. La causa más probable de la diferencia que vio ZAP es el límite de 30 consultas por minuto de la IA: durante el escaneo activo, unas respuestas son 429 y otras 200.
+    3. La diferencia que ve ZAP la explica el **estado compartido que cambia durante el propio escaneo**. Como el escaneo activo usa un token de ADMIN, también ataca `PUT /admin/ia/habilitada` y prende y apaga la IA, así que las respuestas de `/ia/interpretar` alternan entre `motivo: sin-proveedor` y `motivo: deshabilitada`. A eso se suma el límite de 30 consultas por minuto (429).
 
     Conclusión: **falso positivo**. No silenciamos la alerta en la configuración de ZAP. Queda registrada, con su análisis, para que la cátedra la pueda contrastar en vivo.
   - Las Low que quedan:

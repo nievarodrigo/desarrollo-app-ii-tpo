@@ -98,8 +98,8 @@ Detectado por: Revisión de reglas de negocio (02/12)
 Workaround: El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + V5)."
 DEF-17 ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar,Bug,Media,defecto severidad-menor,HU04,Iván,In Progress,"Pasos: Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'
 Esperado: 0 alertas High
-Obtenido: 1 High en 1 de 4 corridas
+Obtenido: 1 High en 2 de 5 corridas
 Evidencia: reportes-zap/api.json (run 46933432475)
-Causa raíz: Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación probable es el rate limit (429) durante el escaneo.
+Causa raíz: Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429).
 Detectado por: ZAP en la CI (02/12)
 Workaround: Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis."

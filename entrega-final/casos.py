@@ -163,8 +163,8 @@ DEFECTOS = [
      "Comprar las 8 unidades de un producto y volver a comprar", "El segundo pedido se rechaza por falta de stock", "Se acepta: el catálogo es de sólo lectura (JSON semilla)",
      "PedidoService.validarYCalcular", "Abierto", "El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP).", "Revisión de reglas de negocio (02/12)", "Folco"),
     ("DEF-17", "ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar", "Menor", "Media", "HU04",
-     "Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'", "0 alertas High", "1 High en 1 de 4 corridas",
-     "reportes-zap/api.json (run 46933432475)", "Abierto", "Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación probable es el rate limit (429) durante el escaneo.", "ZAP en la CI (02/12)", "Iván"),
+     "Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'", "0 alertas High", "1 High en 2 de 5 corridas",
+     "reportes-zap/api.json (run 46933432475)", "Abierto", "Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429).", "ZAP en la CI (02/12)", "Iván"),
 ]
 
 WORKAROUND = {
@@ -174,7 +174,7 @@ WORKAROUND = {
 
 
 def tabla_casos():
-    filas = ["| ID | HU · CA | Tipo | Prioridad | Precondición | Datos y pasos | Resultado esperado | Automatizado | Responsable |",
+    filas = ["| ID | HU · CA | Tipo | Prioridad | Precondición | Datos y pasos | Resultado esperado | Automatizado | Responsable (propuesto) |",
              "|---|---|---|---|---|---|---|---|---|"]
     for c in CASOS:
         filas.append(f"| {c[0]} | {c[1]} · {c[2]} | {c[3]} | {c[4]} | {c[5]} | {c[6]} | {c[7]} | {'sí · `' + c[8] + '`' if not c[8].startswith('manual') else c[8]} | {c[9]} |")
@@ -187,7 +187,7 @@ def tabla_casos():
 
 
 def tabla_defectos():
-    filas = ["| Id | Defecto | Severidad | Prioridad | HU | Pasos para reproducir | Esperado | Obtenido | Evidencia | Estado | Causa raíz | Detectado por | Responsable |",
+    filas = ["| Id | Defecto | Severidad | Prioridad | HU | Pasos para reproducir | Esperado | Obtenido | Evidencia | Estado | Causa raíz | Detectado por | Responsable (propuesto) |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for d in DEFECTOS:
         filas.append("| " + " | ".join(d) + " |")
