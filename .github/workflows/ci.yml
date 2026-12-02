@@ -105,19 +105,16 @@ jobs:
         id: sonar
         run: ./scripts/ci/preparar-sonarqube.sh
 
-      - name: Compilar, testear y analizar (falla si el Quality Gate no pasa)
+      - name: Compilar, testear y analizar con SonarQube
         run: >
           ./mvnw -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar
           -Dsonar.host.url=http://localhost:9000
           -Dsonar.token=${{ steps.sonar.outputs.token }}
           -Dsonar.projectKey=gomarket
           -Dsonar.projectName=GOMARKET
-          -Dsonar.qualitygate.wait=true
-          -Dsonar.qualitygate.timeout=600
 
-      - name: Resumen del Quality Gate
-        if: always()
-        run: ./scripts/ci/resumen-sonarqube.sh "${{ steps.sonar.outputs.token }}" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Revisión de hotspots versionada y Quality Gate (falla si no pasa)
+        run: ./scripts/ci/gate-sonarqube.sh "${{ steps.sonar.outputs.token }}"
 
   seguridad:
     name: Secretos (gitleaks) y dependencias (Trivy)

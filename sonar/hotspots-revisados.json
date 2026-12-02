@@ -1,0 +1,4 @@
+{
+  "_leeme": "Revisión humana de los security hotspots de SonarQube. El servidor de la CI es efímero, así que la revisión se versiona acá y scripts/ci/gate-sonarqube.sh la aplica en cada análisis. Cada entrada necesita regla, archivo (sufijo de la ruta), resolución (SAFE, FIXED o ACKNOWLEDGED) y una justificación que el equipo pueda defender. Un hotspot sin entrada queda TO_REVIEW y el Quality Gate falla.",
+  "revisados": []
+}

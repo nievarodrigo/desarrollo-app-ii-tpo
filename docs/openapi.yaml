@@ -173,6 +173,7 @@ paths:
                   precioMin: { type: number }
                   precioMax: { type: number }
         '304': { $ref: '#/components/responses/NoModificado' }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
 
   /productos/{id}:
     get:
@@ -241,6 +242,11 @@ paths:
         '400': { $ref: '#/components/responses/SolicitudInvalida' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '404':
+          description: Algún producto del pedido no existe o no está activo
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
         '409': { $ref: '#/components/responses/Conflicto' }
         '415': { $ref: '#/components/responses/Problema' }
         '422': { $ref: '#/components/responses/ContenidoNoProcesable' }
@@ -324,6 +330,7 @@ paths:
               schema: { $ref: '#/components/schemas/RespuestaIA' }
         '400': { $ref: '#/components/responses/SolicitudInvalida' }
         '429': { $ref: '#/components/responses/DemasiadasSolicitudes' }
+        '415': { $ref: '#/components/responses/Problema' }
 
   /admin/ia:
     get:
@@ -361,6 +368,8 @@ paths:
               schema: { $ref: '#/components/schemas/EstadoIA' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/AccesoDenegado' }
+        '400': { $ref: '#/components/responses/SolicitudInvalida' }
+        '415': { $ref: '#/components/responses/Problema' }
 
   /admin/mensajeria/dlq:
     get:

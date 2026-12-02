@@ -4,6 +4,7 @@
 # genera un token y crea el Quality Gate con las condiciones de los criterios de testing (eje B):
 #   0 bugs Blocker/Critical · 0 vulnerabilidades · duplicación ≤ 3 % · rating A en confiabilidad
 #   y seguridad · 100 % de security hotspots revisados.
+# "0 bugs Blocker/Critical" queda cubierto por el rating A de confiabilidad (A = 0 bugs de cualquier severidad).
 # Se evalúa sobre TODO el código (overall), no sólo sobre el código nuevo.
 set -euo pipefail
 S="${SONAR_URL:-http://localhost:9000}"
@@ -29,8 +30,6 @@ while read -r METRICA OP ERROR; do
   curl -sf -u "$U" -X POST "$S/api/qualitygates/create_condition" --data-urlencode "gateName=$GATE" \
     -d "metric=$METRICA&op=$OP&error=$ERROR" >/dev/null
 done <<'CONDICIONES'
-blocker_violations GT 0
-critical_violations GT 0
 vulnerabilities GT 0
 reliability_rating GT 1
 security_rating GT 1
