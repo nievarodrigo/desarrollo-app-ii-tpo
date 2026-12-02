@@ -899,6 +899,16 @@
                   "});"
                 ]
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+                  "pm.collectionVariables.set('tokenNone', b64({alg: 'none', typ: 'JWT'}) + '.' + b64({iss: 'gomarket', sub: 'a@x.com', rol: 'ADMIN', iat: 0, exp: 99999999999}) + '.');"
+                ]
+              }
             }
           ],
           "request": {
@@ -910,7 +920,7 @@
               },
               {
                 "key": "Authorization",
-                "value": "Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJnb21hcmtldCIsInN1YiI6ImFAeC5jb20iLCJyb2wiOiJBRE1JTiIsImlhdCI6MCwiZXhwIjo5OTk5OTk5OTk5OX0."
+                "value": "Bearer {{tokenNone}}"
               }
             ],
             "url": "{{baseUrl}}/auth/yo"
@@ -934,6 +944,16 @@
                   "});"
                 ]
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+                  "const t = pm.collectionVariables.get('tokenCliente').split('.'); pm.collectionVariables.set('tokenVencido', t[0] + '.' + b64({iss: 'gomarket', sub: 'a@x.com', rol: 'CLIENTE', iat: 0, exp: 1}) + '.' + t[2]);"
+                ]
+              }
             }
           ],
           "request": {
@@ -945,7 +965,7 @@
               },
               {
                 "key": "Authorization",
-                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnb21hcmtldCIsInN1YiI6ImFAeC5jb20iLCJyb2wiOiJDTElFTlRFIiwiaWF0IjowLCJleHAiOjF9.firma-que-no-vale"
+                "value": "Bearer {{tokenVencido}}"
               }
             ],
             "url": "{{baseUrl}}/auth/yo"

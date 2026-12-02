@@ -13,8 +13,11 @@ for _ in $(seq 1 120); do
 done
 CLAVE="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')Aa1!"
 echo "::add-mask::$CLAVE"
-curl -sf -u admin:admin -X POST "$S/api/users/change_password" --data-urlencode "login=admin" \
-  --data-urlencode "previousPassword=admin" --data-urlencode "password=$CLAVE"
+# La imagen oficial arranca con la cuenta de fábrica (documentada por SonarSource) y obliga a cambiarla
+# antes de usar la API: se reemplaza por una clave aleatoria que sólo vive en este job.
+DE_FABRICA="admin"
+curl -sf -H "Authorization: Basic $(printf '%s' "$DE_FABRICA:$DE_FABRICA" | base64)" -X POST "$S/api/users/change_password" \
+  --data-urlencode "login=$DE_FABRICA" --data-urlencode "previousPassword=$DE_FABRICA" --data-urlencode "password=$CLAVE"
 U="admin:$CLAVE"
 TOKEN=$(curl -sf -u "$U" -X POST "$S/api/user_tokens/generate" -d "name=ci" | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
 echo "::add-mask::$TOKEN"

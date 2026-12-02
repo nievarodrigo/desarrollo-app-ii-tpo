@@ -48,6 +48,7 @@ def req(nombre, metodo, ruta, codigo, tests="", cuerpo=None, token=None, headers
 def carpeta(nombre, *items):
     return {"name": nombre, "item": list(items)}
 
+B64 = "const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');\n"
 UUID = "pm.variables.set('clave', pm.variables.replaceIn('{{$guid}}'));"
 LOGIN_OK = "pm.test('JWT de 15 minutos', () => { const r = pm.response.json(); pm.expect(r.expiraEnSegundos).to.eql(900); pm.collectionVariables.set('{var}', r.token); });"
 
@@ -105,10 +106,11 @@ coleccion = {
             req("GET /auth/yo sin token → 401", "GET", "/auth/yo", 401),
             req("GET /auth/yo token con firma alterada → 401", "GET", "/auth/yo", 401, token="tokenAlterado",
                 prerequest="const t = pm.collectionVariables.get('tokenCliente').split('.'); const p = JSON.parse(atob(t[1].replace(/-/g,'+').replace(/_/g,'/'))); p.rol='ADMIN'; pm.collectionVariables.set('tokenAlterado', t[0] + '.' + btoa(JSON.stringify(p)).replace(/=+$/,'').replace(/\\+/g,'-').replace(/\\//g,'_') + '.' + t[2]);"),
-            req("GET /auth/yo alg=none → 401", "GET", "/auth/yo", 401,
-                token="raw:Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJpc3MiOiJnb21hcmtldCIsInN1YiI6ImFAeC5jb20iLCJyb2wiOiJBRE1JTiIsImlhdCI6MCwiZXhwIjo5OTk5OTk5OTk5OX0."),
-            req("GET /auth/yo token vencido → 401", "GET", "/auth/yo", 401,
-                token="raw:Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnb21hcmtldCIsInN1YiI6ImFAeC5jb20iLCJyb2wiOiJDTElFTlRFIiwiaWF0IjowLCJleHAiOjF9.firma-que-no-vale"),
+            # Los tokens inválidos se arman al ejecutar (nada con forma de JWT queda escrito en el repo).
+            req("GET /auth/yo alg=none → 401", "GET", "/auth/yo", 401, token="tokenNone",
+                prerequest=B64 + "pm.collectionVariables.set('tokenNone', b64({alg: 'none', typ: 'JWT'}) + '.' + b64({iss: 'gomarket', sub: 'a@x.com', rol: 'ADMIN', iat: 0, exp: 99999999999}) + '.');"),
+            req("GET /auth/yo token vencido → 401", "GET", "/auth/yo", 401, token="tokenVencido",
+                prerequest=B64 + "const t = pm.collectionVariables.get('tokenCliente').split('.'); pm.collectionVariables.set('tokenVencido', t[0] + '.' + b64({iss: 'gomarket', sub: 'a@x.com', rol: 'CLIENTE', iat: 0, exp: 1}) + '.' + t[2]);"),
             req("GET /auth/usuarios ADMIN → 200", "GET", "/auth/usuarios", 200, "pm.test('sin hashes', () => pm.expect(pm.response.text()).to.not.match(/pbkdf2|hash/i));", token="tokenAdmin"),
             req("GET /auth/usuarios CLIENTE → 403 (BFLA)", "GET", "/auth/usuarios", 403, token="tokenCliente"),
         ),
