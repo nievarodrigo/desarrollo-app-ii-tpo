@@ -257,7 +257,7 @@ Tipos: **positivo** (camino feliz), **negativo** (entrada inválida, permiso ins
 
 ## 5. Informe de ejecución
 
-Ejecución sobre el tag `v1.0-final` en GitHub Actions (y la misma suite en local antes de cada push). La suite se corrió **3 veces seguidas sin cambios de código** con resultados idénticos (0 tests inestables).
+Ejecución sobre el tag `v1.0-final` en GitHub Actions (y la misma suite en local antes de cada push). **0 tests inestables (flaky).** Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código, con resultados idénticos (291/0/0 y 110/0). El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
 
 ### 5.1 Totales por nivel
 
