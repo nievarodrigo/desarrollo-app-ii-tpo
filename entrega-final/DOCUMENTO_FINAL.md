@@ -13,7 +13,7 @@ GOMARKET es un e-commerce construido con **Jakarta EE 10 sobre WildFly 41**. Un 
 Lo que distingue a esta entrega:
 
 - **Integración resiliente de punta a punta.** Una compra no se pierde ni se duplica aunque se caigan la red, el broker o el proveedor de IA. Se combinan Idempotency-Key, Transactional Outbox, consumidor idempotente, DLQ con reproceso, timeout de 5 s, circuit breaker y fallback. Lo prueba un script automático que hace `kill -9` del servidor con mensajes en la cola.
-- **Calidad medida y exigida por el pipeline.** 291 tests de backend y 110 de front; cobertura de negocio de 91 % de líneas y 79 % de ramas; mutation score de 84 %; 75 requests de API; 957 casos de contrato; 6 E2E; accesibilidad WCAG 2.2 AA; carga con p95 de 7,7 ms; ZAP, Trivy, gitleaks y el Quality Gate de SonarQube. Corren 7 jobs en paralelo en unos 5,5 minutos.
+- **Calidad medida y exigida por el pipeline.** 291 tests de backend y 110 de front; cobertura de negocio de 90,8 % de líneas y 80,1 % de ramas; mutation score de 84 %; 75 requests de API; 957 casos de contrato; 6 E2E; accesibilidad WCAG 2.2 AA; carga con p95 de 7,7 ms; ZAP, Trivy, gitleaks y el Quality Gate de SonarQube. Corren 7 jobs en paralelo en unos 5,5 minutos.
 - **Reproducible desde cero.** Un comando levanta app, base y broker en una máquina limpia: medido en 136 s. También funciona con `docker compose up`.
 
 ---
@@ -32,7 +32,7 @@ Dominio propio aprobado al inicio del cuatrimestre: un **e-commerce de tecnolog�
 
 **Historias de usuario** (detalle en Gherkin en el informe de testing): HU01 buscar (Must), HU02 comprar con el total del servidor (Must), HU03 consultar el pedido (Should), HU04 IA (Could), HU05 reintentar sin duplicar (Must), HU06 confirmar sin pisar cambios (Should), HU07 operar mensajería e IA (Should), HU08 cuentas (Must), HU09 mis pedidos (Should).
 
-**Fuera de alcance, acordado:** SOAP (no hay un sistema legado real que lo exponga; la consigna lo marca "si aplica", ADR-009/013), pasarela de pago, PostgreSQL (preparado, no ejecutado: ADR-014) y app móvil.
+**Fuera de alcance, acordado:** SOAP (no hay un sistema legado real que lo exponga; la rúbrica del docente lo marca "si aplica" (S1); descartado por escrito en ADR-009/013), pasarela de pago, PostgreSQL (preparado, no ejecutado: ADR-014) y app móvil.
 
 ---
 
@@ -157,8 +157,8 @@ Evitamos agregar patrones sin un problema que los justifique ("patronitis", Clas
 | Aspecto | Resultado | Dónde |
 |---|---|---|
 | Arranque reproducible (G1) | Un comando, 136 s en una máquina limpia; también `docker compose up` | ADR-015, jobs `sistema` y `docker` |
-| Pipeline (G3) | 7 jobs en paralelo, ≈ 5,5 min, en verde sobre el tag | `.github/workflows/ci.yml` |
-| Cobertura de negocio | 91,0 % de líneas / 79,2 % de ramas (falla el build si baja de 80/70) | JaCoCo |
+| Pipeline (G3) | 7 jobs en paralelo, ≈ 5 min, en verde en la rama `entrega-final` (run 46935113008); el run definitivo es el del tag | `.github/workflows/ci.yml` |
+| Cobertura de negocio | 90,8 % de líneas / 80,1 % de ramas (falla el build si baja de 80/70) | JaCoCo |
 | Mutation score | 84 % (umbral 60 %); 8 de 8 mutaciones manuales detectadas | PIT |
 | Quality Gate | Aprobado: rating A en confiabilidad y seguridad, 0 vulnerabilidades, 0 % de duplicación | SonarQube |
 | API y contrato | 75 requests / 150 aserciones; 957 casos de contrato | Newman, Schemathesis |
@@ -166,7 +166,7 @@ Evitamos agregar patrones sin un problema que los justifique ("patronitis", Clas
 | Carga | 50 usuarios × 5 min: p95 = 7,7 ms, 0 % de errores | k6 |
 | Seguridad | ZAP 0 Medium; Trivy 0 CVE altas o críticas; gitleaks 0 secretos | jobs `zap` y `seguridad` |
 
-Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 92 casos, ejecución, 17 defectos, seguridad, IA y lecciones).
+Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 92 casos, ejecución, 18 defectos, seguridad, IA y lecciones).
 
 ### 8.1 Checklist de requisitos transversales (sección 6 de la consigna)
 

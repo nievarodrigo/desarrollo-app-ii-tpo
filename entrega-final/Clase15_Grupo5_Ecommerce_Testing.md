@@ -7,7 +7,7 @@ Estructura basada en ISO/IEC/IEEE 29119-3, según el documento *Criterios de Tes
 | Enlace | Dónde |
 |---|---|
 | Repositorio | `github.com/nievarodrigo/desarrollo-app-ii-tpo` (público) · tag **`v1.0-final`** en `main` |
-| Pipeline de CI | GitHub Actions → workflow **CI** sobre el tag (8 jobs: backend, frontend, SonarQube, seguridad, sistema, ZAP, Docker) |
+| Pipeline de CI | GitHub Actions → workflow **CI** sobre el tag (7 jobs: backend, frontend, SonarQube, seguridad, sistema, ZAP, Docker) |
 | Arranque | `./scripts/levantar.sh` (un comando, máquina limpia) o `docker compose up --build` |
 | Colección de API | `api/GOMARKET.postman_collection.json` (Newman en la CI) |
 | Contrato | `docs/openapi.yaml` (OpenAPI 3.1, validado con Schemathesis en la CI) |
@@ -40,7 +40,7 @@ Todas las historias comprometidas en la entrega de diseño (06/11) más las dos 
 
 | Ítem | Motivo |
 |---|---|
-| Integración SOAP | No hay un sistema legado real que exponga SOAP. La consigna lo marca "si aplica" y se descartó en el diseño (ADR-013). Por eso no aplican los escenarios SOAP del eje C ni XXE del eje D. |
+| Integración SOAP | No hay un sistema legado real que exponga SOAP. La rúbrica del docente lo marca "si aplica" (criterio S1) y se descartó por escrito en el diseño (ADR-009/013). Por eso no aplican los escenarios SOAP del eje C ni XXE del eje D. |
 | Pasarela de pago real | La compra se confirma sin cobro. El pago está fuera del alcance del diseño del 06/11. |
 | PostgreSQL | La demo usa H2 en archivo dentro de WildFly. El cambio de motor está documentado (ADR-014, CP-54) y no se ejecutó. |
 | App móvil | Sólo web responsive, verificada a 360, 768 y 1280 px. No aplica MASVS. |
@@ -257,7 +257,7 @@ Tipos: **positivo** (camino feliz), **negativo** (entrada inválida, permiso ins
 
 ## 5. Informe de ejecución
 
-Ejecución sobre el tag `v1.0-final` en GitHub Actions (y la misma suite en local antes de cada push). **0 tests inestables (flaky).** Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código, con resultados idénticos (291/0/0 y 110/0). El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
+Ejecución en GitHub Actions sobre la rama `entrega-final` (run 46935113008 y anteriores del 02/12) y la misma suite en local. El run definitivo será el del tag `v1.0-final`. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código, con resultados idénticos (291/0/0 y 110/0). El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
 
 ### 5.1 Totales por nivel
 
@@ -282,8 +282,8 @@ Criterios de aceptación: **37 de 37 ejecutados y pasados (100 %)**, en las 9 HU
 
 | Alcance | Líneas | Ramas | Umbral |
 |---|---|---|---|
-| **Capa de negocio/dominio** (`*.domain` + `*.service`) | **91,0 %** | **79,2 %** | ≥ 80 % / ≥ 70 % — `jacoco:check` falla el build si baja |
-| Total del backend (incluye controllers y DTO) | 76,3 % | 68,8 % | informativo |
+| **Capa de negocio/dominio** (`*.domain` + `*.service`) | **90,8 %** | **80,1 %** | ≥ 80 % / ≥ 70 % — `jacoco:check` falla el build si baja |
+| Total del backend (incluye controllers y DTO) | 76,2 % | 69,5 % | informativo |
 | Front (JavaScript) | 83,2 % | 90,8 % | informativo |
 
 Los controllers JAX-RS se ejercitan contra el servidor real (Newman, Schemathesis y E2E), no con tests unitarios, y por eso bajan el total.

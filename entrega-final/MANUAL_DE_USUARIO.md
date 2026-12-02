@@ -139,7 +139,7 @@ Con la cuenta de administrador, además:
 - **Mensajes con problemas (DLQ):** `GET /api/v1/admin/mensajeria/dlq` lista los mensajes que no se pudieron procesar después de 3 intentos. Una vez corregida la causa, `POST /api/v1/admin/mensajeria/dlq/{idMensaje}/reprocesar` vuelve a enviar el pedido (sólo si todavía espera procesamiento; si ya avanzó, responde 409 y el mensaje queda como registro).
 - **Estado y apagado de la IA:** `GET /api/v1/admin/ia` muestra si está habilitada, el modelo, la versión del prompt, el estado del circuito y las métricas (consultas, fallback, latencia, tokens, costo). `PUT /api/v1/admin/ia/habilitada` con `{"habilitada": false}` la apaga sin reiniciar: la búsqueda sigue en modo básico.
 - **Avisos de pedidos confirmados:** `GET /api/v1/admin/eventos` muestra qué recibieron notificaciones, auditoría y estadísticas.
-- **Forzar reenvío:** `POST /api/v1/admin/mensajeria/reenviar` vuelve a enviar ya mismo los pedidos que quedaron en ERROR_ENVIO (normalmente se hace solo cada 15 segundos).
+- **Forzar reenvío:** `POST /api/v1/admin/mensajeria/reenviar` vuelve a enviar ya mismo los pedidos que quedaron en ERROR_ENVIO (normalmente se hace solo cada 5 segundos).
 
 > Confirmar pedidos, cancelar y la DLQ se usan desde la API: la colección `api/GOMARKET.postman_collection.json` trae todos los pasos en orden (se abre en Postman o se corre con Newman).
 

@@ -7,7 +7,7 @@ Esta declaración cumple la condición G8 de los criterios de testing (sección 
 
 ## 1. IA como herramienta del equipo
 
-| Herramienta | Modelo | Para qué se usó en este checkpoint | Qué hizo el equipo |
+| Herramienta | Modelo | Para qué se usó en el 3.er checkpoint | Qué hizo el equipo |
 |---|---|---|---|
 | Claude Code (Anthropic) | Claude Opus 5.5 | Implementación de la resiliencia REST (Idempotency-Key, ETag, Problem Details), de la mensajería (DLQ, consumidor idempotente, reenvío, tópico), del gateway de IA, del pipeline de CI, de los tests y de los scripts de demo; redacción del plan de pruebas, la matriz, el manual, los ADR 011–012 y el material de preparación de la exposición; armado de la presentación | Definió el alcance y las prioridades, decidió que SOAP no aplica, revisó los cambios, ejecutó las pruebas contra WildFly, ajusta el código en commits propios y defiende cada parte |
 | Claude Code (agente verificador) | Claude Opus 5.5 | Revisión independiente del checkpoint: encontró 7 problemas (fuga de un cupo del bulkhead, replay con estado viejo, CI que no fallaba con tests de JS, evidencia ignorada por `.gitignore`, afirmaciones exageradas en los documentos) | Se corrigieron todos y se sumaron tests de regresión |

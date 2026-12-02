@@ -171,7 +171,7 @@ Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 | | |
 |---|---|
 | **Tests** | 291 JUnit (negocio, State con la matriz completa, idempotencia, JWT inválidos, gateway de IA, adaptadores JMS, JPA con H2 y migraciones reales, valores límite) + 110 del front |
-| **Cobertura de negocio** | 91,0 % de líneas y 79,2 % de ramas en `*.domain` + `*.service` — el build falla si baja de 80 / 70 |
+| **Cobertura de negocio** | 90,8 % de líneas y 80,1 % de ramas en `*.domain` + `*.service` — el build falla si baja de 80 / 70 |
 | **Mutation testing** | PIT: 84 % (umbral 60 %) |
 | **Análisis estático** | SonarQube con el Quality Gate de la cátedra: rating A en confiabilidad y seguridad, 0 vulnerabilidades, 0 % de duplicación |
 | **API y contrato** | Newman: 75 requests / 150 aserciones · Schemathesis: 957 casos contra el OpenAPI |

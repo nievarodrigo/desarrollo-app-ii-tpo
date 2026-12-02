@@ -6,14 +6,14 @@ Se evalúa con el documento *Criterios de Testing* de la Clase 15: condiciones G
 
 | Archivo | Qué es |
 |---|---|
-| `pdf/Clase15_Grupo5_Ecommerce_Testing.pdf` | **Entregable del QA** (ISO 29119-3): plan y riesgos, HU en Gherkin, matriz, 92 casos, ejecución, 17 defectos, seguridad, IA y lecciones |
+| `pdf/Clase15_Grupo5_Ecommerce_Testing.pdf` | **Entregable del QA** (ISO 29119-3): plan y riesgos, HU en Gherkin, matriz, 92 casos, ejecución, 18 defectos, seguridad, IA y lecciones |
 | `pdf/01_Documento_Final_GOMARKET.pdf` | Documento final consolidado: arquitectura, componentes, decisiones, patrones, integración, aprendizajes, trabajo futuro y reflexión |
 | `pdf/02_Declaracion_Uso_IA_GOMARKET.pdf` | Declaración de uso de IA (G8) |
 | `pdf/03_Manual_de_Usuario_GOMARKET.pdf` | Manual de usuario (lo usa el docente para elegir una tarea al azar) |
 | `pdf/04_ADR_015-016_GOMARKET.pdf` | Decisiones de la entrega final |
 | Tablero Trello del grupo (`https://trello.com/b/CJeNfB8i`, público) | Gestión del proyecto (la rúbrica acepta "Jira o equivalente"): una tarjeta por cada uno de los 92 casos (listas «Casos de prueba · pasan / no ejecutados») y de los 18 defectos (listas «Defectos · abiertos / cerrados»), con HU, estado, evidencia y responsable propuesto |
 | `jira/casos-de-prueba.csv` · `jira/defectos.csv` | Los mismos casos y defectos en CSV, por si se pide importarlos en Jira |
-| `evidencias/` | Carga k6 (50 VU × 5 min), resiliencia (kill -9 + DLQ), Quality Gate de Sonar, ZAP, gitleaks, Trivy |
+| `evidencias/` | Carga k6 (50 VU × 5 min), resiliencia (kill -9 + DLQ), Quality Gate de Sonar, ZAP, gitleaks, eval set de IA con el modelo local. Trivy: reporte en los artefactos del run (`reportes-seguridad/trivy.txt`) |
 | `casos.py` | Fuente única de casos y defectos: genera la matriz, la especificación, el registro y los CSV |
 
 Los fuentes en Markdown están al lado de cada PDF. Para regenerarlos: `python3 entrega-final/casos.py && python3 scripts/docs/md_a_pdf.py --final`.
