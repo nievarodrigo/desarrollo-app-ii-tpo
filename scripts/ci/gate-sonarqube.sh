@@ -12,15 +12,27 @@ for _ in $(seq 1 120); do
   [ "$E" = SUCCESS ] && break; [ "$E" = FAILED ] && { echo "El análisis falló en SonarQube"; exit 1; }; sleep 3
 done
 python3 - "$S" "$T" "$RAIZ/sonar/hotspots-revisados.json" <<'PY'
-import json, sys, base64, urllib.request, urllib.parse, time, os
+import json, sys, base64, urllib.request, urllib.parse, urllib.error, time, os
 S, T, archivo = sys.argv[1:4]
 auth = {"Authorization": "Basic " + base64.b64encode(f"{T}:".encode()).decode()}
+def llamar(req):
+    try:
+        return urllib.request.urlopen(req)
+    except urllib.error.HTTPError as e:
+        print(f"SonarQube respondió {e.code} a {req.full_url}: {e.read().decode(errors='replace')}"); raise
 def get(ruta, **q):
-    return json.load(urllib.request.urlopen(urllib.request.Request(f"{S}{ruta}?{urllib.parse.urlencode(q)}", headers=auth)))
+    return json.load(llamar(urllib.request.Request(f"{S}{ruta}?{urllib.parse.urlencode(q)}", headers=auth)))
 def post(ruta, **datos):
-    urllib.request.urlopen(urllib.request.Request(f"{S}{ruta}", data=urllib.parse.urlencode(datos).encode(), headers=auth, method="POST"))
+    llamar(urllib.request.Request(f"{S}{ruta}", data=urllib.parse.urlencode(datos).encode(), headers=auth, method="POST"))
+def hotspots_todos():
+    pagina, todos = 1, []
+    while True:
+        r = get("/api/hotspots/search", project="gomarket", ps=100, p=pagina)
+        todos += r["hotspots"]
+        if len(todos) >= r["paging"]["total"] or not r["hotspots"]: return todos
+        pagina += 1
 revisados = json.load(open(archivo))["revisados"]
-hotspots = get("/api/hotspots/search", projectKey="gomarket", ps=500)["hotspots"]
+hotspots = hotspots_todos()
 sin_justificar = []
 for h in hotspots:
     ruta = h["component"].split(":", 1)[-1]
