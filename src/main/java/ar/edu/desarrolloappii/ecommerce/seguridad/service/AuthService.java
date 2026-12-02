@@ -26,6 +26,8 @@ public class AuthService {
     private PasswordHasher hasher;
     private JwtService jwt;
     private LimiteDeIntentos limite;
+    /** Tope por IP: frena a quien prueba muchas cuentas distintas desde la misma máquina. */
+    private LimiteDeIntentos limitePorIp;
     private Clock reloj;
     /** Hash de relleno: se verifica contra él cuando el email no existe, para tardar lo mismo. */
     private String hashFalso;
@@ -43,20 +45,35 @@ public class AuthService {
         this.jwt = jwt;
         this.reloj = reloj;
         this.limite = new LimiteDeIntentos(reloj);
+        this.limitePorIp = new LimiteDeIntentos(reloj, FALLOS_POR_IP);
         this.hashFalso = hasher.hashear("relleno-para-igualar-tiempos");
     }
 
-    public Sesion ingresar(String email, String clave) {
+    /** Fallos admitidos por IP en la ventana (sobre todas las cuentas). */
+    static final int FALLOS_POR_IP = 20;
+
+    public Sesion ingresar(String email, String clave) { return ingresar(email, clave, null); }
+
+    /**
+     * SEC-03: el bloqueo cuenta por correo + IP. Así un atacante desde otra máquina no puede dejar afuera
+     * al dueño de la cuenta (bloqueo de cuenta como denegación de servicio), y el tope por IP frena a quien
+     * prueba muchas cuentas. Sin IP conocida (tests), el bloqueo es por correo.
+     */
+    public Sesion ingresar(String email, String clave, String ip) {
         String id = email == null ? "" : email.trim().toLowerCase();
-        limite.verificarDisponible(id);
+        String origen = ip == null || ip.isBlank() ? "" : ip.trim();
+        String clavePorCuenta = origen.isEmpty() ? id : id + "|" + origen;
+        if (!origen.isEmpty()) limitePorIp.verificarDisponible(origen);
+        limite.verificarDisponible(clavePorCuenta);
         Usuario usuario = usuarios.buscarPorEmail(id).orElse(null);
         // Mismo mensaje y mismo trabajo (un hash) exista o no el email: SEC-02.
         boolean ok = hasher.verificar(clave == null ? "" : clave, usuario == null ? hashFalso : usuario.claveHash());
         if (usuario == null || !ok) {
-            limite.registrarFallo(id);
+            limite.registrarFallo(clavePorCuenta);
+            if (!origen.isEmpty()) limitePorIp.registrarFallo(origen);
             throw new NoAutenticadoException("Correo o contraseña incorrectos.");
         }
-        limite.registrarExito(id);
+        limite.registrarExito(clavePorCuenta);
         return new Sesion(jwt.emitir(usuario.identidad()), jwt.segundosDeVida(), usuario);
     }
 

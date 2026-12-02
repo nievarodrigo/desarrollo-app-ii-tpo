@@ -9,6 +9,8 @@
 //   1. GET  /productos       búsqueda del catálogo (la operación más frecuente)
 //   2. POST /pedidos         compra (REST + Idempotency-Key + outbox + cola JMS)
 //   3. GET  /pedidos/{id}    seguimiento del pedido (con ETag)
+// Cada compra se cancela al final: el stock se descuenta de verdad (V6) y la cancelación lo devuelve,
+// así 5 minutos de carga no agotan el catálogo (y de paso se ejerce la reserva y la liberación).
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Trend } from 'k6/metrics';
@@ -21,6 +23,7 @@ const DURACION = __ENV.DURACION ?? '5m';
 const tBuscar = new Trend('t_buscar_productos', true);
 const tComprar = new Trend('t_crear_pedido', true);
 const tConsultar = new Trend('t_consultar_pedido', true);
+const tCancelar = new Trend('t_cancelar_pedido', true);
 
 export const options = {
   scenarios: {
@@ -32,6 +35,7 @@ export const options = {
     t_buscar_productos: ['p(95)<500'],
     t_crear_pedido: ['p(95)<500'],
     t_consultar_pedido: ['p(95)<500'],
+    t_cancelar_pedido: ['p(95)<500'],
     checks: ['rate>0.99'],
   },
   summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
@@ -73,6 +77,9 @@ export default function ({ token, productos }) {
     const consulta = http.get(`${BASE}/pedidos/${compra.json('id')}`, { headers: auth, tags: { endpoint: 'GET /pedidos/{id}' } });
     tConsultar.add(consulta.timings.duration);
     check(consulta, { 'consulta 200': (r) => r.status === 200 });
+    const cancelacion = http.post(`${BASE}/pedidos/${compra.json('id')}/cancelar`, null, { headers: auth, tags: { endpoint: 'POST /pedidos/{id}/cancelar' } });
+    tCancelar.add(cancelacion.timings.duration);
+    check(cancelacion, { 'cancelación 200': (r) => r.status === 200 });
   }
   sleep(1); // ritmo humano: ~1 operación compuesta por segundo por usuario
 }

@@ -38,6 +38,8 @@ public class PedidoService {
     @Inject PublicadorDeEventos eventos;
     EventosPendientes pendientes;
     @Inject OutboxPedidos outbox;
+    /** Stock real (DEF-16). Null en los tests por constructor: ahí sólo se valida contra el catálogo. */
+    @Inject ar.edu.desarrolloappii.ecommerce.catalogo.repository.InventarioRepository inventario;
 
     public PedidoService() { }
 
@@ -61,6 +63,7 @@ public class PedidoService {
      */
     public Pedido crear(SolicitudPedido solicitud, Identidad solicitante) {
         BigDecimal total = validarYCalcular(solicitud, catalogo);
+        reservarStock(solicitud);
         List<SolicitudPedido.Item> copia = solicitud.getItems().stream()
                 .map(i -> new SolicitudPedido.Item(i.getIdProducto(), i.getCantidad())).toList();
         Pedido pedido = new Pedido(UUID.randomUUID().toString(), "PENDIENTE", copia, total,
@@ -82,6 +85,22 @@ public class PedidoService {
             return repositorio.obtener(pedido.getId());
         }
         return pedido;
+    }
+
+    /**
+     * Descuenta el stock de cada ítem en la transacción del pedido. Si un ítem no alcanza, se lanza y la
+     * transacción hace rollback: tampoco quedan descontados los ítems anteriores (todo o nada).
+     */
+    void reservarStock(SolicitudPedido solicitud) {
+        if (inventario == null) return;
+        // En orden de id: dos pedidos con los mismos productos toman los bloqueos en el mismo orden (sin deadlock).
+        for (SolicitudPedido.Item item : solicitud.getItems().stream()
+                .sorted(java.util.Comparator.comparingLong(SolicitudPedido.Item::getIdProducto)).toList()) {
+            if (!inventario.reservar(item.getIdProducto(), item.getCantidad())) {
+                throw new IllegalArgumentException("No hay stock suficiente para el producto " + item.getIdProducto()
+                        + ": otra compra se llevó las últimas unidades.");
+            }
+        }
     }
 
     /** Regla pura, testeable sin broker: nunca se acepta precio enviado por el cliente. */
@@ -125,6 +144,11 @@ public class PedidoService {
         Pedido anterior = visiblePara(id, solicitante);
         Pedido actualizado = repositorio.aplicar(id, evento);
         if (actualizado == null) throw noExiste(id);
+        // Cancelar devuelve el stock reservado (una sola vez: sólo en la transición real a CANCELADO).
+        if (inventario != null && !"CANCELADO".equals(anterior.getEstado()) && "CANCELADO".equals(actualizado.getEstado())
+                && actualizado.getItems() != null) {
+            actualizado.getItems().forEach(i -> inventario.liberar(i.getIdProducto(), i.getCantidad()));
+        }
         // Sólo la transición REAL a CONFIRMADO publica el evento: confirmar dos veces no lo repite.
         if (!"CONFIRMADO".equals(anterior.getEstado()) && "CONFIRMADO".equals(actualizado.getEstado())) {
             anunciarConfirmacion(actualizado);

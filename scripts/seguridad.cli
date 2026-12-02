@@ -34,7 +34,10 @@ if (outcome != success) of /subsystem=undertow/configuration=filter/response-hea
     /subsystem=undertow/server=default-server/host=default-host/filter-ref=corp-servidor:add(predicate="not path-prefix('/ecommerce')")
 end-if
 
-# 3) No anunciar el servidor ni la versión (por si una versión futura trae estos filtros por defecto).
+# 3) Tope de 1 MB para cualquier cuerpo (la app ya rechaza más de 64 KB en /api con 413).
+/subsystem=undertow/server=default-server/http-listener=default:write-attribute(name=max-post-size, value=1048576)
+
+# 4) No anunciar el servidor ni la versión (por si una versión futura trae estos filtros por defecto).
 if (outcome == success) of /subsystem=undertow/configuration=filter/response-header=server-header:read-resource
     /subsystem=undertow/server=default-server/host=default-host/filter-ref=server-header:remove
     /subsystem=undertow/configuration=filter/response-header=server-header:remove

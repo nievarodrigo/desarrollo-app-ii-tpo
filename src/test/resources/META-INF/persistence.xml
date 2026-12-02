@@ -9,6 +9,7 @@
  <class>ar.edu.desarrolloappii.ecommerce.pedido.repository.jpa.EventoOutboxEntity</class>
  <class>ar.edu.desarrolloappii.ecommerce.pedido.repository.jpa.ConsumoEventoEntity</class>
  <class>ar.edu.desarrolloappii.ecommerce.seguridad.repository.UsuarioEntity</class>
+ <class>ar.edu.desarrolloappii.ecommerce.catalogo.repository.StockEntity</class>
  <exclude-unlisted-classes>true</exclude-unlisted-classes>
  <properties>
   <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>

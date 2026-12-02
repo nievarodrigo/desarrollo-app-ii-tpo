@@ -39,6 +39,16 @@ public class Producto {
         return activo && stock > 0;
     }
 
+    /** Copia con el stock real (el de la base): el catálogo semilla sólo da el stock inicial. */
+    public Producto conStock(int disponible) {
+        Producto c = new Producto();
+        c.id = id; c.sku = sku; c.nombre = nombre; c.marca = marca; c.categoria = categoria;
+        c.precio = precio; c.precioAnterior = precioAnterior; c.stock = disponible; c.rating = rating;
+        c.resenias = resenias; c.activo = activo; c.arte = arte; c.descripcion = descripcion;
+        c.destacados = new java.util.ArrayList<>(destacados); c.etiquetas = new java.util.ArrayList<>(etiquetas);
+        return c;
+    }
+
     public boolean estaDestacado() {
         return etiquetas.contains("destacado");
     }

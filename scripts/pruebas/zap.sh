@@ -9,7 +9,13 @@ RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 A="${API:-http://localhost:8080/ecommerce/api/v1}"
 IMAGEN="ghcr.io/zaproxy/zaproxy:2.16.1"
 SALIDA="$RAIZ/reportes/zap"; mkdir -p "$SALIDA"; chmod 777 "$SALIDA"
-cp "$RAIZ/docs/openapi.yaml" "$SALIDA/openapi.yaml"
+# El escaneo ACTIVO no ataca PUT /admin/ia/habilitada: con un token ADMIN, ZAP prendía y apagaba la IA
+# en medio del escaneo y las respuestas de /ia/interpretar cambiaban entre requests, lo que la regla
+# 40018 (SQL Injection booleana) leía como inyección (DEF-17). Todas las reglas siguen activas sobre
+# el resto de la API (incluida /ia/interpretar); el interruptor lo prueban Newman y Schemathesis.
+awk '/^  \/admin\/ia\/habilitada:/{saltar=1; next} saltar && /^  \//{saltar=0} !saltar' \
+  "$RAIZ/docs/openapi.yaml" > "$SALIDA/openapi.yaml"
+grep -q "/admin/ia/habilitada:" "$SALIDA/openapi.yaml" && { echo "no se pudo excluir el interruptor de IA"; exit 2; }
 TOKEN=$(curl -s -X POST "$A/auth/login" -H 'Content-Type: application/json' -d '{"email":"admin@gomarket.com.ar","clave":"admin123"}' \
   | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
 
