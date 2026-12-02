@@ -177,10 +177,12 @@ WORKAROUND = {
 
 
 def tabla_casos():
-    filas = ["| ID | HU · CA | Tipo | Prioridad | Precondición | Datos y pasos | Resultado esperado | Automatizado | Responsable (propuesto) |",
-             "|---|---|---|---|---|---|---|---|---|"]
+    # El responsable de cada caso va en Jira (CSV); acá, los campos que pide la cátedra (sección 3 de los criterios).
+    filas = ["| ID | HU · CA | Tipo | Prioridad | Precondición | Datos y pasos | Resultado esperado | Automatizado |",
+             "|---|---|---|---|---|---|---|---|"]
     for c in CASOS:
-        filas.append(f"| {c[0]} | {c[1]} · {c[2]} | {c[3]} | {c[4]} | {c[5]} | {c[6]} | {c[7]} | {'sí · `' + c[8] + '`' if not c[8].startswith('manual') else c[8]} | {c[9]} |")
+        auto = c[8] if c[8].startswith("manual") else "sí · " + c[8].replace("/", "/\u200b")
+        filas.append(f"| {c[0]} | {c[1]} · {c[2]} | {c[3]} | {c[4]} | {c[5]} | {c[6]} | {c[7]} | {auto} |")
     tipos = Counter(c[3] for c in CASOS)
     neg = tipos[NEG] + tipos[BORDE]
     auto = sum(1 for c in CASOS if not c[8].startswith("manual"))
@@ -190,17 +192,22 @@ def tabla_casos():
 
 
 def tabla_defectos():
-    filas = ["| Id | Defecto | Severidad | Prioridad | HU | Pasos para reproducir | Esperado | Obtenido | Evidencia | Estado | Causa raíz | Detectado por | Responsable (propuesto) |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    resumen = ["| Id | Defecto | Severidad | Estado |", "|---|---|---|---|"]
+    resumen += [f"| {d[0]} | {d[1]} | {d[2]} | {d[9]} |" for d in DEFECTOS]
+    fichas = []
     for d in DEFECTOS:
-        filas.append("| " + " | ".join(d) + " |")
+        campos = [("Severidad / prioridad", f"{d[2]} / {d[3]}"), ("HU", d[4]), ("Pasos para reproducir", d[5]),
+                  ("Esperado", d[6]), ("Obtenido", d[7]), ("Evidencia", d[8]), ("Estado", d[9]),
+                  ("Causa raíz", d[10]), ("Detectado por", d[11]), ("Responsable (propuesto)", d[12])]
+        if d[0] in WORKAROUND:
+            campos.append(("Workaround y plan", WORKAROUND[d[0]]))
+        fichas.append(f"**{d[0]} · {d[1]}**\n\n| Campo | Valor |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in campos))
     abiertos = Counter(d[2] for d in DEFECTOS if d[9] == "Abierto")
-    texto = "\n".join(filas)
+    texto = "\n".join(resumen)
     texto += (f"\n\n**{len(DEFECTOS)} defectos registrados · {sum(1 for d in DEFECTOS if d[9] == 'Cerrado')} cerrados · "
               f"{sum(abiertos.values())} abiertos** (Bloqueantes: {abiertos['Bloqueante']} · Críticos: {abiertos['Crítica']} · "
-              f"Mayores: {abiertos['Mayor']} de 3 admitidos, con workaround · Menores: {abiertos['Menor']}).\n\n**Workaround de los abiertos:**\n")
-    texto += "\n".join(f"- **{k}:** {v}" for k, v in WORKAROUND.items()) + "\n"
-    return texto
+              f"Mayores: {abiertos['Mayor']} de 3 admitidos, con workaround · Menores: {abiertos['Menor']}).\n\n")
+    return texto + "\n\n".join(fichas) + "\n"
 
 
 CRITERIOS = {  # cantidad de criterios por HU (sección 2 del informe)

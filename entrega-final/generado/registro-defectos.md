@@ -1,26 +1,294 @@
-| Id | Defecto | Severidad | Prioridad | HU | Pasos para reproducir | Esperado | Obtenido | Evidencia | Estado | Causa raíz | Detectado por | Responsable (propuesto) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| DEF-01 | «Mis pedidos» no estaba implementado | Mayor | Alta | HU09 | Ingresar como cliente → menú de cuenta → Mis pedidos | Listado de los pedidos propios | Aviso «El historial de pedidos llega con el componente Pedido» | INFORME-PRUEBAS.pdf (prueba 38) | Cerrado | La HU quedó fuera del 3.er checkpoint por tiempo; el front tenía el botón sin backend. | Prueba exploratoria (20/11) | Rodrigo |
-| DEF-02 | Las cuentas registradas en la tienda no podían comprar | Mayor | Alta | HU08 | Registrarse en la tienda con WildFly → agregar al carrito → confirmar | Compra aceptada | La cuenta sólo existía en el navegador: el servidor respondía 401 | INFORME-PRUEBAS.pdf · E2E-02 | Cerrado | El registro del front escribía en localStorage y nunca llamaba a POST /auth/registro. | Prueba exploratoria (20/11) | Rodrigo |
-| DEF-03 | PUT /admin/ia/habilitada con cuerpo {} apagaba la IA | Mayor | Media | HU07 | PUT /admin/ia/habilitada con {} y token ADMIN | 400 (falta el campo) | 200 y la IA quedaba deshabilitada | Newman 03 («sin campo → 400») | Cerrado | El record usaba boolean primitivo: un campo ausente se deserializaba como false. | Exploración previa a la colección Newman (01/12) | Rodrigo |
-| DEF-04 | La política de IA no detectaba tarjetas escritas con espacios o guiones | Mayor | Alta | HU04 | POST /ia/interpretar «mi tarjeta es 4111 1111 1111 1111» | aclarar sin llamar al proveedor | sugerencia: el texto llegaba al modelo | Newman 04 · GatewayIATest | Cerrado | La regex sólo aceptaba 13–19 dígitos seguidos. | Colección Newman (01/12) | Rodrigo |
-| DEF-05 | El front podía quedar esperando para siempre si la API no respondía (SEC-07) | Mayor | Media | HU02 | Simular una API colgada y buscar o comprar | Corte con mensaje a los pocos segundos | La promesa de fetch quedaba pendiente indefinidamente | cliente-http.test.mjs · Clase 11 (SEC-07 NO CUMPLE) | Cerrado | fetch no tiene timeout por defecto y no se usaba AbortSignal. | Revisión de la matriz SEC (02/12) | Tomás |
-| DEF-06 | Contraste insuficiente en etiquetas de sección y stock bajo | Menor | Media | — | axe sobre la tienda a 360/768/1280 px | Contraste ≥ 4.5:1 (WCAG 1.4.3) | 4.23:1 en la etiqueta de sección y 2.77:1 en «stock bajo» | e2e/tests/accesibilidad.spec.mjs | Cerrado | Se usaba el color de acento y mostaza puros sobre fondos claros. | axe en Playwright (01/12) | Tomás |
-| DEF-07 | Nombre accesible del botón «Agregar» no incluía el texto visible | Menor | Baja | HU02 | axe sobre la grilla de productos | El nombre accesible empieza con el texto visible (WCAG 2.5.3) | aria-label «Agregar X al carrito» con texto visible distinto | e2e/tests/accesibilidad.spec.mjs | Cerrado | aria-label armado sin partir del texto del botón. | axe en Playwright (01/12) | Tomás |
-| DEF-08 | aria-label en <p> sin rol y rango de precio sin label | Menor | Baja | HU01 | axe sobre la tienda | Atributos ARIA válidos y todo control con label | aria-prohibited-attr y label (crítica) | e2e/tests/accesibilidad.spec.mjs | Cerrado | Marcado de testimonios y filtro de precio sin revisar con un validador. | axe en Playwright (01/12) | Tomás |
-| DEF-09 | Un pedido ajeno respondía 403 (confirmaba que el id existía) | Menor | Media | HU03 | Cliente B: GET /pedidos/{id de A} | 404, igual que un id inexistente | 403 «Ese pedido pertenece a otro cliente» | FlujoPedidoTest · Newman 02 | Cerrado | Se distinguía «no existe» de «no es tuyo». | Revisión del eje D (01/12) | Rodrigo |
-| DEF-10 | JWT de 30 minutos (la política pide 15) | Menor | Baja | HU08 | Ingresar y leer expiraEnSegundos | 900 | 1800 | JwtInvalidosTest · Newman 01 | Cerrado | Valor fijado en el 2.º parcial y no revisado. | Revisión del eje D (01/12) | Iván |
-| DEF-11 | Búsqueda sin límite de longitud | Menor | Baja | HU01 | GET /productos?q=<10 000 caracteres> | 400 | 200 (se procesaba el texto entero) | Newman 00 | Cerrado | Faltaba validación de entrada en el controller. | Revisión del eje D (01/12) | Tomás |
-| DEF-12 | Página de bienvenida de WildFly sin CSP ni nosniff y fuentes de terceros sin SRI | Menor | Media | — | ZAP baseline sobre localhost:8080 | 0 Medium sin justificar | 2 Medium: CSP ausente en / y SRI ausente en Google Fonts | reportes-zap/baseline.json | Cerrado | La raíz de Undertow no pasa por el filtro de la app; las fuentes venían de Google. | ZAP en la CI (02/12) | Iván |
-| DEF-13 | 33 bugs y 3 vulnerabilidades en el análisis estático | Mayor | Alta | — | Análisis de SonarQube con el Quality Gate de la cátedra | Gate aprobado (rating A) | Rating D en confiabilidad, C en seguridad | job sonarqube (gate-sonarqube.sh) | Cerrado | Promesas sin manejar, Math.random en sal y código de pedido, SecureRandom por llamada, synchronized perdido. | SonarQube en la CI (02/12) | Rodrigo |
-| DEF-14 | El reproceso de la DLQ no existía | Menor | Media | HU07 | ADMIN quiere reprocesar un mensaje muerto | Endpoint de reproceso | Sólo se podía ver la DLQ | ReprocesoDlqTest | Cerrado | Se había implementado sólo la lectura. | Revisión del eje C (01/12) | Nicolás |
-| DEF-15 | Las cuentas creadas por registro se pierden al reiniciar el servidor | Mayor | Media | HU08 | Registrar una cuenta → reiniciar WildFly → ingresar | La cuenta sigue existiendo | 401: el repositorio de usuarios es en memoria (los pedidos sí persisten) | UsuarioJpaTest · resiliencia.sh (R1) | Cerrado | Los usuarios no se habían migrado a JPA (sólo pedidos, outbox e inbox). Se agregó UsuarioJpa + V5 + semilla al arrancar. | Prueba de resiliencia (02/12) | Nicolás |
-| DEF-16 | El stock no se descuenta al confirmar un pedido | Mayor | Media | HU02 | Comprar las 8 unidades de un producto y volver a comprar | El segundo pedido se rechaza por falta de stock | Se acepta: el catálogo es de sólo lectura (JSON semilla) | PedidoService.validarYCalcular | Abierto | El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP). | Revisión de reglas de negocio (02/12) | Folco |
-| DEF-17 | ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar | Menor | Media | HU04 | Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1' | 0 alertas High | 1 High en 2 de 5 corridas | reportes-zap/api.json (run 46933432475) | Abierto | Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429). | ZAP en la CI (02/12) | Iván |
-| DEF-18 | Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas | Mayor | Alta | — | Trivy sobre pom.xml y el WAR | 0 CVE altas o críticas | 7 HIGH en jackson-core y jackson-databind 2.15.2 | job seguridad (trivy.txt) | Cerrado | Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error). | Trivy en la CI, una vez corregido el paso (02/12) | Iván |
+| Id | Defecto | Severidad | Estado |
+|---|---|---|---|
+| DEF-01 | «Mis pedidos» no estaba implementado | Mayor | Cerrado |
+| DEF-02 | Las cuentas registradas en la tienda no podían comprar | Mayor | Cerrado |
+| DEF-03 | PUT /admin/ia/habilitada con cuerpo {} apagaba la IA | Mayor | Cerrado |
+| DEF-04 | La política de IA no detectaba tarjetas escritas con espacios o guiones | Mayor | Cerrado |
+| DEF-05 | El front podía quedar esperando para siempre si la API no respondía (SEC-07) | Mayor | Cerrado |
+| DEF-06 | Contraste insuficiente en etiquetas de sección y stock bajo | Menor | Cerrado |
+| DEF-07 | Nombre accesible del botón «Agregar» no incluía el texto visible | Menor | Cerrado |
+| DEF-08 | aria-label en <p> sin rol y rango de precio sin label | Menor | Cerrado |
+| DEF-09 | Un pedido ajeno respondía 403 (confirmaba que el id existía) | Menor | Cerrado |
+| DEF-10 | JWT de 30 minutos (la política pide 15) | Menor | Cerrado |
+| DEF-11 | Búsqueda sin límite de longitud | Menor | Cerrado |
+| DEF-12 | Página de bienvenida de WildFly sin CSP ni nosniff y fuentes de terceros sin SRI | Menor | Cerrado |
+| DEF-13 | 33 bugs y 3 vulnerabilidades en el análisis estático | Mayor | Cerrado |
+| DEF-14 | El reproceso de la DLQ no existía | Menor | Cerrado |
+| DEF-15 | Las cuentas creadas por registro se pierden al reiniciar el servidor | Mayor | Cerrado |
+| DEF-16 | El stock no se descuenta al confirmar un pedido | Mayor | Abierto |
+| DEF-17 | ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar | Menor | Abierto |
+| DEF-18 | Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas | Mayor | Cerrado |
 
 **18 defectos registrados · 16 cerrados · 2 abiertos** (Bloqueantes: 0 · Críticos: 0 · Mayores: 1 de 3 admitidos, con workaround · Menores: 1).
 
-**Workaround de los abiertos:**
-- **DEF-17:** Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis.
-- **DEF-16:** El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + V5).
+**DEF-01 · «Mis pedidos» no estaba implementado**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Alta |
+| HU | HU09 |
+| Pasos para reproducir | Ingresar como cliente → menú de cuenta → Mis pedidos |
+| Esperado | Listado de los pedidos propios |
+| Obtenido | Aviso «El historial de pedidos llega con el componente Pedido» |
+| Evidencia | INFORME-PRUEBAS.pdf (prueba 38) |
+| Estado | Cerrado |
+| Causa raíz | La HU quedó fuera del 3.er checkpoint por tiempo; el front tenía el botón sin backend. |
+| Detectado por | Prueba exploratoria (20/11) |
+| Responsable (propuesto) | Rodrigo |
+
+**DEF-02 · Las cuentas registradas en la tienda no podían comprar**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Alta |
+| HU | HU08 |
+| Pasos para reproducir | Registrarse en la tienda con WildFly → agregar al carrito → confirmar |
+| Esperado | Compra aceptada |
+| Obtenido | La cuenta sólo existía en el navegador: el servidor respondía 401 |
+| Evidencia | INFORME-PRUEBAS.pdf · E2E-02 |
+| Estado | Cerrado |
+| Causa raíz | El registro del front escribía en localStorage y nunca llamaba a POST /auth/registro. |
+| Detectado por | Prueba exploratoria (20/11) |
+| Responsable (propuesto) | Rodrigo |
+
+**DEF-03 · PUT /admin/ia/habilitada con cuerpo {} apagaba la IA**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Media |
+| HU | HU07 |
+| Pasos para reproducir | PUT /admin/ia/habilitada con {} y token ADMIN |
+| Esperado | 400 (falta el campo) |
+| Obtenido | 200 y la IA quedaba deshabilitada |
+| Evidencia | Newman 03 («sin campo → 400») |
+| Estado | Cerrado |
+| Causa raíz | El record usaba boolean primitivo: un campo ausente se deserializaba como false. |
+| Detectado por | Exploración previa a la colección Newman (01/12) |
+| Responsable (propuesto) | Rodrigo |
+
+**DEF-04 · La política de IA no detectaba tarjetas escritas con espacios o guiones**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Alta |
+| HU | HU04 |
+| Pasos para reproducir | POST /ia/interpretar «mi tarjeta es 4111 1111 1111 1111» |
+| Esperado | aclarar sin llamar al proveedor |
+| Obtenido | sugerencia: el texto llegaba al modelo |
+| Evidencia | Newman 04 · GatewayIATest |
+| Estado | Cerrado |
+| Causa raíz | La regex sólo aceptaba 13–19 dígitos seguidos. |
+| Detectado por | Colección Newman (01/12) |
+| Responsable (propuesto) | Rodrigo |
+
+**DEF-05 · El front podía quedar esperando para siempre si la API no respondía (SEC-07)**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Media |
+| HU | HU02 |
+| Pasos para reproducir | Simular una API colgada y buscar o comprar |
+| Esperado | Corte con mensaje a los pocos segundos |
+| Obtenido | La promesa de fetch quedaba pendiente indefinidamente |
+| Evidencia | cliente-http.test.mjs · Clase 11 (SEC-07 NO CUMPLE) |
+| Estado | Cerrado |
+| Causa raíz | fetch no tiene timeout por defecto y no se usaba AbortSignal. |
+| Detectado por | Revisión de la matriz SEC (02/12) |
+| Responsable (propuesto) | Tomás |
+
+**DEF-06 · Contraste insuficiente en etiquetas de sección y stock bajo**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Media |
+| HU | — |
+| Pasos para reproducir | axe sobre la tienda a 360/768/1280 px |
+| Esperado | Contraste ≥ 4.5:1 (WCAG 1.4.3) |
+| Obtenido | 4.23:1 en la etiqueta de sección y 2.77:1 en «stock bajo» |
+| Evidencia | e2e/tests/accesibilidad.spec.mjs |
+| Estado | Cerrado |
+| Causa raíz | Se usaba el color de acento y mostaza puros sobre fondos claros. |
+| Detectado por | axe en Playwright (01/12) |
+| Responsable (propuesto) | Tomás |
+
+**DEF-07 · Nombre accesible del botón «Agregar» no incluía el texto visible**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Baja |
+| HU | HU02 |
+| Pasos para reproducir | axe sobre la grilla de productos |
+| Esperado | El nombre accesible empieza con el texto visible (WCAG 2.5.3) |
+| Obtenido | aria-label «Agregar X al carrito» con texto visible distinto |
+| Evidencia | e2e/tests/accesibilidad.spec.mjs |
+| Estado | Cerrado |
+| Causa raíz | aria-label armado sin partir del texto del botón. |
+| Detectado por | axe en Playwright (01/12) |
+| Responsable (propuesto) | Tomás |
+
+**DEF-08 · aria-label en <p> sin rol y rango de precio sin label**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Baja |
+| HU | HU01 |
+| Pasos para reproducir | axe sobre la tienda |
+| Esperado | Atributos ARIA válidos y todo control con label |
+| Obtenido | aria-prohibited-attr y label (crítica) |
+| Evidencia | e2e/tests/accesibilidad.spec.mjs |
+| Estado | Cerrado |
+| Causa raíz | Marcado de testimonios y filtro de precio sin revisar con un validador. |
+| Detectado por | axe en Playwright (01/12) |
+| Responsable (propuesto) | Tomás |
+
+**DEF-09 · Un pedido ajeno respondía 403 (confirmaba que el id existía)**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Media |
+| HU | HU03 |
+| Pasos para reproducir | Cliente B: GET /pedidos/{id de A} |
+| Esperado | 404, igual que un id inexistente |
+| Obtenido | 403 «Ese pedido pertenece a otro cliente» |
+| Evidencia | FlujoPedidoTest · Newman 02 |
+| Estado | Cerrado |
+| Causa raíz | Se distinguía «no existe» de «no es tuyo». |
+| Detectado por | Revisión del eje D (01/12) |
+| Responsable (propuesto) | Rodrigo |
+
+**DEF-10 · JWT de 30 minutos (la política pide 15)**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Baja |
+| HU | HU08 |
+| Pasos para reproducir | Ingresar y leer expiraEnSegundos |
+| Esperado | 900 |
+| Obtenido | 1800 |
+| Evidencia | JwtInvalidosTest · Newman 01 |
+| Estado | Cerrado |
+| Causa raíz | Valor fijado en el 2.º parcial y no revisado. |
+| Detectado por | Revisión del eje D (01/12) |
+| Responsable (propuesto) | Iván |
+
+**DEF-11 · Búsqueda sin límite de longitud**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Baja |
+| HU | HU01 |
+| Pasos para reproducir | GET /productos?q=<10 000 caracteres> |
+| Esperado | 400 |
+| Obtenido | 200 (se procesaba el texto entero) |
+| Evidencia | Newman 00 |
+| Estado | Cerrado |
+| Causa raíz | Faltaba validación de entrada en el controller. |
+| Detectado por | Revisión del eje D (01/12) |
+| Responsable (propuesto) | Tomás |
+
+**DEF-12 · Página de bienvenida de WildFly sin CSP ni nosniff y fuentes de terceros sin SRI**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Media |
+| HU | — |
+| Pasos para reproducir | ZAP baseline sobre localhost:8080 |
+| Esperado | 0 Medium sin justificar |
+| Obtenido | 2 Medium: CSP ausente en / y SRI ausente en Google Fonts |
+| Evidencia | reportes-zap/baseline.json |
+| Estado | Cerrado |
+| Causa raíz | La raíz de Undertow no pasa por el filtro de la app; las fuentes venían de Google. |
+| Detectado por | ZAP en la CI (02/12) |
+| Responsable (propuesto) | Iván |
+
+**DEF-13 · 33 bugs y 3 vulnerabilidades en el análisis estático**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Alta |
+| HU | — |
+| Pasos para reproducir | Análisis de SonarQube con el Quality Gate de la cátedra |
+| Esperado | Gate aprobado (rating A) |
+| Obtenido | Rating D en confiabilidad, C en seguridad |
+| Evidencia | job sonarqube (gate-sonarqube.sh) |
+| Estado | Cerrado |
+| Causa raíz | Promesas sin manejar, Math.random en sal y código de pedido, SecureRandom por llamada, synchronized perdido. |
+| Detectado por | SonarQube en la CI (02/12) |
+| Responsable (propuesto) | Rodrigo |
+
+**DEF-14 · El reproceso de la DLQ no existía**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Media |
+| HU | HU07 |
+| Pasos para reproducir | ADMIN quiere reprocesar un mensaje muerto |
+| Esperado | Endpoint de reproceso |
+| Obtenido | Sólo se podía ver la DLQ |
+| Evidencia | ReprocesoDlqTest |
+| Estado | Cerrado |
+| Causa raíz | Se había implementado sólo la lectura. |
+| Detectado por | Revisión del eje C (01/12) |
+| Responsable (propuesto) | Nicolás |
+
+**DEF-15 · Las cuentas creadas por registro se pierden al reiniciar el servidor**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Media |
+| HU | HU08 |
+| Pasos para reproducir | Registrar una cuenta → reiniciar WildFly → ingresar |
+| Esperado | La cuenta sigue existiendo |
+| Obtenido | 401: el repositorio de usuarios es en memoria (los pedidos sí persisten) |
+| Evidencia | UsuarioJpaTest · resiliencia.sh (R1) |
+| Estado | Cerrado |
+| Causa raíz | Los usuarios no se habían migrado a JPA (sólo pedidos, outbox e inbox). Se agregó UsuarioJpa + V5 + semilla al arrancar. |
+| Detectado por | Prueba de resiliencia (02/12) |
+| Responsable (propuesto) | Nicolás |
+
+**DEF-16 · El stock no se descuenta al confirmar un pedido**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Media |
+| HU | HU02 |
+| Pasos para reproducir | Comprar las 8 unidades de un producto y volver a comprar |
+| Esperado | El segundo pedido se rechaza por falta de stock |
+| Obtenido | Se acepta: el catálogo es de sólo lectura (JSON semilla) |
+| Evidencia | PedidoService.validarYCalcular |
+| Estado | Abierto |
+| Causa raíz | El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP). |
+| Detectado por | Revisión de reglas de negocio (02/12) |
+| Responsable (propuesto) | Folco |
+| Workaround y plan | El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + V5). |
+
+**DEF-17 · ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Media |
+| HU | HU04 |
+| Pasos para reproducir | Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1' |
+| Esperado | 0 alertas High |
+| Obtenido | 1 High en 2 de 5 corridas |
+| Evidencia | reportes-zap/api.json (run 46933432475) |
+| Estado | Abierto |
+| Causa raíz | Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429). |
+| Detectado por | ZAP en la CI (02/12) |
+| Responsable (propuesto) | Iván |
+| Workaround y plan | Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis. |
+
+**DEF-18 · Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Alta |
+| HU | — |
+| Pasos para reproducir | Trivy sobre pom.xml y el WAR |
+| Esperado | 0 CVE altas o críticas |
+| Obtenido | 7 HIGH en jackson-core y jackson-databind 2.15.2 |
+| Evidencia | job seguridad (trivy.txt) |
+| Estado | Cerrado |
+| Causa raíz | Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error). |
+| Detectado por | Trivy en la CI, una vez corregido el paso (02/12) |
+| Responsable (propuesto) | Iván |

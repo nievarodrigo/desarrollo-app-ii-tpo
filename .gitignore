@@ -29,3 +29,5 @@ __pycache__/
 /wildfly.log
 /reportes/
 /carga/resultado.json
+/.schemathesis/
+/carga/resultado.txt
