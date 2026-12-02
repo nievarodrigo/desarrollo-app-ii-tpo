@@ -51,7 +51,7 @@ docker compose --profile ia up --build # opcional: suma Ollama con un modelo loc
 **Correr las pruebas** (con el sistema levantado para las de integración):
 
 ```bash
-./mvnw verify                                   # 291 tests + umbral de cobertura de negocio (80/70)
+./mvnw verify                                   # 305 tests + umbral de cobertura de negocio (80/70)
 ./mvnw -q org.pitest:pitest-maven:mutationCoverage   # mutation testing (≥ 60 %)
 node --test src/test/js/*.test.mjs              # 110 tests del front
 cd e2e && npm ci && npx playwright install chromium && npx playwright test && cd ..   # E2E + accesibilidad
@@ -170,7 +170,7 @@ Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 
 | | |
 |---|---|
-| **Tests** | 291 JUnit (negocio, State con la matriz completa, idempotencia, JWT inválidos, gateway de IA, adaptadores JMS, JPA con H2 y migraciones reales, valores límite) + 110 del front |
+| **Tests** | 305 JUnit (negocio, State con la matriz completa, idempotencia, JWT inválidos, gateway de IA, adaptadores JMS, JPA con H2 y migraciones reales, valores límite) + 110 del front |
 | **Cobertura de negocio** | 90,8 % de líneas y 80,1 % de ramas en `*.domain` + `*.service` — el build falla si baja de 80 / 70 |
 | **Mutation testing** | PIT: 84 % (umbral 60 %) |
 | **Análisis estático** | SonarQube con el Quality Gate de la cátedra: rating A en confiabilidad y seguridad, 0 vulnerabilidades, 0 % de duplicación |
@@ -181,13 +181,12 @@ Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 | **Seguridad** | OWASP ZAP (baseline + activo autenticado), Trivy (dependencias), gitleaks (todo el historial) |
 | **Arranque** | El job `sistema` levanta todo con `./scripts/levantar.sh` en un runner sin Java ni WildFly; el job `docker`, con `docker compose` |
 
-Detalle: [informe de testing](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) (plan, matriz, 92 casos, ejecución, defectos, seguridad, IA).
+Detalle: [informe de testing](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) (plan, matriz, 96 casos, ejecución, defectos, seguridad, IA).
 
 ---
 
 ## Límites conocidos
 
-- **Stock:** el servidor valida que cada pedido no supere el stock del catálogo, pero todavía no lo descuenta (DEF-16, plan en el documento final).
 - **Base local:** H2 en archivo dentro de WildFly. Pasar a PostgreSQL requiere su driver y el módulo de Flyway correspondiente (ADR-014).
 - **IA:** verificada con un modelo real local (Ollama, `qwen2.5:3b`; eval set 92 %). Falta correrla contra Claude Haiku, que requiere `ANTHROPIC_API_KEY`.
 - **SOAP:** no aplica (ADR-009/013).

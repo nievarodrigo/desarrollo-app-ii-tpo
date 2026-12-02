@@ -89,23 +89,33 @@ Obtenido: 401: el repositorio de usuarios es en memoria (los pedidos sí persist
 Evidencia: UsuarioJpaTest · resiliencia.sh (R1)
 Causa raíz: Los usuarios no se habían migrado a JPA (sólo pedidos, outbox e inbox). Se agregó UsuarioJpa + V5 + semilla al arrancar.
 Detectado por: Prueba de resiliencia (02/12)"
-DEF-16 El stock no se descuenta al confirmar un pedido,Bug,Media,defecto severidad-mayor,HU02,Folco,In Progress,"Pasos: Comprar las 8 unidades de un producto y volver a comprar
+DEF-16 El stock no se descuenta al confirmar un pedido,Bug,Media,defecto severidad-mayor,HU02,Folco,Done,"Pasos: Comprar las 8 unidades de un producto y volver a comprar
 Esperado: El segundo pedido se rechaza por falta de stock
-Obtenido: Se acepta: el catálogo es de sólo lectura (JSON semilla)
-Evidencia: PedidoService.validarYCalcular
-Causa raíz: El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP).
-Detectado por: Revisión de reglas de negocio (02/12)
-Workaround: El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + migración V6)."
-DEF-17 ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar,Bug,Media,defecto severidad-menor,HU04,Iván,In Progress,"Pasos: Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'
+Obtenido: Se aceptaba: el catálogo era de sólo lectura (JSON semilla)
+Evidencia: InventarioJpaTest · ReservaDeStockTest · prueba en vivo (2 compras simultáneas de la última unidad: 202 y 400)
+Causa raíz: El diseño validaba stock pero no definía la reserva (la reserva vía ERP se descartó con SOAP). Se agregó V6 stock_producto con UPDATE condicional atómico en la transacción del pedido y devolución al cancelar.
+Detectado por: Revisión de reglas de negocio (02/12) y auditoría"
+DEF-17 ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar,Bug,Media,defecto severidad-menor,HU04,Iván,Done,"Pasos: Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'
 Esperado: 0 alertas High
 Obtenido: 1 High en 2 de 8 corridas
 Evidencia: reportes-zap/api.json (run 46933432475)
-Causa raíz: Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429).
-Detectado por: ZAP en la CI (02/12)
-Workaround: Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis."
+Causa raíz: Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la producía el propio escaneo, que con token ADMIN prendía y apagaba la IA vía PUT /admin/ia/habilitada. Se excluyó ese endpoint del escaneo activo (lo prueban Newman y Schemathesis); todas las reglas siguen activas en el resto de la API.
+Detectado por: ZAP en la CI (02/12)"
 DEF-18 Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas,Bug,Alta,defecto severidad-mayor,—,Iván,Done,"Pasos: Trivy sobre pom.xml y el WAR
 Esperado: 0 CVE altas o críticas
 Obtenido: 7 HIGH en jackson-core y jackson-databind 2.15.2
 Evidencia: job seguridad (trivy.txt)
 Causa raíz: Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error).
 Detectado por: Trivy en la CI, una vez corregido el paso (02/12)"
+"DEF-19 Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos",Bug,Alta,defecto severidad-mayor,HU08,Iván,Done,"Pasos: Desde otra máquina, 5 logins fallidos con admin@gomarket.com.ar
+Esperado: El admin real sigue pudiendo entrar desde su máquina
+Obtenido: 429 para el admin durante 15 minutos (bloqueo de cuenta como denegación de servicio)
+Evidencia: BloqueoPorIpTest · auditoría independiente (02/12)
+Causa raíz: El bloqueo de SEC-03 contaba sólo por correo. Ahora cuenta por correo + IP y hay un tope de 20 fallos por IP para quien prueba muchas cuentas.
+Detectado por: Auditoría independiente (02/12)"
+DEF-20 La API aceptaba cuerpos de cualquier tamaño,Bug,Media,defecto severidad-menor,—,Tomás,Done,"Pasos: POST /ia/interpretar con un cuerpo de 2 MB
+Esperado: 413 sin procesar el cuerpo
+Obtenido: 200 (se leía y procesaba todo)
+Evidencia: TamanioMaximoFilterTest · prueba en vivo (100 KB → 413)
+Causa raíz: Faltaba un tope de tamaño (OWASP API4). Se agregó TamanioMaximoFilter (64 KB) y max-post-size de 1 MB en Undertow.
+Detectado por: Auditoría independiente (02/12)"

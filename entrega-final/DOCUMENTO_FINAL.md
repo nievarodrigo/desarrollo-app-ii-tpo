@@ -13,7 +13,7 @@ GOMARKET es un e-commerce construido con **Jakarta EE 10 sobre WildFly 41**. Un 
 Lo que distingue a esta entrega:
 
 - **Integración resiliente de punta a punta.** Una compra no se pierde ni se duplica aunque se caigan la red, el broker o el proveedor de IA. Se combinan Idempotency-Key, Transactional Outbox, consumidor idempotente, DLQ con reproceso, timeout de 5 s, circuit breaker y fallback. Lo prueba un script automático que hace `kill -9` del servidor con mensajes en la cola.
-- **Calidad medida y exigida por el pipeline.** 291 tests de backend y 110 de front; cobertura de negocio de 90,8 % de líneas y 80,1 % de ramas; mutation score de 84 %; 75 requests de API; 957 casos de contrato; 6 E2E; accesibilidad WCAG 2.2 AA; carga con p95 de 7,7 ms; ZAP, Trivy, gitleaks y el Quality Gate de SonarQube. Corren 7 jobs en paralelo en unos 5,5 minutos.
+- **Calidad medida y exigida por el pipeline.** 305 tests de backend y 110 de front; cobertura de negocio de 90,8 % de líneas y 80,1 % de ramas; mutation score de 84 %; 75 requests de API; 957 casos de contrato; 6 E2E; accesibilidad WCAG 2.2 AA; carga con p95 de 7,7 ms; ZAP, Trivy, gitleaks y el Quality Gate de SonarQube. Corren 7 jobs en paralelo en unos 5,5 minutos.
 - **Reproducible desde cero.** Un comando levanta app, base y broker en una máquina limpia: medido en 136 s. También funciona con `docker compose up`.
 
 ---
@@ -66,7 +66,7 @@ Dominio propio aprobado al inicio del cuatrimestre: un **e-commerce de tecnolog�
 | # | Componente | Interfaz (contrato) | Responsabilidad | Estado |
 |---|---|---|---|---|
 | 1 | **Catálogo** | `CatalogoService` · `GET /productos`, `/productos/{id}`, `/productos/facetas`, `/categorias` | Búsqueda sin acentos, filtros, orden (Strategy), facetas | Stateless (lee un catálogo inmutable) |
-| 2 | **Pedido** | `PedidoService` · `POST/GET /pedidos`, `/pedidos/{id}`, `/cancelar`, `/confirmar` | Valida y recalcula el total, aplica el State, registra en el outbox | Stateless (el estado vive en la base) |
+| 2 | **Pedido** | `PedidoService` · `POST/GET /pedidos`, `/pedidos/{id}`, `/cancelar`, `/confirmar` | Valida y recalcula el total, **reserva el stock** (UPDATE condicional atómico, devuelto al cancelar), aplica el State, registra en el outbox | Stateless (el estado vive en la base) |
 | 3 | **Cuentas y seguridad** | `AuthService`, `JwtService`, `AutorizadorDeAcceso` · `/auth/*` | Registro (siempre CLIENTE), ingreso con JWT de 15 min, bloqueo por intentos, roles | Stateless (cuentas en la base); el contador de intentos es estado en memoria por diseño |
 | 4 | **Procesamiento asincrónico** | `PublicadorPedidos` (puerto) · cola `ProcesarPedidoQueue` | Procesa cada pedido fuera del request, consumidor idempotente | Stateless (MDB) |
 | 5 | **Eventos de negocio** | `PublicadorDeEventos` (puerto) · tópico `PedidoConfirmadoTopic` | Avisa la confirmación a notificaciones, auditoría y estadísticas (suscriptores durables) | Stateless; efectos persistidos (inbox) |
@@ -138,7 +138,7 @@ Evitamos agregar patrones sin un problema que los justifique ("patronitis", Clas
 | Pedido confirmado → áreas | **Tópico JMS pub/sub** (`PedidoConfirmadoTopic`) | El mismo hecho interesa a varias áreas con lógicas distintas | Suscriptores durables; un evento por transición real; idempotencia por suscriptor; misma DLQ |
 | Tienda → proveedor de IA | **REST externo** (SDK de Anthropic / HTTP a Ollama) | Partner moderno con API HTTP | Timeout de 5 s, circuit breaker, bulkhead, salida validada y fallback; datos personales nunca salen |
 
-**SOAP.** La consigna pide SOAP "para conexión con un sistema externo legado". GOMARKET no tiene un legado real: el stock vive en el catálogo y todos los consumidores hablan JSON. Lo exploramos en el diseño (un ERP de stock) y lo descartamos por escrito, antes de implementar (ADR-009 y 013). Por eso no aplican los escenarios SOAP y XXE de los criterios de testing.
+**SOAP.** La consigna pide SOAP "para conexión con un sistema externo legado". GOMARKET no tiene un legado real: el stock vive en la propia base (V6) y todos los consumidores hablan JSON. Lo exploramos en el diseño (un ERP de stock) y lo descartamos por escrito, antes de implementar (ADR-009 y 013). Por eso no aplican los escenarios SOAP y XXE de los criterios de testing.
 
 **Resiliencia demostrada** (`scripts/pruebas/resiliencia.sh`, en cada push): se frena el consumidor, quedan 3 pedidos en la cola y se hace `kill -9` de WildFly, con lo que también cae el Artemis embebido. Al volver, los 3 llegan a PROCESADO sin intervención; el reintento con la misma clave devuelve el mismo pedido; una cuenta registrada antes de la caída sigue ingresando; y un mensaje veneno termina en la DLQ después de 3 entregas.
 
@@ -166,7 +166,7 @@ Evitamos agregar patrones sin un problema que los justifique ("patronitis", Clas
 | Carga | 50 usuarios × 5 min: p95 = 7,7 ms, 0 % de errores | k6 |
 | Seguridad | ZAP 0 Medium; Trivy 0 CVE altas o críticas; gitleaks 0 secretos | jobs `zap` y `seguridad` |
 
-Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 92 casos, ejecución, 18 defectos, seguridad, IA y lecciones).
+Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 96 casos, ejecución, 20 defectos, seguridad, IA y lecciones).
 
 ### 8.1 Checklist de requisitos transversales (sección 6 de la consigna)
 
@@ -197,7 +197,6 @@ Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 92 casos
 
 ## 10. Trabajo futuro
 
-- **Reservar stock en la misma transacción del pedido** (tabla de stock + migración V6). Hoy el servidor valida contra el stock del catálogo, pero no lo descuenta (DEF-16, documentado).
 - PostgreSQL en producción (ADR-014) y un pool de conexiones dimensionado con la prueba de carga.
 - Probar el eval set contra Claude Haiku en un job nocturno con presupuesto, además del modelo local.
 - Separar Pedido y Catálogo en servicios desplegables por separado *si* la carga lo justifica. Los puertos y la mensajería ya lo permiten, y la prueba de carga (p95 = 7,7 ms) hoy no lo justifica.
@@ -251,10 +250,10 @@ Propuesta armada a partir de los responsables de la matriz SEC de la Clase 11 y 
 
 | Integrante | Área |
 |---|---|
+| Nicolás Massimino | **QA del equipo**: conduce la prueba (estrategia, métricas, riesgos, defectos). Mensajería (cola, DLQ, reproceso), persistencia (JPA, Flyway, outbox/inbox) y resiliencia |
 | Rodrigo Nieva | Pedido (REST, idempotencia, Problem Details), gateway de IA, CI y análisis estático |
 | Tomás Ruzak | Front (catálogo, carrito, usuario), E2E y accesibilidad |
 | Iván Karkoszka | Seguridad: JWT, roles, matriz SEC, ZAP, gitleaks y Trivy |
-| Folco Suarez | Patrón State, idempotencia, pub/sub y carga |
-| Nicolás Massimino | Mensajería (cola, DLQ, reproceso), persistencia (JPA, Flyway, outbox/inbox) y resiliencia |
+| Folco Suarez | Patrón State, idempotencia, pub/sub, reserva de stock y carga |
 
 Cualquier integrante puede ser interrogado sobre cualquier parte. Este reparto define quién conduce cada tema, no quién lo sabe.

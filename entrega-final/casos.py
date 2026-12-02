@@ -109,6 +109,10 @@ CASOS = [
     ("CP-89", "—", "—", POS, "Alta", "—", "PIT sobre *.domain y *.service", "Mutation score ≥ 60 %", "pitest-maven (job backend)", "Rodrigo"),
     ("CP-91", "HU08", "CA1", BORDE, "Alta", "Base migrada (V5)", "Registrar, reiniciar (EntityManager nuevo / kill -9) e ingresar; re-registrar el mismo correo con rol ADMIN", "La cuenta sobrevive; el re-registro no la pisa ni escala el rol", "UsuarioJpaTest · resiliencia.sh (R1)", "Nicolás"),
     ("CP-92", "HU09", "CA2", BORDE, "Media", "Cliente sin pedidos", "Abrir «Mis pedidos»; además, datos con HTML en la lista", "«Todavía no hiciste ningún pedido»; el HTML de los datos se muestra escapado", "usuario-view.test.mjs", "Tomás"),
+    ("CP-93", "HU02", "CA6", POS, "Alta", "Producto con stock 34", "Comprar 2 unidades y después cancelar el pedido", "Stock 34 → 32 al comprar y vuelve a 34 al cancelar; confirmar no devuelve", "ReservaDeStockTest · InventarioJpaTest", "Folco"),
+    ("CP-94", "HU02", "CA6", BORDE, "Alta", "Producto con 1 unidad", "Dos compras simultáneas de esa unidad", "Una 202 y la otra 400; el stock queda en 0, nunca negativo", "InventarioJpaTest (concurrencia) · prueba en vivo", "Folco"),
+    ("CP-95", "HU08", "CA4", NEG, "Alta", "Cuenta admin", "5 fallos desde la IP A; ingreso correcto desde la IP B; 20 fallos con cuentas distintas desde la IP C", "A bloqueada; B entra; C bloqueada para cualquier cuenta", "BloqueoPorIpTest", "Iván"),
+    ("CP-96", "—", "—", BORDE, "Media", "WildFly", "Cuerpo de 64 KB y de 100 KB a la API", "64 KB pasa; 100 KB → 413 en Problem Details", "TamanioMaximoFilterTest · prueba en vivo", "Tomás"),
     ("CP-90", "HU06", "CA1", BORDE, "Media", "—", "Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles", "Idempotentes; ilegible → rollback; la DLQ nunca relanza", "AdaptadoresMensajeriaTest", "Folco"),
 ]
 
@@ -160,19 +164,24 @@ DEFECTOS = [
      "Registrar una cuenta → reiniciar WildFly → ingresar", "La cuenta sigue existiendo", "401: el repositorio de usuarios es en memoria (los pedidos sí persisten)",
      "UsuarioJpaTest · resiliencia.sh (R1)", "Cerrado", "Los usuarios no se habían migrado a JPA (sólo pedidos, outbox e inbox). Se agregó UsuarioJpa + V5 + semilla al arrancar.", "Prueba de resiliencia (02/12)", "Nicolás"),
     ("DEF-16", "El stock no se descuenta al confirmar un pedido", "Mayor", "Media", "HU02",
-     "Comprar las 8 unidades de un producto y volver a comprar", "El segundo pedido se rechaza por falta de stock", "Se acepta: el catálogo es de sólo lectura (JSON semilla)",
-     "PedidoService.validarYCalcular", "Abierto", "El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP).", "Revisión de reglas de negocio (02/12)", "Folco"),
+     "Comprar las 8 unidades de un producto y volver a comprar", "El segundo pedido se rechaza por falta de stock", "Se aceptaba: el catálogo era de sólo lectura (JSON semilla)",
+     "InventarioJpaTest · ReservaDeStockTest · prueba en vivo (2 compras simultáneas de la última unidad: 202 y 400)", "Cerrado", "El diseño validaba stock pero no definía la reserva (la reserva vía ERP se descartó con SOAP). Se agregó V6 stock_producto con UPDATE condicional atómico en la transacción del pedido y devolución al cancelar.", "Revisión de reglas de negocio (02/12) y auditoría", "Folco"),
     ("DEF-17", "ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar", "Menor", "Media", "HU04",
      "Escaneo activo de ZAP (regla 40018) sobre /ia/interpretar con payloads AND/OR '1'='1'", "0 alertas High", "1 High en 2 de 8 corridas",
-     "reportes-zap/api.json (run 46933432475)", "Abierto", "Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429).", "ZAP en la CI (02/12)", "Iván"),
+     "reportes-zap/api.json (run 46933432475)", "Cerrado", "Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la producía el propio escaneo, que con token ADMIN prendía y apagaba la IA vía PUT /admin/ia/habilitada. Se excluyó ese endpoint del escaneo activo (lo prueban Newman y Schemathesis); todas las reglas siguen activas en el resto de la API.", "ZAP en la CI (02/12)", "Iván"),
     ("DEF-18", "Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas", "Mayor", "Alta", "—",
      "Trivy sobre pom.xml y el WAR", "0 CVE altas o críticas", "7 HIGH en jackson-core y jackson-databind 2.15.2",
      "job seguridad (trivy.txt)", "Cerrado", "Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error).", "Trivy en la CI, una vez corregido el paso (02/12)", "Iván"),
+    ("DEF-19", "Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos", "Mayor", "Alta", "HU08",
+     "Desde otra máquina, 5 logins fallidos con admin@gomarket.com.ar", "El admin real sigue pudiendo entrar desde su máquina", "429 para el admin durante 15 minutos (bloqueo de cuenta como denegación de servicio)",
+     "BloqueoPorIpTest · auditoría independiente (02/12)", "Cerrado", "El bloqueo de SEC-03 contaba sólo por correo. Ahora cuenta por correo + IP y hay un tope de 20 fallos por IP para quien prueba muchas cuentas.", "Auditoría independiente (02/12)", "Iván"),
+    ("DEF-20", "La API aceptaba cuerpos de cualquier tamaño", "Menor", "Media", "—",
+     "POST /ia/interpretar con un cuerpo de 2 MB", "413 sin procesar el cuerpo", "200 (se leía y procesaba todo)",
+     "TamanioMaximoFilterTest · prueba en vivo (100 KB → 413)", "Cerrado", "Faltaba un tope de tamaño (OWASP API4). Se agregó TamanioMaximoFilter (64 KB) y max-post-size de 1 MB en Undertow.", "Auditoría independiente (02/12)", "Tomás"),
 ]
 
 WORKAROUND = {
-    "DEF-17": "Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis.",
-    "DEF-16": "El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + migración V6).",
+
 }
 
 
@@ -211,7 +220,7 @@ def tabla_defectos():
 
 
 CRITERIOS = {  # cantidad de criterios por HU (sección 2 del informe)
-    "HU01": 4, "HU02": 5, "HU03": 4, "HU04": 5, "HU05": 3, "HU06": 4, "HU07": 4, "HU08": 5, "HU09": 3,
+    "HU01": 4, "HU02": 6, "HU03": 4, "HU04": 5, "HU05": 3, "HU06": 4, "HU07": 4, "HU08": 5, "HU09": 3,
 }
 
 

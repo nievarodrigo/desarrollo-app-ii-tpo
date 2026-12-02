@@ -9,6 +9,7 @@
 | HU02 | CA3 | CP-06, CP-11, CP-23, CP-64 | LimitesDelPedidoTest; Newman (regex); PedidoServiceTest; ProblemasTest; api/GOMARKET.postman_collection.json; carrito-service.test.mjs | ✅ pasa | CI (job sistema) | DEF-05, DEF-07, DEF-16 |
 | HU02 | CA4 | CP-10, CP-64 | Newman 02; PedidoServiceTest; api/GOMARKET.postman_collection.json | ✅ pasa | CI (job sistema) | DEF-05, DEF-07, DEF-16 |
 | HU02 | CA5 | CP-27, CP-46, CP-49, CP-50 | ConsumidoresYRelayTest; DatosJpaTest | ✅ pasa | CI (job backend) | DEF-05, DEF-07, DEF-16 |
+| HU02 | CA6 | CP-93, CP-94 | InventarioJpaTest; InventarioJpaTest (concurrencia); ReservaDeStockTest; prueba en vivo | ✅ pasa | CI (job backend) | DEF-05, DEF-07, DEF-16 |
 | HU03 | CA1 | CP-24, CP-51 | DatosJpaTest; FlujoPedidoTest; RegistroDeMensajesTest | ✅ pasa | CI (job backend) | DEF-09 |
 | HU03 | CA2 | CP-19 | EtagsTest; Newman 02 | ✅ pasa | CI (job sistema) | DEF-09 |
 | HU03 | CA3 | CP-09 | FlujoPedidoTest; Newman 02 | ✅ pasa | CI (job sistema) | DEF-09 |
@@ -29,14 +30,14 @@
 | HU07 | CA2 | CP-65, CP-83 | Newman 03; ReprocesoDlqTest; api/GOMARKET.postman_collection.json | ✅ pasa | CI (job sistema) | DEF-03, DEF-14 |
 | HU07 | CA3 | CP-08, CP-33, CP-58, CP-65, CP-86 | AutorizadorDeAccesoTest; Newman; Newman 03; api/GOMARKET.postman_collection.json; e2e/tests/criticos.spec.mjs (E2E-04) | ✅ pasa | CI (job sistema) | DEF-03, DEF-14 |
 | HU07 | CA4 | CP-43, CP-65 | GatewayIATest; Newman 03; api/GOMARKET.postman_collection.json | ✅ pasa | CI (job sistema) | DEF-03, DEF-14 |
-| HU08 | CA1 | CP-56, CP-63, CP-91 | UsuarioJpaTest; api/GOMARKET.postman_collection.json; e2e/tests/criticos.spec.mjs (E2E-02); resiliencia.sh (R1) | ✅ pasa | CI (job sistema) | DEF-02, DEF-10, DEF-15 |
-| HU08 | CA2 | CP-63 | api/GOMARKET.postman_collection.json | ✅ pasa | CI (job backend) | DEF-02, DEF-10, DEF-15 |
-| HU08 | CA3 | CP-07, CP-22, CP-57, CP-63 | AuthResourceTest; AuthServiceTest; CuerpoInvalidoMapperTest; Newman; Newman 05; api/GOMARKET.postman_collection.json; e2e/tests/criticos.spec.mjs (E2E-03) | ✅ pasa | CI (job sistema) | DEF-02, DEF-10, DEF-15 |
-| HU08 | CA4 | CP-07, CP-63, CP-67 | AuthResourceTest; AuthServiceTest; Newman 05; api/GOMARKET.postman_collection.json; api/GOMARKET.postman_collection.json (carpeta 05) | ✅ pasa | CI (job sistema) | DEF-02, DEF-10, DEF-15 |
-| HU08 | CA5 | CP-63, CP-80 | JwtInvalidosTest; api/GOMARKET.postman_collection.json | ✅ pasa | CI (job backend) | DEF-02, DEF-10, DEF-15 |
+| HU08 | CA1 | CP-56, CP-63, CP-91 | UsuarioJpaTest; api/GOMARKET.postman_collection.json; e2e/tests/criticos.spec.mjs (E2E-02); resiliencia.sh (R1) | ✅ pasa | CI (job sistema) | DEF-02, DEF-10, DEF-15, DEF-19 |
+| HU08 | CA2 | CP-63 | api/GOMARKET.postman_collection.json | ✅ pasa | CI (job backend) | DEF-02, DEF-10, DEF-15, DEF-19 |
+| HU08 | CA3 | CP-07, CP-22, CP-57, CP-63 | AuthResourceTest; AuthServiceTest; CuerpoInvalidoMapperTest; Newman; Newman 05; api/GOMARKET.postman_collection.json; e2e/tests/criticos.spec.mjs (E2E-03) | ✅ pasa | CI (job sistema) | DEF-02, DEF-10, DEF-15, DEF-19 |
+| HU08 | CA4 | CP-07, CP-63, CP-67, CP-95 | AuthResourceTest; AuthServiceTest; BloqueoPorIpTest; Newman 05; api/GOMARKET.postman_collection.json; api/GOMARKET.postman_collection.json (carpeta 05) | ✅ pasa | CI (job sistema) | DEF-02, DEF-10, DEF-15, DEF-19 |
+| HU08 | CA5 | CP-63, CP-80 | JwtInvalidosTest; api/GOMARKET.postman_collection.json | ✅ pasa | CI (job backend) | DEF-02, DEF-10, DEF-15, DEF-19 |
 | HU09 | CA1 | CP-82 | E2E-02; Newman 02 | ✅ pasa | CI (job sistema) | DEF-01 |
 | HU09 | CA2 | CP-92 | usuario-view.test.mjs | ✅ pasa | CI (job backend) | DEF-01 |
 | HU09 | CA3 | CP-82 | E2E-02; Newman 02 | ✅ pasa | CI (job sistema) | DEF-01 |
-| Transversal (RNF) | — | CP-34, CP-61, CP-68, CP-69, CP-73, CP-74, CP-75, CP-76, CP-77, CP-78, CP-84, CP-89 | CI completo | ✅ pasa | artefactos del run | DEF-06, DEF-12, DEF-13 |
+| Transversal (RNF) | — | CP-34, CP-61, CP-68, CP-69, CP-73, CP-74, CP-75, CP-76, CP-77, CP-78, CP-84, CP-89, CP-96 | CI completo | ✅ pasa | artefactos del run | DEF-06, DEF-12, DEF-13 |
 
 **Huecos: 0** — toda HU y todo criterio tiene al menos un caso.

@@ -15,11 +15,13 @@
 | DEF-13 | 33 bugs y 3 vulnerabilidades en el análisis estático | Mayor | Cerrado |
 | DEF-14 | El reproceso de la DLQ no existía | Menor | Cerrado |
 | DEF-15 | Las cuentas creadas por registro se pierden al reiniciar el servidor | Mayor | Cerrado |
-| DEF-16 | El stock no se descuenta al confirmar un pedido | Mayor | Abierto |
-| DEF-17 | ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar | Menor | Abierto |
+| DEF-16 | El stock no se descuenta al confirmar un pedido | Mayor | Cerrado |
+| DEF-17 | ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar | Menor | Cerrado |
 | DEF-18 | Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas | Mayor | Cerrado |
+| DEF-19 | Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos | Mayor | Cerrado |
+| DEF-20 | La API aceptaba cuerpos de cualquier tamaño | Menor | Cerrado |
 
-**18 defectos registrados · 16 cerrados · 2 abiertos** (Bloqueantes: 0 · Críticos: 0 · Mayores: 1 de 3 admitidos, con workaround · Menores: 1).
+**20 defectos registrados · 20 cerrados · 0 abiertos** (Bloqueantes: 0 · Críticos: 0 · Mayores: 0 de 3 admitidos, con workaround · Menores: 0).
 
 **DEF-01 · «Mis pedidos» no estaba implementado**
 
@@ -254,13 +256,12 @@
 | HU | HU02 |
 | Pasos para reproducir | Comprar las 8 unidades de un producto y volver a comprar |
 | Esperado | El segundo pedido se rechaza por falta de stock |
-| Obtenido | Se acepta: el catálogo es de sólo lectura (JSON semilla) |
-| Evidencia | PedidoService.validarYCalcular |
-| Estado | Abierto |
-| Causa raíz | El alcance del diseño validaba stock pero no definió la reserva (la reserva vía ERP se descartó con SOAP). |
-| Detectado por | Revisión de reglas de negocio (02/12) |
+| Obtenido | Se aceptaba: el catálogo era de sólo lectura (JSON semilla) |
+| Evidencia | InventarioJpaTest · ReservaDeStockTest · prueba en vivo (2 compras simultáneas de la última unidad: 202 y 400) |
+| Estado | Cerrado |
+| Causa raíz | El diseño validaba stock pero no definía la reserva (la reserva vía ERP se descartó con SOAP). Se agregó V6 stock_producto con UPDATE condicional atómico en la transacción del pedido y devolución al cancelar. |
+| Detectado por | Revisión de reglas de negocio (02/12) y auditoría |
 | Responsable (propuesto) | Folco |
-| Workaround y plan | El servidor valida que la cantidad pedida no supere el stock de cada pedido individual. Plan: reservar stock en la misma transacción del pedido (tabla de stock + migración V6). |
 
 **DEF-17 · ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar**
 
@@ -272,11 +273,10 @@
 | Esperado | 0 alertas High |
 | Obtenido | 1 High en 2 de 8 corridas |
 | Evidencia | reportes-zap/api.json (run 46933432475) |
-| Estado | Abierto |
-| Causa raíz | Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la produce el propio escaneo (con token ADMIN prende/apaga la IA vía PUT /admin/ia/habilitada) y el rate limit (429). |
+| Estado | Cerrado |
+| Causa raíz | Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la producía el propio escaneo, que con token ADMIN prendía y apagaba la IA vía PUT /admin/ia/habilitada. Se excluyó ese endpoint del escaneo activo (lo prueban Newman y Schemathesis); todas las reglas siguen activas en el resto de la API. |
 | Detectado por | ZAP en la CI (02/12) |
 | Responsable (propuesto) | Iván |
-| Workaround y plan | Análisis documentado en la sección 7.3 (sin SQL en el paquete ia; respuestas idénticas). Si se repite en el run del tag, se re-ejecuta el job y se adjunta el análisis. |
 
 **DEF-18 · Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas**
 
@@ -292,3 +292,33 @@
 | Causa raíz | Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error). |
 | Detectado por | Trivy en la CI, una vez corregido el paso (02/12) |
 | Responsable (propuesto) | Iván |
+
+**DEF-19 · Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Mayor / Alta |
+| HU | HU08 |
+| Pasos para reproducir | Desde otra máquina, 5 logins fallidos con admin@gomarket.com.ar |
+| Esperado | El admin real sigue pudiendo entrar desde su máquina |
+| Obtenido | 429 para el admin durante 15 minutos (bloqueo de cuenta como denegación de servicio) |
+| Evidencia | BloqueoPorIpTest · auditoría independiente (02/12) |
+| Estado | Cerrado |
+| Causa raíz | El bloqueo de SEC-03 contaba sólo por correo. Ahora cuenta por correo + IP y hay un tope de 20 fallos por IP para quien prueba muchas cuentas. |
+| Detectado por | Auditoría independiente (02/12) |
+| Responsable (propuesto) | Iván |
+
+**DEF-20 · La API aceptaba cuerpos de cualquier tamaño**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Menor / Media |
+| HU | — |
+| Pasos para reproducir | POST /ia/interpretar con un cuerpo de 2 MB |
+| Esperado | 413 sin procesar el cuerpo |
+| Obtenido | 200 (se leía y procesaba todo) |
+| Evidencia | TamanioMaximoFilterTest · prueba en vivo (100 KB → 413) |
+| Estado | Cerrado |
+| Causa raíz | Faltaba un tope de tamaño (OWASP API4). Se agregó TamanioMaximoFilter (64 KB) y max-post-size de 1 MB en Undertow. |
+| Detectado por | Auditoría independiente (02/12) |
+| Responsable (propuesto) | Tomás |

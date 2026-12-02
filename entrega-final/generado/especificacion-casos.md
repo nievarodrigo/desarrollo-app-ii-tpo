@@ -91,6 +91,10 @@
 | CP-89 | — · — | positivo | Alta | — | PIT sobre *.domain y *.service | Mutation score ≥ 60 % | sí · pitest-maven (job backend) |
 | CP-91 | HU08 · CA1 | borde | Alta | Base migrada (V5) | Registrar, reiniciar (EntityManager nuevo / kill -9) e ingresar; re-registrar el mismo correo con rol ADMIN | La cuenta sobrevive; el re-registro no la pisa ni escala el rol | sí · UsuarioJpaTest · resiliencia.sh (R1) |
 | CP-92 | HU09 · CA2 | borde | Media | Cliente sin pedidos | Abrir «Mis pedidos»; además, datos con HTML en la lista | «Todavía no hiciste ningún pedido»; el HTML de los datos se muestra escapado | sí · usuario-view.test.mjs |
+| CP-93 | HU02 · CA6 | positivo | Alta | Producto con stock 34 | Comprar 2 unidades y después cancelar el pedido | Stock 34 → 32 al comprar y vuelve a 34 al cancelar; confirmar no devuelve | sí · ReservaDeStockTest · InventarioJpaTest |
+| CP-94 | HU02 · CA6 | borde | Alta | Producto con 1 unidad | Dos compras simultáneas de esa unidad | Una 202 y la otra 400; el stock queda en 0, nunca negativo | sí · InventarioJpaTest (concurrencia) · prueba en vivo |
+| CP-95 | HU08 · CA4 | negativo | Alta | Cuenta admin | 5 fallos desde la IP A; ingreso correcto desde la IP B; 20 fallos con cuentas distintas desde la IP C | A bloqueada; B entra; C bloqueada para cualquier cuenta | sí · BloqueoPorIpTest |
+| CP-96 | — · — | borde | Media | WildFly | Cuerpo de 64 KB y de 100 KB a la API | 64 KB pasa; 100 KB → 413 en Problem Details | sí · TamanioMaximoFilterTest · prueba en vivo |
 | CP-90 | HU06 · CA1 | borde | Media | — | Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles | Idempotentes; ilegible → rollback; la DLQ nunca relanza | sí · AdaptadoresMensajeriaTest |
 
-**92 casos:** 23 positivos, 47 negativos y 22 de borde. **Negativos + borde = 75%** (mínimo exigido: 40 %). Automatizados: 90 de 92 (98%).
+**96 casos:** 24 positivos, 48 negativos y 24 de borde. **Negativos + borde = 75%** (mínimo exigido: 40 %). Automatizados: 94 de 96 (98%).

@@ -2,7 +2,7 @@
 
 **Grupo 5** · Rodrigo Nieva · Folco Suarez · Iván Karkoszka · Tomás Ruzak · Nicolás Massimino
 Desarrollo de Aplicaciones II (3.4.218) · Comisión Viernes TM · 2.º cuatrimestre 2026 · Docente: Matías Ruiz
-Estructura basada en ISO/IEC/IEEE 29119-3, según el documento *Criterios de Testing y Aseguramiento de Calidad* (Clase 15).
+**QA responsable: Nicolás Massimino.** Estructura basada en ISO/IEC/IEEE 29119-3, según el documento *Criterios de Testing y Aseguramiento de Calidad* (Clase 15).
 
 | Enlace | Dónde |
 |---|---|
@@ -49,7 +49,7 @@ Todas las historias comprometidas en la entrega de diseño (06/11) más las dos 
 
 | Nivel | Qué cubre | Herramienta | Cuándo |
 |---|---|---|---|
-| Unitario backend | Reglas de negocio, State (matriz completa), idempotencia, ETag, JWT, autorización, gateway de IA, circuit breaker, mappers de error, adaptadores JMS con dobles | JUnit 5 + Mockito (276 tests) | Cada push (job `backend`) |
+| Unitario backend | Reglas de negocio, State (matriz completa), idempotencia, ETag, JWT, autorización, gateway de IA, circuit breaker, mappers de error, adaptadores JMS con dobles | JUnit 5 + Mockito (305 tests) | Cada push (job `backend`) |
 | Integración con base real | Repository, Data Mapper, outbox, inbox, migraciones Flyway V1–V4 y rollback | JUnit + Hibernate + H2 (`DatosJpaTest`) | Cada push |
 | Mutación | Que los tests detecten cambios en el código de negocio | PIT (umbral 60 %) | Cada push |
 | Unitario front | Carrito, catálogo, usuario, cliente HTTP (timeout, 401), avisos, menú, mis pedidos | `node --test` (110 tests) | Cada push (job `frontend`) |
@@ -145,6 +145,9 @@ CA4 (abuso)       Cuando manda precio, total, estado o cliente en el cuerpo
 CA5 (falla ext.)  Dado el broker caído
                   Cuando confirma
                   Entonces recibe 202 igual; el pedido y su mensaje quedan en el outbox en la misma transacción y se publican solos cuando vuelve el broker
+CA6 (borde)       Dado un producto con 1 unidad y dos clientes que confirman al mismo tiempo
+                  Entonces uno recibe 202 y el otro 400 «No hay stock suficiente»; el stock queda en 0, nunca negativo
+                  Y si el primero cancela, la unidad vuelve a estar disponible
 ```
 
 **HU03 · Consultar el procesamiento (Should).** Como cliente, quiero consultar el estado del id que recibí.
@@ -263,7 +266,7 @@ Ejecución en GitHub Actions sobre la rama `entrega-final` (run 46935113008 y an
 
 | Nivel | Ejecutados | Pasados | Fallados | Bloqueados | Tiempo (CI) |
 |---|---|---|---|---|---|
-| Unitario + integración backend (JUnit 5, H2 real) | 291 | 291 | 0 | 0 | ≈ 40 s |
+| Unitario + integración backend (JUnit 5, H2 real) | 305 | 305 | 0 | 0 | ≈ 40 s |
 | Mutación (PIT, *.domain + *.service) | 621 mutantes | 524 muertos | 97 sobreviven o sin cobertura | 0 | ≈ 4,5 min |
 | Unitario front (`node --test`) | 110 | 110 | 0 | 0 | ≈ 5 s |
 | API (Newman) | 75 requests / 150 aserciones | 150 | 0 | 0 | ≈ 20 s |
@@ -276,7 +279,7 @@ Ejecución en GitHub Actions sobre la rama `entrega-final` (run 46935113008 y an
 | Secretos + dependencias | todo el historial + WAR | 0 / 0 | — | 0 | ≈ 30 s |
 | **Pipeline completo** | 7 jobs en paralelo | 7 | 0 | 0 | **≈ 5,5 min** (máx. 15) |
 
-Criterios de aceptación: **37 de 37 ejecutados y pasados (100 %)**, en las 9 HU. Ningún criterio de una HU Must falla.
+Criterios de aceptación: **38 de 38 ejecutados y pasados (100 %)**, en las 9 HU. Ningún criterio de una HU Must falla.
 
 ### 5.2 Cobertura
 
@@ -370,8 +373,8 @@ Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden c
 | Mass assignment (rol, estado, precio) | Ignorados o 400 | **Ignorados**: rol CLIENTE, total del catálogo, dueño del token | Newman 01 y 02 |
 | Inyección SQL / XSS en campos de texto | Sin ejecución | JPQL con parámetros (sin SQL concatenado). Búsqueda acotada a 100 caracteres. Escape en el front + CSP | Newman 00, ZAP activo |
 | XXE en SOAP | Rechazado | **No aplica**: no hay canal SOAP (ADR-013) | — |
-| Fuerza bruta sobre login | 429 | **429** con Retry-After al 6.º intento | Newman 05 |
-| OWASP ZAP baseline + activo autenticado | 0 High; Medium justificadas | **0 Medium** tras DEF-12. **1 High intermitente** (SQLi booleana en `/ia/interpretar`), analizado como falso positivo: ver 7.3 y DEF-17 | `reportes-zap/` del run |
+| Fuerza bruta sobre login | 429 | **429** con Retry-After al 6.º intento. El bloqueo cuenta por correo + IP, así que un atacante no puede dejar afuera al dueño desde otra máquina (DEF-19), y hay un tope de 20 fallos por IP | Newman 05, `BloqueoPorIpTest` |
+| OWASP ZAP baseline + activo autenticado | 0 High; Medium justificadas | **0 High y 0 Medium** tras DEF-12 y DEF-17 (ver 7.3) | `reportes-zap/` del run |
 | Dependencias (Trivy) | 0 CVE críticas/altas sin mitigar | **0** | `reportes-seguridad/trivy.txt` |
 | Cabeceras, CORS y cookies | CSP, HSTS, nosniff; CORS sin comodín; cookies seguras | CSP `'self'` sin `unsafe-*`, HSTS, nosniff, DENY, COOP/COEP/CORP. **Sin CORS** (mismo origen). **Sin cookies**: el JWT viaja en `Authorization` | `CabecerasDeSeguridadFilterTest`, Newman |
 | Logs y mensajes de error | Sin stack traces al cliente ni datos personales en logs | El 500 es genérico. Los logs no tienen tokens ni claves. Un intento BOLA se loguea con el id del pedido, sin datos del cliente | `ProblemasTest`, Newman |
@@ -380,12 +383,12 @@ Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden c
 ### 7.3 Resultados de ZAP, SCA y escaneo de secretos
 
 - **ZAP 2.16.1.** Baseline sobre la tienda y escaneo activo autenticado (JWT de ADMIN) sobre los 21 endpoints del OpenAPI. **0 Medium** después de corregir DEF-12.
-  - **High intermitente (DEF-17).** En 2 de 5 corridas, la regla 40018 (*SQL Injection* booleana) marcó `POST /ia/interpretar` (parámetro `consulta`, payloads `John Doe' AND '1'='1' --` y `John Doe' OR '1'='1' --`). Análisis:
+  - **High intermitente, cerrado (DEF-17).** En 2 de 8 corridas del 02/12, la regla 40018 (*SQL Injection* booleana) marcó `POST /ia/interpretar` (parámetro `consulta`, payloads `John Doe' AND '1'='1' --` y `John Doe' OR '1'='1' --`). Análisis:
     1. El paquete `ia` no accede a ninguna base de datos: la consulta se interpreta con reglas o con el modelo y nunca forma parte de una sentencia SQL. El resto del sistema usa JPQL con parámetros.
     2. Con los tres payloads, la API responde exactamente lo mismo (`estado: manual, origen: reglas`).
     3. La diferencia que ve ZAP la explica el **estado compartido que cambia durante el propio escaneo**. Como el escaneo activo usa un token de ADMIN, también ataca `PUT /admin/ia/habilitada` y prende y apaga la IA, así que las respuestas de `/ia/interpretar` alternan entre `motivo: sin-proveedor` y `motivo: deshabilitada`. A eso se suma el límite de 30 consultas por minuto (429).
 
-    Conclusión: **falso positivo**. No silenciamos la alerta en la configuración de ZAP. Queda registrada, con su análisis, para que la cátedra la pueda contrastar en vivo.
+    Conclusión: **falso positivo, causado por el propio escaneo**. La solución fue excluir `PUT /admin/ia/habilitada` del escaneo ACTIVO, no silenciar la regla: la 40018 y todas las demás siguen activas sobre el resto de la API, incluida `/ia/interpretar`. El interruptor de IA lo siguen probando Newman (éxito, error y 403) y Schemathesis. Desde ese cambio, ZAP no volvió a dar alertas High.
   - Las Low que quedan:
   - *Unexpected Content-Type*: ZAP espera `application/json` y los errores salen en `application/problem+json`, como pide el RFC 9457.
   - *ZAP is Out of Date*: es de la herramienta, no de la app.
@@ -417,7 +420,7 @@ Otro caso: al armar la colección, la IA escribió JWT de ejemplo literales (`ey
 
 | Herramienta | Objetivo medible | Riesgo que controla |
 |---|---|---|
-| Generación de casos desde las HU con Claude + revisión humana | Pasar de 92 a 120 casos manteniendo ≥ 40 % negativos, sin huecos en la matriz | Criterios sin cubrir al sumar HU nuevas |
+| Generación de casos desde las HU con Claude + revisión humana | Pasar de 96 a 120 casos manteniendo ≥ 40 % negativos, sin huecos en la matriz | Criterios sin cubrir al sumar HU nuevas |
 | Pruebas visuales automatizadas (capturas de Playwright comparadas por píxel) | 0 regresiones visuales no aprobadas por release | Cambios de CSS que rompen la tienda sin fallar un test funcional |
 | Triage asistido de defectos (resumen de logs de CI y propuesta de severidad) | Bajar a menos de 1 día el tiempo entre la falla en la CI y el issue con pasos para reproducir | Defectos que llegan tarde o mal clasificados |
 | Eval set con el modelo real (Claude Haiku 5.5) en un job nocturno con presupuesto acotado | Exactitud ≥ 85 % y adversariales 100 % también con el proveedor real, no sólo con reglas y modelo local | Que el prompt se degrade al cambiar de modelo |

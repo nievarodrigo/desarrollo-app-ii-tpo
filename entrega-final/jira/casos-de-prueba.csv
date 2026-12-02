@@ -454,6 +454,26 @@ Precondición: Cliente sin pedidos
 Pasos: Abrir «Mis pedidos»; además, datos con HTML en la lista
 Esperado: «Todavía no hiciste ningún pedido»; el HTML de los datos se muestra escapado
 Automatizado: usuario-view.test.mjs"
+CP-93 Comprar 2 unidades y después cancelar el pedido,Test,Alta,testing positivo HU02,HU02,Folco,Done,"HU HU02 · CA6
+Precondición: Producto con stock 34
+Pasos: Comprar 2 unidades y después cancelar el pedido
+Esperado: Stock 34 → 32 al comprar y vuelve a 34 al cancelar; confirmar no devuelve
+Automatizado: ReservaDeStockTest · InventarioJpaTest"
+CP-94 Dos compras simultáneas de esa unidad,Test,Alta,testing borde HU02,HU02,Folco,Done,"HU HU02 · CA6
+Precondición: Producto con 1 unidad
+Pasos: Dos compras simultáneas de esa unidad
+Esperado: Una 202 y la otra 400; el stock queda en 0, nunca negativo
+Automatizado: InventarioJpaTest (concurrencia) · prueba en vivo"
+CP-95 5 fallos desde la IP A; ingreso correcto desde la IP B; 20 fallos con cuentas di,Test,Alta,testing negativo HU08,HU08,Iván,Done,"HU HU08 · CA4
+Precondición: Cuenta admin
+Pasos: 5 fallos desde la IP A; ingreso correcto desde la IP B; 20 fallos con cuentas distintas desde la IP C
+Esperado: A bloqueada; B entra; C bloqueada para cualquier cuenta
+Automatizado: BloqueoPorIpTest"
+CP-96 Cuerpo de 64 KB y de 100 KB a la API,Test,Media,testing borde —,—,Tomás,Done,"HU — · —
+Precondición: WildFly
+Pasos: Cuerpo de 64 KB y de 100 KB a la API
+Esperado: 64 KB pasa; 100 KB → 413 en Problem Details
+Automatizado: TamanioMaximoFilterTest · prueba en vivo"
 CP-90 Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles,Test,Media,testing borde HU06,HU06,Folco,Done,"HU HU06 · CA1
 Precondición: —
 Pasos: Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles

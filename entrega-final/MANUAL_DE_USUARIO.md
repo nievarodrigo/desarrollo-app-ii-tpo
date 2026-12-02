@@ -110,6 +110,8 @@ Tocá un producto para ver su descripción, precio, cuotas, stock disponible y p
    - **PROCESADO**: ya se procesó. Usá **Consultar estado** para actualizar.
    - **ERROR_ENVIO**: hubo un problema momentáneo; la tienda lo reintenta sola, no hace falta comprar de nuevo.
 
+**¿Y si otra persona compra lo mismo al mismo tiempo?** El stock se descuenta en el momento de confirmar. Si alguien se llevó las últimas unidades, la tienda te avisa que no hay stock suficiente y tu pedido no se crea. Si cancelás un pedido, sus unidades vuelven a estar disponibles.
+
 **¿Se me cortó la conexión al confirmar?** Volvé a tocar **Confirmar compra** con el mismo carrito. La tienda reconoce que es la misma compra y **no la duplica**.
 
 El carrito se guarda en tu navegador: si cerrás la pestaña, sigue ahí.
@@ -188,7 +190,7 @@ git clone https://github.com/nievarodrigo/desarrollo-app-ii-tpo.git && cd desarr
 docker compose up --build             # misma app en un contenedor
 
 # Pruebas (en otra terminal, con el sistema levantado)
-./mvnw verify                                             # 291 tests + umbral de cobertura
+./mvnw verify                                             # 305 tests + umbral de cobertura
 node --test src/test/js/*.test.mjs                        # 110 tests del front
 cd e2e && npm ci && npx playwright install chromium && npx playwright test && cd ..   # E2E + accesibilidad
 e2e/node_modules/.bin/newman run api/GOMARKET.postman_collection.json              # API
