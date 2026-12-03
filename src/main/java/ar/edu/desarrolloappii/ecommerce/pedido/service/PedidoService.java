@@ -141,7 +141,21 @@ public class PedidoService {
 
     /** Aplica un evento de negocio. Si el estado actual no lo acepta, State lanza TransicionInvalidaException (409). */
     public Pedido aplicarEvento(String id, EventoPedido evento, Identidad solicitante) {
+        return aplicarEvento(id, evento, solicitante, actual -> true);
+    }
+
+    /**
+     * Igual, con control de concurrencia optimista (If-Match): {@code vigente} se evalúa sobre el pedido
+     * leído con bloqueo de escritura, dentro de la MISMA transacción que aplica el cambio. Así nadie puede
+     * modificarlo entre la comparación y la escritura. Si la versión ya no es la que vio el cliente: 412.
+     */
+    public Pedido aplicarEvento(String id, EventoPedido evento, Identidad solicitante,
+                                java.util.function.Predicate<Pedido> vigente) {
         Pedido anterior = visiblePara(id, solicitante);
+        if (!vigente.test(anterior)) {
+            throw new ar.edu.desarrolloappii.ecommerce.shared.exception.PrecondicionFallidaException(
+                    "El pedido cambió desde la última vez que lo consultaste. Volvé a pedirlo y reintentá.");
+        }
         Pedido actualizado = repositorio.aplicar(id, evento);
         if (actualizado == null) throw noExiste(id);
         // Cancelar devuelve el stock reservado (una sola vez: sólo en la transición real a CANCELADO).

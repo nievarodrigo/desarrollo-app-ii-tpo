@@ -161,16 +161,23 @@ jobs:
           # 1) Manifiesto Maven (dependencias declaradas y transitivas)
           ./trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 \
             --skip-dirs target --skip-dirs e2e --skip-dirs node_modules --format table . | tee trivy.txt
-          # 2) El WAR que se despliega (bibliotecas empaquetadas en WEB-INF/lib)
-          mkdir -p war && cp target/ecommerce.war war/
-          ./trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 --format table war | tee -a trivy.txt
+          # 2) Las bibliotecas que de verdad se despliegan (WEB-INF/lib del WAR). trivy fs no abre un .war
+          #    («Supported files not found»): se descomprime y se analiza como rootfs, que sí lee los JAR.
+          mkdir -p war && (cd war && unzip -q -o ../target/ecommerce.war 'WEB-INF/lib/*')
+          JARS=$(ls war/WEB-INF/lib/*.jar | wc -l)
+          ./trivy rootfs --scanners vuln --severity HIGH,CRITICAL --ignorefile .trivyignore --exit-code 1 \
+            --list-all-pkgs --format json --output trivy-war.json war
+          ./trivy convert --format table trivy-war.json | tee -a trivy.txt
+          ANALIZADOS=$(python3 -c "import json; d=json.load(open('trivy-war.json')); print(sum(len(r.get('Packages') or []) for r in d.get('Results') or [] if r.get('Type') == 'jar'))")
+          echo "JAR en el WAR: $JARS · paquetes Java analizados por Trivy: $ANALIZADOS" | tee -a trivy.txt
           grep -q "pom.xml" trivy.txt || { echo "Trivy no analizó pom.xml"; exit 1; }
-          { echo "## Trivy (CVE altas y críticas)"; echo '```'; grep -E "Total:|pom.xml|ecommerce.war|Legend" trivy.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$JARS" -gt 0 ] && [ "$ANALIZADOS" -gt 0 ] || { echo "Trivy no analizó ninguna biblioteca del WAR: el escaneo no lo cubrió"; exit 1; }
+          { echo "## Trivy (CVE altas y críticas)"; echo '```'; grep -E "Total:|pom.xml|JAR en el WAR|Legend" trivy.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar reportes
         if: always()
         uses: actions/upload-artifact@v4
-        with: { name: reportes-seguridad, path: "gitleaks.json\ntrivy.txt" }
+        with: { name: reportes-seguridad, path: "gitleaks.json\ntrivy.txt\ntrivy-war.json" }
 
   sistema:
     name: Sistema completo (G1 + Newman + contrato + E2E + resiliencia + k6)

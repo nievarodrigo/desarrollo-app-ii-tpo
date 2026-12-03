@@ -35,6 +35,9 @@
     <version.surefire>3.2.5</version.surefire>
     <version.anthropic>3.3.0</version.anthropic>
     <version.jacoco>0.8.12</version.jacoco>
+      <!-- Umbral de cobertura de la capa de negocio (criterios Clase 15). Se pueden subir con -D para comprobar que el build falla. -->
+    <cobertura.lineas>0.80</cobertura.lineas>
+    <cobertura.ramas>0.70</cobertura.ramas>
   </properties>
 
   <!--
@@ -189,16 +192,19 @@
             <phase>verify</phase>
             <goals><goal>check</goal></goals>
             <configuration>
+              <!-- El filtro va a nivel del goal (archivos .class): restringe el análisis a la capa de negocio.
+                   Dentro de <rule>, <includes> filtra por NOMBRE del elemento (el bundle se llama
+                   «ecommerce»), así que ahí no coincidía con nada y la regla nunca se evaluaba. -->
+              <includes>
+                <include>ar/edu/desarrolloappii/ecommerce/*/domain/**</include>
+                <include>ar/edu/desarrolloappii/ecommerce/*/service/**</include>
+              </includes>
               <rules>
                 <rule>
                   <element>BUNDLE</element>
-                  <includes>
-                    <include>ar/edu/desarrolloappii/ecommerce/*/domain/**</include>
-                    <include>ar/edu/desarrolloappii/ecommerce/*/service/**</include>
-                  </includes>
                   <limits>
-                    <limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>0.80</minimum></limit>
-                    <limit><counter>BRANCH</counter><value>COVEREDRATIO</value><minimum>0.70</minimum></limit>
+                    <limit><counter>LINE</counter><value>COVEREDRATIO</value><minimum>${cobertura.lineas}</minimum></limit>
+                    <limit><counter>BRANCH</counter><value>COVEREDRATIO</value><minimum>${cobertura.ramas}</minimum></limit>
                   </limits>
                 </rule>
               </rules>
