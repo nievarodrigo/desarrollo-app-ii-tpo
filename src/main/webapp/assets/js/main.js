@@ -473,6 +473,9 @@ async function buscarConEnter(consulta, { forzarIA = false } = {}) {
         avisar(respuesta.origen === 'politica'
           ? '¿Podés reformular? Usá precios en pesos y sin datos personales.'
           : 'No entendimos la búsqueda. Describí el producto, por ejemplo: auriculares baratos hasta 300 mil.', 'alerta');
+        /* Lo que frenó la política (p. ej. un número de tarjeta) tampoco va al catálogo:
+           no se busca, no aparece como filtro ni viaja en la URL de /productos. */
+        if (respuesta.origen === 'politica') return;
       }
       if (respuesta.estado === 'rechazada') { avisar('Esa búsqueda no se puede procesar.', 'alerta'); return; }
     } catch { /* si el gateway no responde, búsqueda común */ }

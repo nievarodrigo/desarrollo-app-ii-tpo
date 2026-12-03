@@ -81,3 +81,15 @@ test('E2E-06 HU04: la búsqueda en lenguaje natural responde (modelo o fallback 
   await buscador.press('Enter');
   await expect(page.locator('[data-fichas]')).toContainText(/audio|300/i, { timeout: 20_000 });
 });
+
+test('E2E-07 HU04 error: un dato personal frenado por la política no llega al catálogo', async ({ page }) => {
+  await abrirTienda(page);
+  const pedidosAlCatalogo = [];
+  page.on('request', (r) => { if (r.url().includes('/productos')) pedidosAlCatalogo.push(r.url()); });
+  const buscador = page.locator('#q-cabecera');
+  await buscador.fill('mi tarjeta es 4111 1111 1111 1111 quiero un parlante');
+  await buscador.press('Enter');
+  await expect(avisos(page).last()).toContainText('sin datos personales', { timeout: 20_000 });
+  await expect(page.locator('[data-fichas]')).not.toContainText('4111');
+  expect(pedidosAlCatalogo.filter((u) => u.includes('4111'))).toEqual([]);
+});
