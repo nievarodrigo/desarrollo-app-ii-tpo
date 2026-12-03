@@ -59,13 +59,13 @@ function marbetes(producto) {
   return marcas.length ? `<div class="producto__marcas">${marcas.join('')}</div>` : '';
 }
 
-function precios(producto) {
+function precios(producto, enDetalle = false) {
   return `
     <div class="producto__precios">
       <span class="producto__precio">${precio(producto.precio)}</span>
       ${producto.precioAnterior ? `<s class="producto__precio-anterior"><span class="visualmente-oculto">Antes: </span>${precio(producto.precioAnterior)}</s>` : ''}
     </div>
-    <p class="producto__cuotas">12x ${cuota(producto.precio)} sin interés</p>`;
+    <p class="producto__cuotas">${enDetalle ? '12 cuotas de' : '12x'} ${cuota(producto.precio)} sin interés</p>`;
 }
 
 const nombreCategorias = {
@@ -129,16 +129,17 @@ export function tarjetaProducto(producto, enCarrito = 0) {
 export function detalleProducto(producto, enCarrito = 0) {
   const agotado = producto.stock === 0;
   const topeAlcanzado = !agotado && enCarrito >= producto.stock;
-  const descuento = porcentajeDescuento(producto.precio, producto.precioAnterior);
 
   return `
     <div class="detalle">
+      <button class="icono-boton detalle__cerrar" type="button" data-cerrar-modal aria-label="Cerrar el detalle">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
       <div class="detalle__medio">
-        ${arteProducto(producto)}
-        ${marbetes(producto)}
-        <button class="icono-boton detalle__cerrar" type="button" data-cerrar-modal aria-label="Cerrar el detalle">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
+        <div class="detalle__ilustracion">
+          ${arteProducto(producto)}
+          ${marbetes(producto)}
+        </div>
       </div>
       <div class="detalle__cuerpo">
         <p class="producto__meta">
@@ -147,12 +148,10 @@ export function detalleProducto(producto, enCarrito = 0) {
         </p>
         <h2 class="detalle__titulo" id="modal-titulo">${producto.nombre}</h2>
         ${puntaje(producto)}
-        <p class="detalle__precio">${precio(producto.precio)}</p>
-        <p class="producto__cuotas">
-          ${producto.precioAnterior ? `<s>${precio(producto.precioAnterior)}</s> · ${descuento} % OFF · ` : ''}
-          12 cuotas de ${cuota(producto.precio)} sin interés
-        </p>
-        ${stock(producto)}
+        <div class="detalle__compra">
+          ${precios(producto, true)}
+          ${stock(producto)}
+        </div>
         <p class="detalle__descripcion">${producto.descripcion}</p>
         <ul class="detalle__destacados">
           ${producto.destacados.map((d) => `<li>${d}</li>`).join('')}

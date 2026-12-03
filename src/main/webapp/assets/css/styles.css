@@ -2052,12 +2052,28 @@ body[data-capa] .esqueleto { animation-play-state: paused; }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.detalle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
-.detalle__medio { position: relative; background: var(--art-bg); min-height: 260px; }
-.detalle__medio .arte { width: 100%; height: 100%; position: absolute; inset: 0; }
+.detalle { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.detalle__medio {
+  display: grid;
+  place-items: center;
+  padding: clamp(0.8rem, 2.5vw, 1.6rem);
+  border-right: 1px solid var(--borde);
+  background: var(--fondo-alt);
+}
+.detalle__ilustracion { position: relative; width: 100%; overflow: hidden; border-radius: var(--radio); }
+.detalle__ilustracion .arte { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .detalle__cuerpo { display: grid; gap: 0.65rem; align-content: start; padding: clamp(1.4rem, 3vw, 2.1rem); }
-.detalle__cerrar { position: absolute; top: 0.7rem; right: 0.7rem; z-index: 3; background: var(--superficie-2); box-shadow: var(--sombra-1); }
+.detalle__cuerpo .producto__meta { padding-right: 2.25rem; }
+.detalle__cerrar { position: absolute; top: 0.7rem; right: 0.7rem; z-index: 3; width: 44px; height: 44px; background: var(--superficie-2); box-shadow: var(--sombra-1); }
 .detalle__titulo { font-size: clamp(1.5rem, 3vw, 2rem); }
+.detalle__compra {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: 0.55rem;
+  border-block: 1px solid var(--borde);
+}
+.detalle__compra .producto__precios { grid-template-rows: auto; margin-top: 0; }
+.detalle__compra .producto__precio { font-size: clamp(1.8rem, 3.5vw, 2.4rem); }
 .detalle__descripcion { color: var(--tinta-2); }
 .detalle__destacados { display: grid; gap: 0.4rem; margin-top: 0.3rem; }
 .detalle__destacados li {
@@ -2073,13 +2089,6 @@ body[data-capa] .esqueleto { animation-play-state: paused; }
   border-radius: 50%;
   background: var(--acento);
   flex: none;
-}
-.detalle__precio {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
 }
 .detalle__ficha {
   display: flex;
@@ -2339,8 +2348,10 @@ body[data-capa] .esqueleto { animation-play-state: paused; }
   .promo__grilla { grid-template-columns: 1fr; }
   .newsletter__caja { grid-template-columns: 1fr; }
   .pie__grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .detalle { grid-template-columns: 1fr; }
-  .detalle__medio { aspect-ratio: 16 / 9; min-height: 0; }
+  .detalle { grid-template-columns: minmax(0, 1fr); }
+  .detalle__medio { border-right: 0; border-bottom: 1px solid var(--borde); }
+  .detalle__ilustracion { max-width: 320px; }
+  .detalle__cuerpo .producto__meta { padding-right: 0; }
 }
 
 @media (max-width: 720px) {
