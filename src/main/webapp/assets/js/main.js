@@ -791,14 +791,25 @@ async function abrirDetalle(id, disparador) {
   }
 
   modalCaja.innerHTML = detalleProducto(producto, carrito.cantidadDe(producto.id));
-  abrirCapa(modal, { disparador, focoInicial: modalCaja });
-  $('[data-cerrar-modal]', modalCaja)?.addEventListener('click', cerrarCapa);
+  const cierre = $('[data-cerrar-modal]', modalCaja);
+  abrirCapa(modal, {
+    disparador,
+    focoInicial: cierre ?? modalCaja,
+    alCerrar() {
+      // El observer puede haber repintado la tarjeta mientras el detalle estaba abierto.
+      if (!disparador?.isConnected) grilla?.querySelector(`[data-ver="${producto.id}"]`)?.focus({ preventScroll: true });
+    }
+  });
+  cierre?.addEventListener('click', cerrarCapa);
 }
 
 function manejarAgregar(id, origen) {
   const producto = porId.get(Number(id));
   if (!producto) return;
 
+  const vista = origen === 'modal' ? modalCaja : grilla;
+  const selector = `[data-agregar="${producto.id}"]`;
+  const teniaFoco = vista?.querySelector(selector) === document.activeElement;
   const resultado = carrito.agregar(producto);
 
   if (!resultado.ok) {
@@ -815,6 +826,11 @@ function manejarAgregar(id, origen) {
   if (origen === 'modal' && modalCaja) {
     modalCaja.innerHTML = detalleProducto(producto, carrito.cantidadDe(producto.id));
     $('[data-cerrar-modal]', modalCaja)?.addEventListener('click', cerrarCapa);
+  }
+  if (teniaFoco) {
+    const alternativa = origen === 'modal' ? '[data-cerrar-modal]' : `[data-ver="${producto.id}"]`;
+    const destino = $(`${selector}:not(:disabled)`, vista) ?? $(alternativa, vista);
+    destino?.focus({ preventScroll: true });
   }
 }
 

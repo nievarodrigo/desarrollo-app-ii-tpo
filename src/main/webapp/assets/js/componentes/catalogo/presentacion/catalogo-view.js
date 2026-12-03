@@ -98,8 +98,9 @@ export function tarjetaProducto(producto, enCarrito = 0) {
       <div class="producto__medio">
         ${arteProducto(producto)}
         ${marbetes(producto)}
-        <button class="producto__ver" type="button" data-ver="${producto.id}">
-          <span>Ver detalle</span>
+        <button class="producto__ver" type="button" data-ver="${producto.id}"
+          aria-haspopup="dialog" aria-labelledby="producto-detalle-${producto.id} producto-nombre-${producto.id}">
+          <span id="producto-detalle-${producto.id}">Ver detalle</span>
         </button>
       </div>
       <div class="producto__cuerpo">
@@ -107,7 +108,7 @@ export function tarjetaProducto(producto, enCarrito = 0) {
           <span>${producto.marca}</span>
           <span>${nombreCategorias[producto.categoria] ?? producto.categoria}</span>
         </p>
-        <h3 class="producto__nombre">${producto.nombre}</h3>
+        <h3 class="producto__nombre" id="producto-nombre-${producto.id}">${producto.nombre}</h3>
         ${puntaje(producto)}
         ${precios(producto)}
         ${stock(producto)}
@@ -117,8 +118,8 @@ export function tarjetaProducto(producto, enCarrito = 0) {
             type="button"
             data-agregar="${producto.id}"
             ${agotado || topeAlcanzado ? 'disabled' : ''}
-            aria-label="${textoBoton}: ${producto.nombre}">
-            ${textoBoton}
+            aria-labelledby="producto-compra-${producto.id} producto-nombre-${producto.id}">
+            <span id="producto-compra-${producto.id}">${textoBoton}</span>
           </button>
         </div>
       </div>
