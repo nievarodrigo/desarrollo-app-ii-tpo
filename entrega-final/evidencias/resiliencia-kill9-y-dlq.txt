@@ -1,19 +1,23 @@
-== R1 · broker caído con pedidos en la cola (2026-12-02T14:26:53-03:00)
-  cuenta nueva registrada antes de la caída: resiliencia-1796232413@correo.com
+== R1 · broker caído con pedidos en la cola (2026-12-03T14:03:42-03:00)
+  cuenta nueva registrada antes de la caída: resiliencia-1796317422@correo.com
   consumidor frenado (stop-delivery): los mensajes quedan en ProcesarPedidoQueue
-  pedido 34c810e0-20c7-408f-9e42-ae9d82e17bc1 → PENDIENTE
-  pedido 087c0ca6-98cd-46dc-851d-5582a808c8c1 → PENDIENTE
-  pedido 3ac5b605-a523-4333-917c-d57283eeee43 → PENDIENTE
+  pedido f65fb459-20a0-48d5-bc2a-17a0cece651b → PENDIENTE
+  pedido 79ce2d13-02e5-42e2-a847-eea2a4723b4d → PENDIENTE
+  pedido 9a066fd7-d593-4057-b81b-50d51e3f4f0d → PENDIENTE
   kill -9 de WildFly (se cae el broker Artemis embebido con 3 mensajes sin consumir)
   ✅ servidor y broker caídos
-  ✅ volvió en 10 s
-  ✅ 34c810e0-20c7-408f-9e42-ae9d82e17bc1 → PROCESADO (el mensaje persistente sobrevivió)
-  ✅ 087c0ca6-98cd-46dc-851d-5582a808c8c1 → PROCESADO (el mensaje persistente sobrevivió)
-  ✅ 3ac5b605-a523-4333-917c-d57283eeee43 → PROCESADO (el mensaje persistente sobrevivió)
+  ✅ volvió en 11 s
+  ✅ f65fb459-20a0-48d5-bc2a-17a0cece651b → PROCESADO (el mensaje persistente sobrevivió)
+  ✅ 79ce2d13-02e5-42e2-a847-eea2a4723b4d → PROCESADO (el mensaje persistente sobrevivió)
+  ✅ 9a066fd7-d593-4057-b81b-50d51e3f4f0d → PROCESADO (el mensaje persistente sobrevivió)
   ✅ reintento con la misma Idempotency-Key tras el reinicio → mismo pedido, sin duplicar
   ✅ la cuenta registrada antes del kill -9 sigue ingresando (usuarios en la base, V5)
 == R2 · mensaje veneno → DLQ
-Enviado mensaje inválido veneno-56a96a32-30fc-4faf-81b4-97ff3b64e200
+Enviado mensaje inválido veneno-d6341fb5-82da-4d78-bafa-d09e455ca14f
   ✅ tras 3 entregas fallidas el mensaje está en la DLQ (1 en total)
-  reintentos registrados en el log: 24
+  reintentos registrados en el log: 12
+== R3 · la DLQ sobrevive a un reinicio (DEF-21)
+  ✅ servidor reiniciado con el mensaje ya en la DLQ
+  ✅ el ADMIN sigue viendo los 1 mensajes de la DLQ después del reinicio (buzón en H2, V7)
+  ✅ reprocesar el mensaje veneno tras el reinicio → 422 (no trae un pedido); el registro se encontró
 == Resultado: TODO OK

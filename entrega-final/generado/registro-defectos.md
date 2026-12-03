@@ -1,9 +1,9 @@
 | Id | Defecto | Severidad | Estado |
 |---|---|---|---|
 | DEF-01 | «Mis pedidos» no estaba implementado | Mayor | Cerrado |
-| DEF-02 | Las cuentas registradas en la tienda no podían comprar | Mayor | Cerrado |
+| DEF-02 | Las cuentas registradas en la tienda no podían comprar | Crítica | Cerrado |
 | DEF-03 | PUT /admin/ia/habilitada con cuerpo {} apagaba la IA | Mayor | Cerrado |
-| DEF-04 | La política de IA no detectaba tarjetas escritas con espacios o guiones | Mayor | Cerrado |
+| DEF-04 | La política de IA no detectaba tarjetas escritas con espacios o guiones | Crítica | Cerrado |
 | DEF-05 | El front podía quedar esperando para siempre si la API no respondía (SEC-07) | Mayor | Cerrado |
 | DEF-06 | Contraste insuficiente en etiquetas de sección y stock bajo | Menor | Cerrado |
 | DEF-07 | Nombre accesible del botón «Agregar» no incluía el texto visible | Menor | Cerrado |
@@ -13,15 +13,16 @@
 | DEF-11 | Búsqueda sin límite de longitud | Menor | Cerrado |
 | DEF-12 | Página de bienvenida de WildFly sin CSP ni nosniff y fuentes de terceros sin SRI | Menor | Cerrado |
 | DEF-13 | 33 bugs y 3 vulnerabilidades en el análisis estático | Mayor | Cerrado |
-| DEF-14 | El reproceso de la DLQ no existía | Menor | Cerrado |
+| DEF-14 | El reproceso de la DLQ no existía | Mayor | Cerrado |
 | DEF-15 | Las cuentas creadas por registro se pierden al reiniciar el servidor | Crítica | Cerrado |
-| DEF-16 | El stock no se descuenta al confirmar un pedido | Mayor | Cerrado |
+| DEF-16 | El stock no se descuenta al confirmar un pedido | Crítica | Cerrado |
 | DEF-17 | ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar | Menor | Cerrado |
 | DEF-18 | Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas | Mayor | Cerrado |
 | DEF-19 | Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos | Crítica | Cerrado |
-| DEF-20 | La API aceptaba cuerpos de cualquier tamaño | Menor | Cerrado |
+| DEF-21 | Tras un reinicio se perdía el registro de la DLQ y el pedido quedaba sin forma de reprocesarse | Crítica | Cerrado |
+| DEF-20 | La API aceptaba cuerpos de cualquier tamaño | Mayor | Cerrado |
 
-**20 defectos registrados · 20 cerrados · 0 abiertos** (Bloqueantes: 0 · Críticos: 0 · Mayores: 0 de 3 admitidos, con workaround · Menores: 0).
+**21 defectos registrados · 21 cerrados · 0 abiertos** (Bloqueantes: 0 · Críticos: 0 · Mayores: 0 de 3 admitidos, con workaround · Menores: 0).
 
 **DEF-01 · «Mis pedidos» no estaba implementado**
 
@@ -42,7 +43,7 @@
 
 | Campo | Valor |
 |---|---|
-| Severidad / prioridad | Mayor / Alta |
+| Severidad / prioridad | Crítica / Alta |
 | HU | HU08 |
 | Pasos para reproducir | Registrarse en la tienda con WildFly → agregar al carrito → confirmar |
 | Esperado | Compra aceptada |
@@ -72,7 +73,7 @@
 
 | Campo | Valor |
 |---|---|
-| Severidad / prioridad | Mayor / Alta |
+| Severidad / prioridad | Crítica / Alta |
 | HU | HU04 |
 | Pasos para reproducir | POST /ia/interpretar «mi tarjeta es 4111 1111 1111 1111» |
 | Esperado | aclarar sin llamar al proveedor |
@@ -103,7 +104,7 @@
 | Campo | Valor |
 |---|---|
 | Severidad / prioridad | Menor / Media |
-| HU | — |
+| HU | RNF-04 |
 | Pasos para reproducir | axe sobre la tienda a 360/768/1280 px |
 | Esperado | Contraste ≥ 4.5:1 (WCAG 1.4.3) |
 | Obtenido | 4.23:1 en la etiqueta de sección y 2.77:1 en «stock bajo» |
@@ -193,7 +194,7 @@
 | Campo | Valor |
 |---|---|
 | Severidad / prioridad | Menor / Media |
-| HU | — |
+| HU | RNF-03 |
 | Pasos para reproducir | ZAP baseline sobre localhost:8080 |
 | Esperado | 0 Medium sin justificar |
 | Obtenido | 2 Medium: CSP ausente en / y SRI ausente en Google Fonts |
@@ -208,7 +209,7 @@
 | Campo | Valor |
 |---|---|
 | Severidad / prioridad | Mayor / Alta |
-| HU | — |
+| HU | RNF-02 |
 | Pasos para reproducir | Análisis de SonarQube con el Quality Gate de la cátedra |
 | Esperado | Gate aprobado (rating A) |
 | Obtenido | Rating D en confiabilidad, C en seguridad |
@@ -222,7 +223,7 @@
 
 | Campo | Valor |
 |---|---|
-| Severidad / prioridad | Menor / Media |
+| Severidad / prioridad | Mayor / Media |
 | HU | HU07 |
 | Pasos para reproducir | ADMIN quiere reprocesar un mensaje muerto |
 | Esperado | Endpoint de reproceso |
@@ -252,7 +253,7 @@
 
 | Campo | Valor |
 |---|---|
-| Severidad / prioridad | Mayor / Media |
+| Severidad / prioridad | Crítica / Media |
 | HU | HU02 |
 | Pasos para reproducir | Comprar las 8 unidades de un producto y volver a comprar |
 | Esperado | El segundo pedido se rechaza por falta de stock |
@@ -283,7 +284,7 @@
 | Campo | Valor |
 |---|---|
 | Severidad / prioridad | Mayor / Alta |
-| HU | — |
+| HU | RNF-03 |
 | Pasos para reproducir | Trivy sobre pom.xml y el WAR |
 | Esperado | 0 CVE altas o críticas |
 | Obtenido | 7 HIGH en jackson-core y jackson-databind 2.15.2 |
@@ -308,12 +309,27 @@
 | Detectado por | Auditoría independiente (02/12) |
 | Responsable (dueño del área) | Iván |
 
+**DEF-21 · Tras un reinicio se perdía el registro de la DLQ y el pedido quedaba sin forma de reprocesarse**
+
+| Campo | Valor |
+|---|---|
+| Severidad / prioridad | Crítica / Alta |
+| HU | HU07 |
+| Pasos para reproducir | Un mensaje de pedido llega a la DLQ → reiniciar WildFly → GET /admin/mensajeria/dlq y reprocesar |
+| Esperado | El mensaje sigue listado y se puede reprocesar |
+| Obtenido | Lista vacía: el buzón vivía en memoria; el pedido quedaba PENDIENTE sin vía de recuperación |
+| Evidencia | BuzonMensajesMuertosJpaTest · resiliencia.sh (R3) |
+| Estado | Cerrado |
+| Causa raíz | El MDB de la DLQ consumía el mensaje de Artemis y lo guardaba sólo en una lista en memoria. Se persistió el buzón en H2 (V7, BuzonMensajesMuertosJpa) en la misma transacción del consumo, con el id del pedido extraído al registrar. |
+| Detectado por | Auditoría independiente (03/12) |
+| Responsable (dueño del área) | Folco |
+
 **DEF-20 · La API aceptaba cuerpos de cualquier tamaño**
 
 | Campo | Valor |
 |---|---|
-| Severidad / prioridad | Menor / Media |
-| HU | — |
+| Severidad / prioridad | Mayor / Media |
+| HU | RNF-03 |
 | Pasos para reproducir | POST /ia/interpretar con un cuerpo de 2 MB |
 | Esperado | 413 sin procesar el cuerpo |
 | Obtenido | 200 (se leía y procesaba todo) |

@@ -49,8 +49,8 @@ Todas las historias comprometidas en la entrega de diseño (06/11) más las dos 
 
 | Nivel | Qué cubre | Herramienta | Cuándo |
 |---|---|---|---|
-| Unitario backend | Reglas de negocio, State (matriz completa), idempotencia, ETag, JWT, autorización, gateway de IA, circuit breaker, mappers de error, adaptadores JMS con dobles | JUnit 5 + Mockito (305 tests) | Cada push (job `backend`) |
-| Integración con base real | Repository, Data Mapper, outbox, inbox, migraciones Flyway V1–V6, stock concurrente y rollback | JUnit + Hibernate + H2 en memoria (`DatosJpaTest`, `UsuarioJpaTest`, `InventarioJpaTest`). **Limitación:** no usamos Testcontainers ni Arquillian; la base y el broker reales (WildFly + Artemis) se prueban en el job `sistema` | Cada push |
+| Unitario backend | Reglas de negocio, State (matriz completa), idempotencia, ETag, JWT, autorización, gateway de IA, circuit breaker, mappers de error, adaptadores JMS con dobles | JUnit 5 + Mockito (310 tests) | Cada push (job `backend`) |
+| Integración con base real | Repository, Data Mapper, outbox, inbox, migraciones Flyway V1–V7, stock concurrente y rollback | JUnit + Hibernate + H2 en memoria (`DatosJpaTest`, `UsuarioJpaTest`, `InventarioJpaTest`). **Limitación:** no usamos Testcontainers ni Arquillian; la base y el broker reales (WildFly + Artemis) se prueban en el job `sistema` | Cada push |
 | Mutación | Que los tests detecten cambios en el código de negocio | PIT (umbral 60 %) | Cada push |
 | Unitario front | Carrito, catálogo, usuario, cliente HTTP (timeout, 401), avisos, menú, mis pedidos | `node --test` (110 tests) | Cada push (job `frontend`) |
 | API | Los 20 endpoints con éxito y error, más los ataques del eje D | Newman (75 requests, 150 aserciones) | Cada push (job `sistema`, contra WildFly real) |
@@ -101,7 +101,7 @@ Escala: 1 (baja) a 3 (alta). Exposición = P × I.
 | R4 | El total cobrado no coincide con el catálogo (precio manipulado) | 2 | 3 | **6** | `PedidoServiceTest`, Newman (precio/estado/cliente inyectados ignorados) |
 | R5 | El proveedor de IA cae, tarda o devuelve algo peligroso | 3 | 2 | **6** | `GatewayIATest` (timeout 5 s, circuit breaker, saturación), `ValidacionSalidaModeloTest`, eval set, Newman IA |
 | R6 | Inyección de prompt o fuga de datos personales al proveedor | 2 | 2 | 4 | Eval set (8 adversariales), Newman (inyección directa y PII), `GatewayIATest` |
-| R7 | Un mensaje veneno bloquea la cola | 2 | 2 | 4 | `resiliencia.sh` R2 (3 reintentos → DLQ), `ReprocesoDlqTest`, `AdaptadoresMensajeriaTest` |
+| R7 | Un mensaje veneno bloquea la cola o se pierde su registro | 2 | 2 | 4 | `resiliencia.sh` R2 (3 reintentos → DLQ) y R3 (la DLQ sobrevive a un reinicio), `ReprocesoDlqTest`, `BuzonMensajesMuertosJpaTest`, `AdaptadoresMensajeriaTest` |
 | R8 | Fuerza bruta sobre el login | 2 | 2 | 4 | `AuthServiceTest`, Newman (6.º intento → 429 con Retry-After) |
 | R9 | XSS o inyección en campos de texto | 1 | 3 | 3 | Newman (SQLi y XSS en la búsqueda), CSP sin `unsafe-inline`, `usuario-view.test.mjs` (escape), ZAP |
 | R10 | La API se aparta del contrato publicado | 2 | 1 | 2 | Schemathesis (957 casos) |
@@ -178,6 +178,8 @@ CA4 (falla ext.)  Dado que el proveedor de IA no responde
 CA5 (salida)      Cuando el modelo devuelve HTML, una categoría o un orden fuera del contrato o un precio absurdo
                   Entonces la salida se descarta y se usa el fallback
 ```
+
+> **Cambio de alcance respecto del diseño (06/11).** El diseño proponía que el usuario revisara las fichas sugeridas y tocara «Aplicar». En la implementación, los filtros se aplican al instante y quedan visibles como fichas que se pueden quitar con un clic. El aviso dice «Podés quitar cualquier filtro» (`main.js`, `buscarConEnter`). Así el control humano es posterior y no previo. Lo decidió el equipo para no sumar un paso a una búsqueda. No hay un registro de aprobación del docente para este cambio: lo declaramos acá.
 
 **HU05 · Reintentar sin duplicar (Must).** Como cliente, quiero volver a tocar "Confirmar compra" si se cortó la conexión sin crear otro pedido.
 ```gherkin
@@ -260,24 +262,24 @@ Tipos: **positivo** (camino feliz), **negativo** (entrada inválida, permiso ins
 
 ## 5. Informe de ejecución
 
-Ejecución en GitHub Actions sobre el tag `v1.0-final` (run 46981275004, 7/7 jobs en verde) y la misma suite en local. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código sobre el código del tag (02/12), con resultados idénticos: 305 tests, 0 fallas, 0 errores en Java, y 110/0 en JS. El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
+Ejecución en GitHub Actions (run 47157859326 del 03/12 sobre el commit 641aa78, el mismo código del tag: 7/7 jobs en 7 min 14 s) y la misma suite en local. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código sobre el código del tag (02/12), con resultados idénticos: 310 tests, 0 fallas, 0 errores en Java, y 110/0 en JS. El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
 
 ### 5.1 Totales por nivel
 
 | Nivel | Ejecutados | Pasados | Fallados | Bloqueados | Tiempo (CI) |
 |---|---|---|---|---|---|
-| Unitario + integración backend (JUnit 5, H2 real) | 305 | 305 | 0 | 0 | ≈ 40 s |
-| Mutación (PIT, *.domain + *.service) | 645 mutantes | 547 muertos | 98 sobreviven o sin cobertura | 0 | ≈ 4,5 min |
+| Unitario + integración backend (JUnit 5, H2 real) | 310 | 310 | 0 | 0 | ≈ 40 s |
+| Mutación (PIT, *.domain + *.service) | 652 mutantes | 553 detectados | 99 sobreviven o sin cobertura | 0 | ≈ 4,5 min |
 | Unitario front (`node --test`) | 110 | 110 | 0 | 0 | ≈ 5 s |
 | API (Newman) | 75 requests / 150 aserciones | 150 | 0 | 0 | ≈ 20 s |
 | Contrato (Schemathesis) | 957 casos generados | 957 | 0 | 0 | ≈ 10 s |
 | E2E (Playwright) | 6 | 6 | 0 | 0 | ≈ 15 s |
 | Accesibilidad + responsive (axe) | 3 anchos | 3 | 0 | 0 | ≈ 10 s |
-| Resiliencia (`resiliencia.sh`) | 9 verificaciones | 9 | 0 | 0 | ≈ 50 s |
+| Resiliencia (`resiliencia.sh`) | 11 verificaciones (R1 kill -9, R2 DLQ, R3 DLQ tras reinicio) | 11 | 0 | 0 | ≈ 80 s |
 | Carga (k6, humo en CI / completa) | 45 s × 20 VU / 5 min × 50 VU | umbrales OK | 0 | 0 | 45 s / 5 min |
 | Seguridad dinámica (ZAP) | baseline + activo | 0 High | — | 0 | ≈ 3 min |
 | Secretos + dependencias | todo el historial + WAR | 0 / 0 | — | 0 | ≈ 30 s |
-| **Pipeline completo** | 7 jobs en paralelo | 7 | 0 | 0 | **7 min 24 s** (máx. 15) |
+| **Pipeline completo** | 7 jobs en paralelo | 7 | 0 | 0 | **7 min 14 s** (máx. 15) |
 
 Criterios de aceptación: **38 de 38 ejecutados y pasados (100 %)**, en las 9 HU. Ningún criterio de una HU Must falla.
 
@@ -285,15 +287,17 @@ Criterios de aceptación: **38 de 38 ejecutados y pasados (100 %)**, en las 9 HU
 
 | Alcance | Líneas | Ramas | Umbral |
 |---|---|---|---|
-| **Capa de negocio/dominio** (`*.domain` + `*.service`) | **90,5 %** | **80,1 %** | ≥ 80 % / ≥ 70 % — `jacoco:check` falla el build si baja |
-| Total del backend (incluye controllers y DTO) | 76,3 % | 70,0 % | informativo |
-| Front (JavaScript) | 83,2 % | 90,5 % | informativo |
+| **Capa de negocio/dominio** (`*.domain` + `*.service`) | **90,6 %** | **80,4 %** | ≥ 80 % / ≥ 70 % — `jacoco:check` falla el build si baja |
+| Total del backend (incluye controllers y DTO) | 76,7 % | 70,2 % | informativo |
+| Front (JavaScript) | 83,2 % | 90,8 % | informativo |
+
+> **El umbral sí corta el build, y lo probamos.** Hasta el 02/12, el `jacoco:check` tenía el filtro de la capa de negocio dentro de la regla. Ahí filtra por nombre del *bundle*, así que no coincidía con nada y la regla nunca se evaluaba. Lo encontró la auditoría independiente del 03/12. Ahora el filtro está en el goal: analiza las 81 clases de negocio, y `./mvnw jacoco:check@umbral-negocio -Dcobertura.lineas=0.99` termina en `BUILD FAILURE` («lines covered ratio is 0.90, but expected minimum is 0.99»).
 
 Los controllers JAX-RS se ejercitan contra el servidor real (Newman, Schemathesis y E2E), no con tests unitarios, y por eso bajan el total.
 
 ### 5.3 Mutation testing
 
-PIT 1.17.4 sobre `*.domain` y `*.service`: **645 mutantes, 547 muertos → mutation score 85 %** (umbral 60 %) y *test strength* 91 %. Los que sobreviven son sobre todo mensajes de log y valores por defecto de constructores para CDI.
+PIT 1.17.4 sobre `*.domain` y `*.service`: **652 mutantes, 553 detectados → mutation score 85 % (84,8 %)** (umbral 60 %) y *test strength* 91 %. Los que sobreviven son sobre todo mensajes de log y valores por defecto de constructores para CDI.
 
 **Ensayo de la verificación en vivo** (la cátedra cambia el código y pide correr la suite). Lo hicimos nosotros antes de la entrega, a mano, uno por uno:
 
@@ -312,14 +316,17 @@ La primera vez, **M2 no hacía fallar ningún test**: el caso «51 ítems» figu
 
 ### 5.4 Performance (k6, 50 usuarios, 5 minutos)
 
+Corrida completa sobre el código final (commit `641aa78`: reserva de stock, DLQ persistente e If-Match atómico), el 03/12. Cada usuario repite un ciclo: busca, compra, consulta y cancela. La cancelación devuelve el stock, así la prueba no lo agota.
+
 | Endpoint | p50 | p95 | p99 | máx |
 |---|---|---|---|---|
-| `GET /productos` (búsqueda) | 1,6 ms | **4,5 ms** | 11,1 ms | 32 ms |
-| `POST /pedidos` (compra: REST + idempotencia + outbox + cola) | 4,9 ms | **9,9 ms** | 21,1 ms | 76 ms |
-| `GET /pedidos/{id}` (seguimiento) | 3,2 ms | **5,1 ms** | 8,9 ms | 32 ms |
-| **Total** | 3,2 ms | **7,7 ms** | 15,2 ms | 131 ms |
+| `GET /productos` (búsqueda) | 1,7 ms | **5,0 ms** | 21,9 ms | 220 ms |
+| `POST /pedidos` (compra: REST + idempotencia + reserva de stock + outbox + cola) | 4,6 ms | **9,8 ms** | 53,6 ms | 640 ms |
+| `GET /pedidos/{id}` (seguimiento) | 3,3 ms | **4,7 ms** | 27,4 ms | 84 ms |
+| `POST /pedidos/{id}/cancelar` (devuelve el stock) | 0,8 ms | **3,4 ms** | 21,0 ms | 80 ms |
+| **Total** | 2,7 ms | **7,1 ms** | 27,2 ms | 640 ms |
 
-44.552 requests, **0 % de errores** (umbral < 1 %), 14.850 compras completas, 49,4 iteraciones/s. Todos los umbrales de k6 en verde (exit 0). Reporte completo: `entrega-final/evidencias/carga-k6-50vu-5min.txt`. Entorno: notebook del equipo (WildFly local, H2 en archivo).
+59.150 requests, **0 % de errores** (umbral < 1 %), 14.787 ciclos completos, 49 ciclos/s. Todos los umbrales de k6 en verde (exit 0). Reporte completo: `entrega-final/evidencias/carga-k6-50vu-5min.txt`. Entorno: notebook del equipo (WildFly local, H2 en archivo). La corrida anterior, del 01/12 (p95 de 7,7 ms), era de antes de la reserva de stock y por eso se repitió. En la CI corre en cada push una versión corta: 20 usuarios durante 45 s.
 
 ### 5.5 Quality Gate de SonarQube
 
@@ -392,7 +399,7 @@ Severidad y prioridad según la sección 9 de los criterios. Los ids coinciden c
   - Las Low que quedan:
   - *Unexpected Content-Type*: ZAP espera `application/json` y los errores salen en `application/problem+json`, como pide el RFC 9457.
   - *ZAP is Out of Date*: es de la herramienta, no de la app.
-- **Trivy 0.76.2.** Se escanean `pom.xml` y el WAR con sus dependencias reales: **0 CVE altas o críticas**. `.trivyignore` está vacío. *Hallazgo del proceso:* el paso de Trivy estuvo en verde varias corridas **sin escanear**: le pasábamos dos rutas, imprimía la ayuda y `tee` ocultaba el código de salida. Al corregirlo aparecieron 7 CVE altas en Jackson 2.15.2, una dependencia transitiva (DEF-18). Se fijó `jackson-bom` 2.21.7 y ahora el paso usa `pipefail` y verifica que el reporte exista.
+- **Trivy 0.76.2.** Se escanean `pom.xml` y las 31 bibliotecas del WAR (`WEB-INF/lib`, descomprimido y analizado como rootfs): **0 CVE altas o críticas**. El paso falla si Trivy no analizó ninguna biblioteca. *Segundo hallazgo del proceso (auditoría del 03/12):* hasta el 02/12 el paso le pasaba el `.war` sin descomprimir, y Trivy respondía «Supported files not found»: el WAR no estaba cubierto aunque el informe decía que sí. Se corrigió el 03/12. `.trivyignore` está vacío. *Hallazgo del proceso:* el paso de Trivy estuvo en verde varias corridas **sin escanear**: le pasábamos dos rutas, imprimía la ayuda y `tee` ocultaba el código de salida. Al corregirlo aparecieron 7 CVE altas en Jackson 2.15.2, una dependencia transitiva (DEF-18). Se fijó `jackson-bom` 2.21.7 y ahora el paso usa `pipefail` y verifica que el reporte exista.
 - **gitleaks 8.30.1** sobre los **todos los commits del historial**: 0 secretos. Hubo 5 falsos positivos de commits del 01/12 (el `admin/admin` de fábrica del SonarQube efímero y JWT inválidos armados para los tests). Se corrigieron en el commit siguiente y se documentaron uno por uno en `.gitleaksignore`.
 
 ---
@@ -420,7 +427,7 @@ Otro caso: al armar la colección, la IA escribió JWT de ejemplo literales (`ey
 
 | Herramienta | Objetivo medible | Riesgo que controla |
 |---|---|---|
-| Generación de casos desde las HU con Claude + revisión humana | Pasar de 96 a 120 casos manteniendo ≥ 40 % negativos, sin huecos en la matriz | Criterios sin cubrir al sumar HU nuevas |
+| Generación de casos desde las HU con Claude + revisión humana | Pasar de 98 a 120 casos manteniendo ≥ 40 % negativos, sin huecos en la matriz | Criterios sin cubrir al sumar HU nuevas |
 | Pruebas visuales automatizadas (capturas de Playwright comparadas por píxel) | 0 regresiones visuales no aprobadas por release | Cambios de CSS que rompen la tienda sin fallar un test funcional |
 | Triage asistido de defectos (resumen de logs de CI y propuesta de severidad) | Bajar a menos de 1 día el tiempo entre la falla en la CI y el issue con pasos para reproducir | Defectos que llegan tarde o mal clasificados |
 | Eval set con el modelo real (Claude Haiku 5.5) en un job nocturno con presupuesto acotado | Exactitud ≥ 85 % y adversariales 100 % también con el proveedor real, no sólo con reglas y modelo local | Que el prompt se degrade al cambiar de modelo |
@@ -448,6 +455,6 @@ Otro caso: al armar la colección, la IA escribió JWT de ejemplo literales (`ey
 | **DEF-13** 33 bugs de análisis estático | No había análisis estático en la CI (sólo tests). Las promesas sin manejar del front no rompen ningún test: fallan en silencio en el navegador | Quality Gate de SonarQube obligatorio en el pipeline, evaluado sobre todo el código |
 
 Otras conclusiones del equipo:
-- **Medir lo que pide la cátedra, no lo que es fácil de medir.** La cobertura total del 3.er checkpoint (69 %) no decía nada. La de la capa de negocio con umbral en el build (90,5 %), más el mutation score (85 %), sí.
+- **Medir lo que pide la cátedra, no lo que es fácil de medir.** La cobertura total del 3.er checkpoint (69 %) no decía nada. La de la capa de negocio con umbral en el build (90,6 %), más el mutation score (85 %), sí.
 - **La CI encontró problemas que en local no aparecían:** cortes de red al bajar dependencias, permisos de Docker y el `admin/admin` de Sonar. Por eso toda descarga tiene reintentos.
 - **La accesibilidad necesita una herramienta.** A ojo la tienda "se veía bien" y axe encontró 4 tipos de violación serios.

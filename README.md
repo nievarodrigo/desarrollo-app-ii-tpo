@@ -51,7 +51,7 @@ docker compose --profile ia up --build # opcional: suma Ollama con un modelo loc
 **Correr las pruebas** (con el sistema levantado para las de integración):
 
 ```bash
-./mvnw verify                                   # 305 tests + umbral de cobertura de negocio (80/70)
+./mvnw verify                                   # 310 tests + umbral de cobertura de negocio (80/70)
 ./mvnw -q org.pitest:pitest-maven:mutationCoverage   # mutation testing (≥ 60 %)
 node --test src/test/js/*.test.mjs              # 110 tests del front
 cd e2e && npm ci && npx playwright install chromium && npx playwright test && cd ..   # E2E + accesibilidad
@@ -166,22 +166,22 @@ Base: **`/ecommerce/api/v1`** · contrato completo en [`docs/openapi.yaml`](docs
 
 ## Calidad
 
-Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) en cada push: 7 jobs en paralelo, 7 min 24 s en el run del tag `v1.0-final`.
+Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) en cada push: 7 jobs en paralelo, 7 min 14 s (run 47157859326 del 03/12 sobre el commit 641aa78, el mismo código del tag).
 
 | | |
 |---|---|
-| **Tests** | 305 JUnit (negocio, State con la matriz completa, idempotencia, JWT inválidos, gateway de IA, adaptadores JMS, JPA con H2 y migraciones reales, valores límite) + 110 del front |
-| **Cobertura de negocio** | 90,5 % de líneas y 80,1 % de ramas en `*.domain` + `*.service` — el build falla si baja de 80 / 70 |
+| **Tests** | 310 JUnit (negocio, State con la matriz completa, idempotencia, JWT inválidos, gateway de IA, adaptadores JMS, JPA con H2 y migraciones reales, valores límite) + 110 del front |
+| **Cobertura de negocio** | 90,6 % de líneas y 80,4 % de ramas en `*.domain` + `*.service` — el build falla si baja de 80 / 70 |
 | **Mutation testing** | PIT: 85 % (umbral 60 %) |
 | **Análisis estático** | SonarQube con el Quality Gate de la cátedra: rating A en confiabilidad y seguridad, 0 vulnerabilidades, 0 % de duplicación |
 | **API y contrato** | Newman: 75 requests / 150 aserciones · Schemathesis: 957 casos contra el OpenAPI |
 | **E2E y accesibilidad** | Playwright: 6 escenarios críticos · axe: WCAG 2.2 AA a 360/768/1280 px |
 | **Resiliencia** | `scripts/pruebas/resiliencia.sh`: kill -9 con mensajes en la cola, sin pérdidas ni duplicados; mensaje veneno → DLQ |
-| **Carga** | k6, 50 usuarios × 5 min: p95 = 7,7 ms, 0 % de errores |
+| **Carga** | k6, 50 usuarios × 5 min sobre el código final: p95 = 7,1 ms, 0 % de errores (59.150 requests) |
 | **Seguridad** | OWASP ZAP (baseline + activo autenticado), Trivy (dependencias), gitleaks (todo el historial) |
 | **Arranque** | El job `sistema` levanta todo con `./scripts/levantar.sh` en un runner sin Java ni WildFly; el job `docker`, con `docker compose` |
 
-Detalle: [informe de testing](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) (plan, matriz, 96 casos, ejecución, defectos, seguridad, IA).
+Detalle: [informe de testing](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) (plan, matriz, 98 casos, ejecución, defectos, seguridad, IA).
 
 ---
 

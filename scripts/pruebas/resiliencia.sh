@@ -10,6 +10,7 @@
 #       levantar: no se pierde ninguno, todos llegan a PROCESADO solos, y el reintento con la misma
 #       Idempotency-Key sigue devolviendo el mismo pedido.
 #   R2  Mensaje inválido: 3 entregas fallidas → ProcesarPedidoDLQ, visible en /admin/mensajeria/dlq.
+#   R3  Reinicio con el mensaje ya en la DLQ: el ADMIN lo sigue viendo y lo encuentra para reprocesar (DEF-21).
 set -uo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 A="${API:-http://localhost:8080/ecommerce/api/v1}"
@@ -81,6 +82,19 @@ if [ -f "$WF/bin/client/jboss-client.jar" ]; then
   done
   [ "$DESPUES" -gt "$ANTES" ] && ok "tras 3 entregas fallidas el mensaje está en la DLQ ($DESPUES en total)" || mal "el mensaje inválido no llegó a la DLQ"
   grep -c "Falló el procesamiento del mensaje de pedido" "$RAIZ/wildfly.log" 2>/dev/null | sed 's/^/  reintentos registrados en el log: /' | tee -a "$INFORME"
+
+  log "== R3 · la DLQ sobrevive a un reinicio (DEF-21)"
+  pkill -9 -f jboss-modules.jar; sleep 3
+  GOMARKET_SIN_COMPILAR=1 nohup "$RAIZ/scripts/levantar.sh" >> "$RAIZ/wildfly.log" 2>&1 &
+  esperar_salud && ok "servidor reiniciado con el mensaje ya en la DLQ" || { mal "no volvió"; exit 1; }
+  AD=$(token admin@gomarket.com.ar admin123)
+  TRAS=$(curl -s "$A/admin/mensajeria/dlq" -H "Authorization: Bearer $AD" | python3 -c 'import sys,json;print(len(json.load(sys.stdin)))')
+  [ "$TRAS" -ge "$DESPUES" ] && ok "el ADMIN sigue viendo los $TRAS mensajes de la DLQ después del reinicio (buzón en H2, V7)" \
+    || mal "la DLQ quedó con $TRAS mensajes tras el reinicio (antes: $DESPUES)"
+  ID_MUERTO=$(curl -s "$A/admin/mensajeria/dlq" -H "Authorization: Bearer $AD" | python3 -c 'import sys,json;print(json.load(sys.stdin)[0]["idMensaje"])')
+  COD=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$A/admin/mensajeria/dlq/$ID_MUERTO/reprocesar" -H "Authorization: Bearer $AD")
+  [ "$COD" = "422" ] && ok "reprocesar el mensaje veneno tras el reinicio → 422 (no trae un pedido); el registro se encontró" \
+    || mal "reprocesar tras el reinicio respondió $COD (se esperaba 422: el registro tiene que existir)"
 else
   mal "no encuentro jboss-client.jar en $WF"
 fi

@@ -164,7 +164,7 @@ Precondición: WildFly
 Pasos: GET /admin/mensajeria/dlq como CLIENTE y como ADMIN
 Esperado: 403 / lista
 Automatizado: Newman 03"
-CP-34 Correr el pipeline,Test,Alta,testing positivo —,—,Rodrigo,Done,"HU — · —
+CP-34 Correr el pipeline,Test,Alta,testing positivo RNF-01,RNF-01,Rodrigo,Done,"HU RNF-01 · —
 Precondición: Push a la rama
 Pasos: Correr el pipeline
 Esperado: 7 jobs en verde en < 15 min
@@ -299,7 +299,7 @@ Precondición: WildFly sin proveedor de IA
 Pasos: Buscar «auriculares baratos hasta 300 mil» con la varita
 Esperado: Fichas audio/300000 (modelo o reglas)
 Automatizado: e2e/tests/criticos.spec.mjs (E2E-06)"
-"CP-61 Tienda a 360, 768 y 1280 px con axe (WCAG 2.2 AA)",Test,Media,testing borde —,—,Tomás,Done,"HU — · —
+"CP-61 Tienda a 360, 768 y 1280 px con axe (WCAG 2.2 AA)",Test,Media,testing borde RNF-04,RNF-04,Tomás,Done,"HU RNF-04 · —
 Precondición: WildFly
 Pasos: Tienda a 360, 768 y 1280 px con axe (WCAG 2.2 AA)
 Esperado: 0 violaciones críticas/serias; sin scroll horizontal
@@ -334,12 +334,12 @@ Precondición: Cuenta nueva
 Pasos: 5 logins fallidos y un 6.º con la clave correcta
 Esperado: 401 ×5 y 429 con Retry-After
 Automatizado: api/GOMARKET.postman_collection.json (carpeta 05)"
-"CP-68 Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA",Test,Alta,testing negativo —,—,Nicolás,Done,"HU — · —
+"CP-68 Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA",Test,Alta,testing negativo RNF-05,RNF-05,Nicolás,Done,"HU RNF-05 · —
 Precondición: WildFly, token CLIENTE
 Pasos: Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA
 Esperado: 642 casos: código documentado, Content-Type, esquema, nunca 5xx
 Automatizado: scripts/pruebas/contrato.sh"
-"CP-69 Schemathesis sobre /admin/*, /auth/usuarios y confirmar",Test,Media,testing negativo —,—,Nicolás,Done,"HU — · —
+"CP-69 Schemathesis sobre /admin/*, /auth/usuarios y confirmar",Test,Media,testing negativo RNF-05,RNF-05,Nicolás,Done,"HU RNF-05 · —
 Precondición: WildFly, token ADMIN
 Pasos: Schemathesis sobre /admin/*, /auth/usuarios y confirmar
 Esperado: 315 casos conformes al contrato
@@ -359,32 +359,32 @@ Precondición: WildFly, cuenta cliente
 Pasos: k6: 50 VU × 5 min sobre GET /productos, POST /pedidos, GET /pedidos/{id}
 Esperado: p95 < 500 ms, errores < 1 %
 Automatizado: carga/carga.js"
-CP-73 ZAP baseline + activo autenticado sobre el OpenAPI,Test,Alta,testing negativo —,—,Nicolás,Done,"HU — · —
+CP-73 ZAP baseline + activo autenticado sobre el OpenAPI,Test,Alta,testing negativo RNF-03,RNF-03,Nicolás,Done,"HU RNF-03 · —
 Precondición: WildFly, token ADMIN
 Pasos: ZAP baseline + activo autenticado sobre el OpenAPI
 Esperado: 0 alertas High
 Automatizado: scripts/pruebas/zap.sh"
-CP-74 gitleaks git,Test,Alta,testing negativo —,—,Rodrigo,Done,"HU — · —
+CP-74 gitleaks git,Test,Alta,testing negativo RNF-03,RNF-03,Rodrigo,Done,"HU RNF-03 · —
 Precondición: Repo clonado con todo el historial
 Pasos: gitleaks git
 Esperado: 0 secretos (5 falsos positivos justificados en .gitleaksignore)
 Automatizado: job seguridad"
-CP-75 Trivy sobre pom.xml y el WAR,Test,Alta,testing negativo —,—,Rodrigo,Done,"HU — · —
+CP-75 Trivy sobre pom.xml y el WAR,Test,Alta,testing negativo RNF-03,RNF-03,Rodrigo,Done,"HU RNF-03 · —
 Precondición: WAR empaquetado
 Pasos: Trivy sobre pom.xml y el WAR
 Esperado: 0 CVE altas o críticas
 Automatizado: job seguridad"
-CP-76 Análisis + Quality Gate de la cátedra,Test,Alta,testing positivo —,—,Rodrigo,Done,"HU — · —
+CP-76 Análisis + Quality Gate de la cátedra,Test,Alta,testing positivo RNF-02,RNF-02,Rodrigo,Done,"HU RNF-02 · —
 Precondición: SonarQube efímero
 Pasos: Análisis + Quality Gate de la cátedra
 Esperado: Gate OK: rating A confiabilidad y seguridad, 0 vulnerabilidades, dup ≤ 3 %, hotspots 100 %
 Automatizado: job sonarqube"
-CP-77 ./scripts/levantar.sh,Test,Alta,testing positivo —,—,Rodrigo,Done,"HU — · —
+CP-77 ./scripts/levantar.sh,Test,Alta,testing positivo RNF-01,RNF-01,Rodrigo,Done,"HU RNF-01 · —
 Precondición: Runner sin JDK ni WildFly
 Pasos: ./scripts/levantar.sh
 Esperado: Sistema arriba en < 15 min (medido 136 s local)
 Automatizado: job sistema"
-CP-78 docker compose up --build,Test,Media,testing positivo —,—,Rodrigo,Done,"HU — · —
+CP-78 docker compose up --build,Test,Media,testing positivo RNF-01,RNF-01,Rodrigo,Done,"HU RNF-01 · —
 Precondición: Runner con Docker
 Pasos: docker compose up --build
 Esperado: Healthcheck OK y catálogo responde
@@ -414,7 +414,7 @@ Precondición: Mensaje en la DLQ
 Pasos: Reprocesar con pedido esperando / ya avanzado / sin pedido / id inexistente
 Esperado: 200 y sale de la DLQ / 409 / 422 / 404
 Automatizado: ReprocesoDlqTest · Newman 03"
-"CP-84 Cabeceras en tienda, API y raíz del servidor",Test,Alta,testing negativo —,—,Rodrigo,Done,"HU — · —
+"CP-84 Cabeceras en tienda, API y raíz del servidor",Test,Alta,testing negativo RNF-03,RNF-03,Rodrigo,Done,"HU RNF-03 · —
 Precondición: —
 Pasos: Cabeceras en tienda, API y raíz del servidor
 Esperado: CSP sin unsafe-*, HSTS, nosniff, DENY; sin CORS
@@ -439,7 +439,7 @@ Precondición: —
 Pasos: Búsqueda de 100 y de 101 caracteres
 Esperado: 100 → 200; 101 → 400
 Automatizado: Newman 00"
-CP-89 PIT sobre *.domain y *.service,Test,Alta,testing positivo —,—,Nicolás,Done,"HU — · —
+CP-89 PIT sobre *.domain y *.service,Test,Alta,testing positivo RNF-02,RNF-02,Nicolás,Done,"HU RNF-02 · —
 Precondición: —
 Pasos: PIT sobre *.domain y *.service
 Esperado: Mutation score ≥ 60 %
@@ -469,11 +469,21 @@ Precondición: Cuenta admin
 Pasos: 5 fallos desde la IP A; ingreso correcto desde la IP B; 20 fallos con cuentas distintas desde la IP C
 Esperado: A bloqueada; B entra; C bloqueada para cualquier cuenta
 Automatizado: BloqueoPorIpTest"
-CP-96 Cuerpo de 64 KB y de 100 KB a la API,Test,Media,testing borde —,—,Tomás,Done,"HU — · —
+CP-96 Cuerpo de 64 KB y de 100 KB a la API,Test,Media,testing borde RNF-03,RNF-03,Tomás,Done,"HU RNF-03 · —
 Precondición: WildFly
 Pasos: Cuerpo de 64 KB y de 100 KB a la API
 Esperado: 64 KB pasa; 100 KB → 413 en Problem Details
 Automatizado: TamanioMaximoFilterTest · prueba en vivo"
+CP-97 Reiniciar el servidor (kill -9) y listar / reprocesar la DLQ,Test,Alta,testing borde HU07,HU07,Folco,Done,"HU HU07 · CA2
+Precondición: Mensaje en la DLQ
+Pasos: Reiniciar el servidor (kill -9) y listar / reprocesar la DLQ
+Esperado: El mensaje sigue listado y se encuentra para reprocesar (buzón en H2, V7)
+Automatizado: BuzonMensajesMuertosJpaTest · resiliencia.sh (R3)"
+CP-98 Otro operador lo cancela entre la lectura y el confirmar con If-Match,Test,Alta,testing negativo HU06,HU06,Iván,Done,"HU HU06 · CA3
+Precondición: Pedido PROCESADO visto por el admin
+Pasos: Otro operador lo cancela entre la lectura y el confirmar con If-Match
+Esperado: 412 y el cambio del otro queda intacto (comparación y escritura en la misma transacción)
+Automatizado: IfMatchAtomicoTest"
 CP-90 Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles,Test,Media,testing borde HU06,HU06,Iván,Done,"HU HU06 · CA1
 Precondición: —
 Pasos: Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles

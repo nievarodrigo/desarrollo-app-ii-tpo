@@ -6,9 +6,9 @@ checkpoint 1 entrega funcionando: el **componente Catálogo** de TPO Store.
 
 - **Fecha de creación:** 4 de septiembre de 2026
 - **Página de Figma:** `Checkpoint 1 — Catálogo`
-- **Enlace de lectura pública:** _(pendiente — se completa al publicar el archivo; ver
-  [Cómo armar el archivo de Figma](#cómo-armar-el-archivo-de-figma))_
-- **Implementación de referencia:** <https://landing-ecommerce-tau.vercel.app>
+- **Archivo de Figma publicado:** no se publicó. El equipo decidió no armar el archivo en Figma.
+- **Prototipo navegable:** la tienda publicada en <https://landing-ecommerce-tau.vercel.app> (modo
+  estático, sin backend), más los frames en SVG editables de esta carpeta, que se pueden importar a Figma.
 
 > El prototipo no se generó dentro de Figma: este entorno no tiene acceso a la API
 > ni a una sesión de Figma. Se entregan en su lugar **SVG editables**, uno por frame,

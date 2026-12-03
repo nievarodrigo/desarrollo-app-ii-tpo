@@ -190,7 +190,7 @@ git clone https://github.com/nievarodrigo/desarrollo-app-ii-tpo.git && cd desarr
 docker compose up --build             # misma app en un contenedor
 
 # Pruebas (en otra terminal, con el sistema levantado)
-./mvnw verify                                             # 305 tests + umbral de cobertura
+./mvnw verify                                             # 310 tests + umbral de cobertura
 node --test src/test/js/*.test.mjs                        # 110 tests del front
 cd e2e && npm ci && npx playwright install chromium && npx playwright test && cd ..   # E2E + accesibilidad
 e2e/node_modules/.bin/newman run api/GOMARKET.postman_collection.json              # API

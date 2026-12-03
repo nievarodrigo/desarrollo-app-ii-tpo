@@ -33,7 +33,7 @@
 | CP-31 | HU04 · CA1 | positivo | Media | Sin proveedor (reglas) | «auriculares baratos hasta 50 mil» | audio, precio-asc, precioMax 50000 | sí · InterpreteDeReglasTest · EvalSetIATest |
 | CP-32 | HU04 · CA2/CA3 | negativo | Alta | Gateway con modelo falso | Inyección o consulta con email | rechazada / aclarar, sin llamar al modelo | sí · GatewayIATest · Newman 04 |
 | CP-33 | HU07 · CA3 | negativo | Media | WildFly | GET /admin/mensajeria/dlq como CLIENTE y como ADMIN | 403 / lista | sí · Newman 03 |
-| CP-34 | — · — | positivo | Alta | Push a la rama | Correr el pipeline | 7 jobs en verde en < 15 min | sí · GitHub Actions (CI) |
+| CP-34 | RNF-01 · — | positivo | Alta | Push a la rama | Correr el pipeline | 7 jobs en verde en < 15 min | sí · GitHub Actions (CI) |
 | CP-35 | HU04 · CA3 | borde | Media | Misma IP | 31 consultas de IA en un minuto | La 31.ª → 429 con Retry-After; otra IP no se ve afectada | sí · LimiteDeConsultasTest |
 | CP-36 | HU05 · CA2 | borde | Media | Pedido ya PROCESADO | Replay con la misma clave | Devuelve el estado ACTUAL | sí · resiliencia.sh (R1) · Newman 02 |
 | CP-37 | HU01 · CA3 | negativo | Media | WildFly | /productos/abc, ?precioMax=abc, facetas?precioMax=xyz | 400 en los tres | sí · Newman 00 |
@@ -60,41 +60,43 @@
 | CP-58 | HU07 · CA3 | negativo | Alta | Cuentas CLIENTE y ADMIN | Abrir el menú de cuenta con cada rol | CLIENTE sin panel de administración; ADMIN lo abre | sí · e2e/​tests/​criticos.spec.mjs (E2E-04) |
 | CP-59 | HU02 · CA2 | negativo | Alta | Sesión iniciada | Alterar el token y confirmar la compra | Se abre el ingreso; el carrito sigue intacto | sí · e2e/​tests/​criticos.spec.mjs (E2E-05) |
 | CP-60 | HU04 · CA1 | positivo | Media | WildFly sin proveedor de IA | Buscar «auriculares baratos hasta 300 mil» con la varita | Fichas audio/300000 (modelo o reglas) | sí · e2e/​tests/​criticos.spec.mjs (E2E-06) |
-| CP-61 | — · — | borde | Media | WildFly | Tienda a 360, 768 y 1280 px con axe (WCAG 2.2 AA) | 0 violaciones críticas/serias; sin scroll horizontal | sí · e2e/​tests/​accesibilidad.spec.mjs |
+| CP-61 | RNF-04 · — | borde | Media | WildFly | Tienda a 360, 768 y 1280 px con axe (WCAG 2.2 AA) | 0 violaciones críticas/serias; sin scroll horizontal | sí · e2e/​tests/​accesibilidad.spec.mjs |
 | CP-62 | HU01 · CA1-CA4 | negativo | Alta | WildFly | Carpeta 00 de la colección (15 requests) | Cada endpoint público con éxito y error | sí · api/​GOMARKET.postman_collection.json |
 | CP-63 | HU08 · CA1-CA5 | negativo | Alta | WildFly | Carpeta 01: registro, login, roles, JWT alterado/none/vencido | 201/200/409/400/401/403 según el caso | sí · api/​GOMARKET.postman_collection.json |
 | CP-64 | HU02 · CA1-CA4 | negativo | Alta | WildFly | Carpeta 02: Idempotency-Key, ETag, State, BOLA | 202/400/401/403/404/409/412/422 según el caso | sí · api/​GOMARKET.postman_collection.json |
 | CP-65 | HU07 · CA1-CA4 | negativo | Media | WildFly | Carpeta 03: administración | 200 ADMIN, 403 CLIENTE, 401 sin token, 400 cuerpo inválido | sí · api/​GOMARKET.postman_collection.json |
 | CP-66 | HU04 · CA1-CA3 | negativo | Alta | WildFly | Carpeta 04: consulta, vacía, inyección, PII, JSON roto | sugerencia / invalida / rechazada / aclarar / 400 | sí · api/​GOMARKET.postman_collection.json |
 | CP-67 | HU08 · CA4 | borde | Alta | Cuenta nueva | 5 logins fallidos y un 6.º con la clave correcta | 401 ×5 y 429 con Retry-After | sí · api/​GOMARKET.postman_collection.json (carpeta 05) |
-| CP-68 | — · — | negativo | Alta | WildFly, token CLIENTE | Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA | 642 casos: código documentado, Content-Type, esquema, nunca 5xx | sí · scripts/​pruebas/​contrato.sh |
-| CP-69 | — · — | negativo | Media | WildFly, token ADMIN | Schemathesis sobre /admin/*, /auth/usuarios y confirmar | 315 casos conformes al contrato | sí · scripts/​pruebas/​contrato.sh |
+| CP-68 | RNF-05 · — | negativo | Alta | WildFly, token CLIENTE | Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA | 642 casos: código documentado, Content-Type, esquema, nunca 5xx | sí · scripts/​pruebas/​contrato.sh |
+| CP-69 | RNF-05 · — | negativo | Media | WildFly, token ADMIN | Schemathesis sobre /admin/*, /auth/usuarios y confirmar | 315 casos conformes al contrato | sí · scripts/​pruebas/​contrato.sh |
 | CP-70 | HU03 · CA4 | negativo | Alta | Consumidor frenado | kill -9 con 3 pedidos en la cola, levantar, reintentar con la misma clave | 3 PROCESADO; replay = mismo id | sí · scripts/​pruebas/​resiliencia.sh (R1) |
 | CP-71 | HU07 · CA1 | negativo | Alta | Usuario JMS de prueba | Mensaje veneno | En la DLQ tras 3 entregas | sí · scripts/​pruebas/​resiliencia.sh (R2) |
 | CP-72 | HU01/HU02/HU03 · — | borde | Alta | WildFly, cuenta cliente | k6: 50 VU × 5 min sobre GET /productos, POST /pedidos, GET /pedidos/{id} | p95 < 500 ms, errores < 1 % | sí · carga/​carga.js |
-| CP-73 | — · — | negativo | Alta | WildFly, token ADMIN | ZAP baseline + activo autenticado sobre el OpenAPI | 0 alertas High | sí · scripts/​pruebas/​zap.sh |
-| CP-74 | — · — | negativo | Alta | Repo clonado con todo el historial | gitleaks git | 0 secretos (5 falsos positivos justificados en .gitleaksignore) | sí · job seguridad |
-| CP-75 | — · — | negativo | Alta | WAR empaquetado | Trivy sobre pom.xml y el WAR | 0 CVE altas o críticas | sí · job seguridad |
-| CP-76 | — · — | positivo | Alta | SonarQube efímero | Análisis + Quality Gate de la cátedra | Gate OK: rating A confiabilidad y seguridad, 0 vulnerabilidades, dup ≤ 3 %, hotspots 100 % | sí · job sonarqube |
-| CP-77 | — · — | positivo | Alta | Runner sin JDK ni WildFly | ./scripts/levantar.sh | Sistema arriba en < 15 min (medido 136 s local) | sí · job sistema |
-| CP-78 | — · — | positivo | Media | Runner con Docker | docker compose up --build | Healthcheck OK y catálogo responde | sí · job docker |
+| CP-73 | RNF-03 · — | negativo | Alta | WildFly, token ADMIN | ZAP baseline + activo autenticado sobre el OpenAPI | 0 alertas High | sí · scripts/​pruebas/​zap.sh |
+| CP-74 | RNF-03 · — | negativo | Alta | Repo clonado con todo el historial | gitleaks git | 0 secretos (5 falsos positivos justificados en .gitleaksignore) | sí · job seguridad |
+| CP-75 | RNF-03 · — | negativo | Alta | WAR empaquetado | Trivy sobre pom.xml y el WAR | 0 CVE altas o críticas | sí · job seguridad |
+| CP-76 | RNF-02 · — | positivo | Alta | SonarQube efímero | Análisis + Quality Gate de la cátedra | Gate OK: rating A confiabilidad y seguridad, 0 vulnerabilidades, dup ≤ 3 %, hotspots 100 % | sí · job sonarqube |
+| CP-77 | RNF-01 · — | positivo | Alta | Runner sin JDK ni WildFly | ./scripts/levantar.sh | Sistema arriba en < 15 min (medido 136 s local) | sí · job sistema |
+| CP-78 | RNF-01 · — | positivo | Media | Runner con Docker | docker compose up --build | Healthcheck OK y catálogo responde | sí · job docker |
 | CP-79 | HU06 · CA3 | negativo | Alta | — | Los 49 pares estado × evento | 17 válidos al estado esperado; 32 inválidos → 409 sin cambiar el pedido | sí · MatrizDeTransicionesTest |
 | CP-80 | HU08 · CA5 | negativo | Alta | — | JWT malformado, alg=none, otra clave, otro emisor, rol desconocido, vencido en el segundo exacto | 401 en todos; un segundo antes, válido | sí · JwtInvalidosTest |
 | CP-81 | HU04 · CA5 | negativo | Alta | — | Salida del modelo con HTML, control, categoría/orden/precio fuera de contrato | Descartada → fallback | sí · ValidacionSalidaModeloTest |
 | CP-82 | HU09 · CA1/CA3 | positivo | Alta | Dos clientes con pedidos | GET /pedidos con cada token y sin token | Sólo los propios (máx. 50) / 401 | sí · Newman 02 · E2E-02 |
 | CP-83 | HU07 · CA2 | borde | Media | Mensaje en la DLQ | Reprocesar con pedido esperando / ya avanzado / sin pedido / id inexistente | 200 y sale de la DLQ / 409 / 422 / 404 | sí · ReprocesoDlqTest · Newman 03 |
-| CP-84 | — · — | negativo | Alta | — | Cabeceras en tienda, API y raíz del servidor | CSP sin unsafe-*, HSTS, nosniff, DENY; sin CORS | sí · CabecerasDeSeguridadFilterTest · Newman · ZAP |
+| CP-84 | RNF-03 · — | negativo | Alta | — | Cabeceras en tienda, API y raíz del servidor | CSP sin unsafe-*, HSTS, nosniff, DENY; sin CORS | sí · CabecerasDeSeguridadFilterTest · Newman · ZAP |
 | CP-85 | HU02 · CA2 | borde | Media | API que no responde | Cualquier llamada del front | Se corta a los 10 s con mensaje claro (SEC-07) | sí · cliente-http.test.mjs |
 | CP-86 | HU07 · CA3 | negativo | Media | ADMIN | PUT /admin/ia/habilitada con {} | 400 y la IA no cambia | sí · Newman 03 |
 | CP-87 | HU04 · CA2 | negativo | Alta | — | Consulta con tarjeta «4111 1111 1111 1111» o con guiones | aclarar, sin llamar al proveedor | sí · GatewayIATest · Newman 04 |
 | CP-88 | HU01 · CA3 | borde | Baja | — | Búsqueda de 100 y de 101 caracteres | 100 → 200; 101 → 400 | sí · Newman 00 |
-| CP-89 | — · — | positivo | Alta | — | PIT sobre *.domain y *.service | Mutation score ≥ 60 % | sí · pitest-maven (job backend) |
+| CP-89 | RNF-02 · — | positivo | Alta | — | PIT sobre *.domain y *.service | Mutation score ≥ 60 % | sí · pitest-maven (job backend) |
 | CP-91 | HU08 · CA1 | borde | Alta | Base migrada (V5) | Registrar, reiniciar (EntityManager nuevo / kill -9) e ingresar; re-registrar el mismo correo con rol ADMIN | La cuenta sobrevive; el re-registro no la pisa ni escala el rol | sí · UsuarioJpaTest · resiliencia.sh (R1) |
 | CP-92 | HU09 · CA2 | borde | Media | Cliente sin pedidos | Abrir «Mis pedidos»; además, datos con HTML en la lista | «Todavía no hiciste ningún pedido»; el HTML de los datos se muestra escapado | sí · usuario-view.test.mjs |
 | CP-93 | HU02 · CA6 | positivo | Alta | Producto con stock 34 | Comprar 2 unidades y después cancelar el pedido | Stock 34 → 32 al comprar y vuelve a 34 al cancelar; confirmar no devuelve | sí · ReservaDeStockTest · InventarioJpaTest |
 | CP-94 | HU02 · CA6 | borde | Alta | Producto con 1 unidad | Dos compras simultáneas de esa unidad | Una 202 y la otra 400; el stock queda en 0, nunca negativo | sí · InventarioJpaTest (concurrencia) · prueba en vivo |
 | CP-95 | HU08 · CA4 | negativo | Alta | Cuenta admin | 5 fallos desde la IP A; ingreso correcto desde la IP B; 20 fallos con cuentas distintas desde la IP C | A bloqueada; B entra; C bloqueada para cualquier cuenta | sí · BloqueoPorIpTest |
-| CP-96 | — · — | borde | Media | WildFly | Cuerpo de 64 KB y de 100 KB a la API | 64 KB pasa; 100 KB → 413 en Problem Details | sí · TamanioMaximoFilterTest · prueba en vivo |
+| CP-96 | RNF-03 · — | borde | Media | WildFly | Cuerpo de 64 KB y de 100 KB a la API | 64 KB pasa; 100 KB → 413 en Problem Details | sí · TamanioMaximoFilterTest · prueba en vivo |
+| CP-97 | HU07 · CA2 | borde | Alta | Mensaje en la DLQ | Reiniciar el servidor (kill -9) y listar / reprocesar la DLQ | El mensaje sigue listado y se encuentra para reprocesar (buzón en H2, V7) | sí · BuzonMensajesMuertosJpaTest · resiliencia.sh (R3) |
+| CP-98 | HU06 · CA3 | negativo | Alta | Pedido PROCESADO visto por el admin | Otro operador lo cancela entre la lectura y el confirmar con If-Match | 412 y el cambio del otro queda intacto (comparación y escritura en la misma transacción) | sí · IfMatchAtomicoTest |
 | CP-90 | HU06 · CA1 | borde | Media | — | Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles | Idempotentes; ilegible → rollback; la DLQ nunca relanza | sí · AdaptadoresMensajeriaTest |
 
-**96 casos:** 24 positivos, 48 negativos y 24 de borde. **Negativos + borde = 75%** (mínimo exigido: 40 %). Automatizados: 94 de 96 (98%).
+**98 casos:** 24 positivos, 49 negativos y 25 de borde. **Negativos + borde = 76%** (mínimo exigido: 40 %). Automatizados: 96 de 98 (98%).
