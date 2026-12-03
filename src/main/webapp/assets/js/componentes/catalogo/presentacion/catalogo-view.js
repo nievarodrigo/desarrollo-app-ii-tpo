@@ -46,10 +46,11 @@ function stock(producto) {
 
 function marbetes(producto) {
   const marcas = [];
+  const descuento = porcentajeDescuento(producto.precio, producto.precioAnterior);
   if (producto.stock === 0) marcas.push('<span class="marbete marbete--agotado">Sin stock</span>');
-  else if (producto.precioAnterior) {
+  if (descuento) {
     marcas.push(
-      `<span class="marbete marbete--oferta">−${porcentajeDescuento(producto.precio, producto.precioAnterior)} %</span>`
+      `<span class="marbete marbete--oferta">−${descuento} %<span class="visualmente-oculto"> de descuento</span></span>`
     );
   }
   if (producto.etiquetas.includes('destacado')) {
@@ -59,12 +60,10 @@ function marbetes(producto) {
 }
 
 function precios(producto) {
-  const descuento = porcentajeDescuento(producto.precio, producto.precioAnterior);
   return `
     <div class="producto__precios">
       <span class="producto__precio">${precio(producto.precio)}</span>
-      ${producto.precioAnterior ? `<span class="producto__precio-anterior">${precio(producto.precioAnterior)}</span>` : ''}
-      ${descuento ? `<span class="producto__descuento">${descuento} % OFF</span>` : ''}
+      ${producto.precioAnterior ? `<s class="producto__precio-anterior"><span class="visualmente-oculto">Antes: </span>${precio(producto.precioAnterior)}</s>` : ''}
     </div>
     <p class="producto__cuotas">12x ${cuota(producto.precio)} sin interés</p>`;
 }

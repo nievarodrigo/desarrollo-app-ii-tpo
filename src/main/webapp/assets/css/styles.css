@@ -1266,10 +1266,16 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
   background: var(--superficie);
   overflow: hidden;
   transition: transform var(--transicion), border-color var(--transicion), box-shadow var(--transicion);
-  animation: entrar-tarjeta 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: entrar-tarjeta 380ms cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 }
-.producto:hover { transform: translateY(-4px); border-color: var(--borde-fuerte); box-shadow: var(--sombra-2); }
-.producto--agotado { opacity: 0.82; }
+.producto:focus-within { border-color: var(--borde-fuerte); box-shadow: var(--sombra-1); }
+@media (hover: hover) {
+  .producto:hover { border-color: var(--borde-fuerte); box-shadow: var(--sombra-2); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .producto:hover { transform: translateY(-4px); }
+  .producto:hover .producto__medio .arte { transform: scale(1.04); }
+}
 
 @keyframes entrar-tarjeta {
   from { opacity: 0; transform: translateY(14px); }
@@ -1278,16 +1284,19 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
 
 .producto__medio {
   position: relative;
-  aspect-ratio: 4 / 3;
+  margin: 0.5rem 0.5rem 0;
+  border-radius: var(--radio);
   overflow: hidden;
   background: var(--art-bg);
 }
 .producto__medio .arte {
-  width: 100%; height: 100%;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
   transition: transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.producto:hover .producto__medio .arte { transform: scale(1.06); }
-.producto--agotado .producto__medio { filter: saturate(0.25); }
+.producto--agotado .producto__medio .arte { filter: saturate(0.25); }
 
 .producto__ver {
   position: absolute;
@@ -1310,8 +1319,9 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
   transition: transform var(--transicion);
 }
 .producto:hover .producto__ver,
-.producto__ver:focus-visible { opacity: 1; }
-.producto:hover .producto__ver span { transform: translateY(0); }
+.producto__ver:focus-visible { opacity: 1; outline-offset: -4px; border-radius: var(--radio); }
+.producto:hover .producto__ver span,
+.producto__ver:focus-visible span { transform: none; }
 
 .producto__marcas {
   position: absolute;
@@ -1343,7 +1353,7 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 0.95rem 1rem 1.05rem;
+  padding: 0.85rem 0.9rem 0.95rem;
   flex: 1;
 }
 
@@ -1362,17 +1372,19 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
 .producto__nombre {
   font-family: 'Archivo', sans-serif;
   font-size: var(--t-md);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.28;
   letter-spacing: -0.012em;
   text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
-.producto__nombre a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.producto__cuerpo .producto__nombre { min-block-size: 2lh; }
 
 .puntaje {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  flex-wrap: wrap;
   font-size: var(--t-sm);
   color: var(--tinta-3);
 }
@@ -1404,16 +1416,17 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
 .puntaje strong { color: var(--tinta-2); font-weight: 600; }
 
 .producto__precios {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.2rem;
+  display: grid;
+  grid-template-rows: auto minmax(1lh, auto);
+  gap: 0.15rem;
+  margin-top: 0.3rem;
+  font-size: var(--t-sm);
 }
 .producto__precio {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: 1.42rem;
-  font-weight: 600;
+  font-size: clamp(1.35rem, 1vw + 0.65rem, 1.65rem);
+  font-weight: 700;
+  line-height: 1.12;
   letter-spacing: -0.028em;
   font-variant-numeric: tabular-nums;
 }
@@ -1422,11 +1435,6 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
   color: var(--tinta-3);
   text-decoration: line-through;
   font-variant-numeric: tabular-nums;
-}
-.producto__descuento {
-  font-size: var(--t-xs);
-  font-weight: 700;
-  color: var(--exito);
 }
 .producto__cuotas { font-size: var(--t-sm); color: var(--tinta-3); }
 
@@ -1450,7 +1458,8 @@ select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3.5
 .stock--bajo { color: color-mix(in srgb, var(--mostaza) 55%, var(--tinta)); }
 .stock--cero { color: var(--tinta-3); }
 
-.producto__accion { margin-top: auto; padding-top: 0.9rem; position: relative; z-index: 2; }
+.producto__accion { margin-top: auto; padding-top: 0.65rem; }
+.producto__accion .boton[disabled] { opacity: 1; color: var(--tinta-3); background: var(--superficie-hueca); }
 
 /* ------------------------------- Estados --------------------------------- */
 
