@@ -14,11 +14,11 @@
 | DEF-12 | Página de bienvenida de WildFly sin CSP ni nosniff y fuentes de terceros sin SRI | Menor | Cerrado |
 | DEF-13 | 33 bugs y 3 vulnerabilidades en el análisis estático | Mayor | Cerrado |
 | DEF-14 | El reproceso de la DLQ no existía | Menor | Cerrado |
-| DEF-15 | Las cuentas creadas por registro se pierden al reiniciar el servidor | Mayor | Cerrado |
+| DEF-15 | Las cuentas creadas por registro se pierden al reiniciar el servidor | Crítica | Cerrado |
 | DEF-16 | El stock no se descuenta al confirmar un pedido | Mayor | Cerrado |
 | DEF-17 | ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar | Menor | Cerrado |
 | DEF-18 | Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas | Mayor | Cerrado |
-| DEF-19 | Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos | Mayor | Cerrado |
+| DEF-19 | Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos | Crítica | Cerrado |
 | DEF-20 | La API aceptaba cuerpos de cualquier tamaño | Menor | Cerrado |
 
 **20 defectos registrados · 20 cerrados · 0 abiertos** (Bloqueantes: 0 · Críticos: 0 · Mayores: 0 de 3 admitidos, con workaround · Menores: 0).
@@ -36,7 +36,7 @@
 | Estado | Cerrado |
 | Causa raíz | La HU quedó fuera del 3.er checkpoint por tiempo; el front tenía el botón sin backend. |
 | Detectado por | Prueba exploratoria (20/11) |
-| Responsable (propuesto) | Rodrigo |
+| Responsable (dueño del área) | Rodrigo |
 
 **DEF-02 · Las cuentas registradas en la tienda no podían comprar**
 
@@ -51,7 +51,7 @@
 | Estado | Cerrado |
 | Causa raíz | El registro del front escribía en localStorage y nunca llamaba a POST /auth/registro. |
 | Detectado por | Prueba exploratoria (20/11) |
-| Responsable (propuesto) | Rodrigo |
+| Responsable (dueño del área) | Tomás |
 
 **DEF-03 · PUT /admin/ia/habilitada con cuerpo {} apagaba la IA**
 
@@ -66,7 +66,7 @@
 | Estado | Cerrado |
 | Causa raíz | El record usaba boolean primitivo: un campo ausente se deserializaba como false. |
 | Detectado por | Exploración previa a la colección Newman (01/12) |
-| Responsable (propuesto) | Rodrigo |
+| Responsable (dueño del área) | Iván |
 
 **DEF-04 · La política de IA no detectaba tarjetas escritas con espacios o guiones**
 
@@ -81,7 +81,7 @@
 | Estado | Cerrado |
 | Causa raíz | La regex sólo aceptaba 13–19 dígitos seguidos. |
 | Detectado por | Colección Newman (01/12) |
-| Responsable (propuesto) | Rodrigo |
+| Responsable (dueño del área) | Rodrigo |
 
 **DEF-05 · El front podía quedar esperando para siempre si la API no respondía (SEC-07)**
 
@@ -96,7 +96,7 @@
 | Estado | Cerrado |
 | Causa raíz | fetch no tiene timeout por defecto y no se usaba AbortSignal. |
 | Detectado por | Revisión de la matriz SEC (02/12) |
-| Responsable (propuesto) | Tomás |
+| Responsable (dueño del área) | Tomás |
 
 **DEF-06 · Contraste insuficiente en etiquetas de sección y stock bajo**
 
@@ -111,7 +111,7 @@
 | Estado | Cerrado |
 | Causa raíz | Se usaba el color de acento y mostaza puros sobre fondos claros. |
 | Detectado por | axe en Playwright (01/12) |
-| Responsable (propuesto) | Tomás |
+| Responsable (dueño del área) | Tomás |
 
 **DEF-07 · Nombre accesible del botón «Agregar» no incluía el texto visible**
 
@@ -126,7 +126,7 @@
 | Estado | Cerrado |
 | Causa raíz | aria-label armado sin partir del texto del botón. |
 | Detectado por | axe en Playwright (01/12) |
-| Responsable (propuesto) | Tomás |
+| Responsable (dueño del área) | Tomás |
 
 **DEF-08 · aria-label en <p> sin rol y rango de precio sin label**
 
@@ -141,7 +141,7 @@
 | Estado | Cerrado |
 | Causa raíz | Marcado de testimonios y filtro de precio sin revisar con un validador. |
 | Detectado por | axe en Playwright (01/12) |
-| Responsable (propuesto) | Tomás |
+| Responsable (dueño del área) | Tomás |
 
 **DEF-09 · Un pedido ajeno respondía 403 (confirmaba que el id existía)**
 
@@ -156,7 +156,7 @@
 | Estado | Cerrado |
 | Causa raíz | Se distinguía «no existe» de «no es tuyo». |
 | Detectado por | Revisión del eje D (01/12) |
-| Responsable (propuesto) | Rodrigo |
+| Responsable (dueño del área) | Iván |
 
 **DEF-10 · JWT de 30 minutos (la política pide 15)**
 
@@ -171,7 +171,7 @@
 | Estado | Cerrado |
 | Causa raíz | Valor fijado en el 2.º parcial y no revisado. |
 | Detectado por | Revisión del eje D (01/12) |
-| Responsable (propuesto) | Iván |
+| Responsable (dueño del área) | Iván |
 
 **DEF-11 · Búsqueda sin límite de longitud**
 
@@ -186,7 +186,7 @@
 | Estado | Cerrado |
 | Causa raíz | Faltaba validación de entrada en el controller. |
 | Detectado por | Revisión del eje D (01/12) |
-| Responsable (propuesto) | Tomás |
+| Responsable (dueño del área) | Tomás |
 
 **DEF-12 · Página de bienvenida de WildFly sin CSP ni nosniff y fuentes de terceros sin SRI**
 
@@ -201,7 +201,7 @@
 | Estado | Cerrado |
 | Causa raíz | La raíz de Undertow no pasa por el filtro de la app; las fuentes venían de Google. |
 | Detectado por | ZAP en la CI (02/12) |
-| Responsable (propuesto) | Iván |
+| Responsable (dueño del área) | Rodrigo |
 
 **DEF-13 · 33 bugs y 3 vulnerabilidades en el análisis estático**
 
@@ -216,7 +216,7 @@
 | Estado | Cerrado |
 | Causa raíz | Promesas sin manejar, Math.random en sal y código de pedido, SecureRandom por llamada, synchronized perdido. |
 | Detectado por | SonarQube en la CI (02/12) |
-| Responsable (propuesto) | Rodrigo |
+| Responsable (dueño del área) | Rodrigo |
 
 **DEF-14 · El reproceso de la DLQ no existía**
 
@@ -231,13 +231,13 @@
 | Estado | Cerrado |
 | Causa raíz | Se había implementado sólo la lectura. |
 | Detectado por | Revisión del eje C (01/12) |
-| Responsable (propuesto) | Nicolás |
+| Responsable (dueño del área) | Iván |
 
 **DEF-15 · Las cuentas creadas por registro se pierden al reiniciar el servidor**
 
 | Campo | Valor |
 |---|---|
-| Severidad / prioridad | Mayor / Media |
+| Severidad / prioridad | Crítica / Media |
 | HU | HU08 |
 | Pasos para reproducir | Registrar una cuenta → reiniciar WildFly → ingresar |
 | Esperado | La cuenta sigue existiendo |
@@ -246,7 +246,7 @@
 | Estado | Cerrado |
 | Causa raíz | Los usuarios no se habían migrado a JPA (sólo pedidos, outbox e inbox). Se agregó UsuarioJpa + V5 + semilla al arrancar. |
 | Detectado por | Prueba de resiliencia (02/12) |
-| Responsable (propuesto) | Nicolás |
+| Responsable (dueño del área) | Folco |
 
 **DEF-16 · El stock no se descuenta al confirmar un pedido**
 
@@ -261,7 +261,7 @@
 | Estado | Cerrado |
 | Causa raíz | El diseño validaba stock pero no definía la reserva (la reserva vía ERP se descartó con SOAP). Se agregó V6 stock_producto con UPDATE condicional atómico en la transacción del pedido y devolución al cancelar. |
 | Detectado por | Revisión de reglas de negocio (02/12) y auditoría |
-| Responsable (propuesto) | Folco |
+| Responsable (dueño del área) | Folco |
 
 **DEF-17 · ZAP marca SQL Injection (booleana) intermitente en POST /ia/interpretar**
 
@@ -276,7 +276,7 @@
 | Estado | Cerrado |
 | Causa raíz | Falso positivo: el endpoint no usa SQL y las respuestas a los tres payloads son idénticas; la variación la producía el propio escaneo, que con token ADMIN prendía y apagaba la IA vía PUT /admin/ia/habilitada. Se excluyó ese endpoint del escaneo activo (lo prueban Newman y Schemathesis); todas las reglas siguen activas en el resto de la API. |
 | Detectado por | ZAP en la CI (02/12) |
-| Responsable (propuesto) | Iván |
+| Responsable (dueño del área) | Nicolás |
 
 **DEF-18 · Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas**
 
@@ -291,13 +291,13 @@
 | Estado | Cerrado |
 | Causa raíz | Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error). |
 | Detectado por | Trivy en la CI, una vez corregido el paso (02/12) |
-| Responsable (propuesto) | Iván |
+| Responsable (dueño del área) | Rodrigo |
 
 **DEF-19 · Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos**
 
 | Campo | Valor |
 |---|---|
-| Severidad / prioridad | Mayor / Alta |
+| Severidad / prioridad | Crítica / Alta |
 | HU | HU08 |
 | Pasos para reproducir | Desde otra máquina, 5 logins fallidos con admin@gomarket.com.ar |
 | Esperado | El admin real sigue pudiendo entrar desde su máquina |
@@ -306,7 +306,7 @@
 | Estado | Cerrado |
 | Causa raíz | El bloqueo de SEC-03 contaba sólo por correo. Ahora cuenta por correo + IP y hay un tope de 20 fallos por IP para quien prueba muchas cuentas. |
 | Detectado por | Auditoría independiente (02/12) |
-| Responsable (propuesto) | Iván |
+| Responsable (dueño del área) | Iván |
 
 **DEF-20 · La API aceptaba cuerpos de cualquier tamaño**
 
@@ -321,4 +321,4 @@
 | Estado | Cerrado |
 | Causa raíz | Faltaba un tope de tamaño (OWASP API4). Se agregó TamanioMaximoFilter (64 KB) y max-post-size de 1 MB en Undertow. |
 | Detectado por | Auditoría independiente (02/12) |
-| Responsable (propuesto) | Tomás |
+| Responsable (dueño del área) | Tomás |

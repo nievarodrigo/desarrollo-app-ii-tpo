@@ -160,7 +160,7 @@ DEFECTOS = [
     ("DEF-14", "El reproceso de la DLQ no existía", "Menor", "Media", "HU07",
      "ADMIN quiere reprocesar un mensaje muerto", "Endpoint de reproceso", "Sólo se podía ver la DLQ",
      "ReprocesoDlqTest", "Cerrado", "Se había implementado sólo la lectura.", "Revisión del eje C (01/12)", "Nicolás"),
-    ("DEF-15", "Las cuentas creadas por registro se pierden al reiniciar el servidor", "Mayor", "Media", "HU08",
+    ("DEF-15", "Las cuentas creadas por registro se pierden al reiniciar el servidor", "Crítica", "Media", "HU08",
      "Registrar una cuenta → reiniciar WildFly → ingresar", "La cuenta sigue existiendo", "401: el repositorio de usuarios es en memoria (los pedidos sí persisten)",
      "UsuarioJpaTest · resiliencia.sh (R1)", "Cerrado", "Los usuarios no se habían migrado a JPA (sólo pedidos, outbox e inbox). Se agregó UsuarioJpa + V5 + semilla al arrancar.", "Prueba de resiliencia (02/12)", "Nicolás"),
     ("DEF-16", "El stock no se descuenta al confirmar un pedido", "Mayor", "Media", "HU02",
@@ -172,13 +172,37 @@ DEFECTOS = [
     ("DEF-18", "Jackson 2.15.2 (transitivo de Flyway y del SDK de Anthropic) con 7 CVE altas", "Mayor", "Alta", "—",
      "Trivy sobre pom.xml y el WAR", "0 CVE altas o críticas", "7 HIGH en jackson-core y jackson-databind 2.15.2",
      "job seguridad (trivy.txt)", "Cerrado", "Versión transitiva sin fijar; además el escaneo no corría (dos rutas a trivy fs y tee ocultaba el error).", "Trivy en la CI, una vez corregido el paso (02/12)", "Iván"),
-    ("DEF-19", "Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos", "Mayor", "Alta", "HU08",
+    ("DEF-19", "Cualquiera podía bloquear 15 minutos la cuenta de otro (por ejemplo, la del admin) con 5 intentos fallidos", "Crítica", "Alta", "HU08",
      "Desde otra máquina, 5 logins fallidos con admin@gomarket.com.ar", "El admin real sigue pudiendo entrar desde su máquina", "429 para el admin durante 15 minutos (bloqueo de cuenta como denegación de servicio)",
      "BloqueoPorIpTest · auditoría independiente (02/12)", "Cerrado", "El bloqueo de SEC-03 contaba sólo por correo. Ahora cuenta por correo + IP y hay un tope de 20 fallos por IP para quien prueba muchas cuentas.", "Auditoría independiente (02/12)", "Iván"),
     ("DEF-20", "La API aceptaba cuerpos de cualquier tamaño", "Menor", "Media", "—",
      "POST /ia/interpretar con un cuerpo de 2 MB", "413 sin procesar el cuerpo", "200 (se leía y procesaba todo)",
      "TamanioMaximoFilterTest · prueba en vivo (100 KB → 413)", "Cerrado", "Faltaba un tope de tamaño (OWASP API4). Se agregó TamanioMaximoFilter (64 KB) y max-post-size de 1 MB en Undertow.", "Auditoría independiente (02/12)", "Tomás"),
 ]
+
+# Responsables según los roles del equipo (Líder: Rodrigo · Back: Iván · Front: Tomás · Datos: Folco · QA: Nicolás).
+# El responsable es el dueño del área: quien verifica el caso o defecto y lo defiende. La implementación de la
+# mayoría de las correcciones la hizo Rodrigo con Claude Code (ver los commits y la declaración de IA).
+RESPONSABLE_POR_ROL = {
+    # Back (Iván): pedidos REST, State, idempotencia, ETag, eventos, autenticación
+    **dict.fromkeys(["CP-13", "CP-14", "CP-15", "CP-16", "CP-17", "CP-18", "CP-19", "CP-20", "CP-36", "CP-39",
+                     "CP-40", "CP-41", "CP-64", "CP-79", "CP-90", "CP-09", "CP-10", "CP-11", "CP-12", "CP-82", "CP-95"], "Iván"),
+    # Datos (Folco): JPA, Flyway, outbox/inbox, usuarios y stock persistentes
+    **dict.fromkeys(["CP-46", "CP-47", "CP-48", "CP-49", "CP-50", "CP-51", "CP-52", "CP-53", "CP-54",
+                     "CP-91", "CP-93", "CP-94"], "Folco"),
+    # QA (Nicolás): suites no funcionales y de resiliencia, contrato, carga, mutation
+    **dict.fromkeys(["CP-24", "CP-25", "CP-26", "CP-27", "CP-28", "CP-68", "CP-69", "CP-70", "CP-71", "CP-72",
+                     "CP-73", "CP-83", "CP-89"], "Nicolás"),
+    # Front (Tomás): tienda, E2E, accesibilidad
+    **dict.fromkeys(["CP-57", "CP-58", "CP-96"], "Tomás"),
+    # Líder (Rodrigo): CI, análisis estático, arranque, IA, seguridad transversal
+    **dict.fromkeys(["CP-74", "CP-75", "CP-84"], "Rodrigo"),
+    # Defectos
+    "DEF-14": "Iván", "DEF-15": "Folco", "DEF-16": "Folco", "DEF-17": "Nicolás", "DEF-19": "Iván",
+    "DEF-09": "Iván", "DEF-02": "Tomás", "DEF-03": "Iván", "DEF-12": "Rodrigo", "DEF-18": "Rodrigo",
+}
+CASOS = [c[:-1] + (RESPONSABLE_POR_ROL.get(c[0], c[-1]),) for c in CASOS]
+DEFECTOS = [d[:-1] + (RESPONSABLE_POR_ROL.get(d[0], d[-1]),) for d in DEFECTOS]
 
 WORKAROUND = {
 
@@ -207,7 +231,7 @@ def tabla_defectos():
     for d in DEFECTOS:
         campos = [("Severidad / prioridad", f"{d[2]} / {d[3]}"), ("HU", d[4]), ("Pasos para reproducir", d[5]),
                   ("Esperado", d[6]), ("Obtenido", d[7]), ("Evidencia", d[8]), ("Estado", d[9]),
-                  ("Causa raíz", d[10]), ("Detectado por", d[11]), ("Responsable (propuesto)", d[12])]
+                  ("Causa raíz", d[10]), ("Detectado por", d[11]), ("Responsable (dueño del área)", d[12])]
         if d[0] in WORKAROUND:
             campos.append(("Workaround y plan", WORKAROUND[d[0]]))
         fichas.append(f"**{d[0]} · {d[1]}**\n\n| Campo | Valor |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in campos))
