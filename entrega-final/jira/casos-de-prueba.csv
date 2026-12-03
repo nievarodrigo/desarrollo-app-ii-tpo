@@ -380,7 +380,7 @@ Pasos: Análisis + Quality Gate de la cátedra
 Esperado: Gate OK: rating A confiabilidad y seguridad, 0 vulnerabilidades, dup ≤ 3 %, hotspots 100 %
 Automatizado: job sonarqube"
 CP-77 ./scripts/levantar.sh,Test,Alta,testing positivo RNF-01,RNF-01,Rodrigo,Done,"HU RNF-01 · —
-Precondición: Runner sin JDK ni WildFly
+Precondición: Runner sin WildFly ni setup-java
 Pasos: ./scripts/levantar.sh
 Esperado: Sistema arriba en < 15 min (medido 136 s local)
 Automatizado: job sistema"

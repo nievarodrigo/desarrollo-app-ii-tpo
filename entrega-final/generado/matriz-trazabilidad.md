@@ -40,11 +40,11 @@
 | HU09 | CA3 | CP-82 | E2E-02; Newman 02 | ✅ pasa | CI · job sistema | DEF-01 |
 | RNF-01 | — | CP-34, CP-77, CP-78 | GitHub Actions (CI); job docker; job sistema | ✅ pasa | CI · job backend, CI · job docker, CI · job sistema | — |
 | RNF-02 | — | CP-76, CP-89 | job sonarqube; pitest-maven (job backend) | ✅ pasa | CI · job backend, CI · job sonarqube | DEF-13 |
-| RNF-03 | — | CP-73, CP-74, CP-75, CP-84, CP-96 | CabecerasDeSeguridadFilterTest; Newman; TamanioMaximoFilterTest; ZAP; job seguridad; prueba en vivo; scripts/pruebas/zap.sh | ✅ pasa | CI · job seguridad, CI · job sistema | DEF-12, DEF-18, DEF-20 |
+| RNF-03 | — | CP-73, CP-74, CP-75, CP-84, CP-96 | CabecerasDeSeguridadFilterTest; Newman; TamanioMaximoFilterTest; ZAP; job seguridad; prueba en vivo; scripts/pruebas/zap.sh | ✅ pasa | CI · job seguridad, CI · job sistema, CI · job zap | DEF-12, DEF-18, DEF-20 |
 | RNF-04 | — | CP-61 | e2e/tests/accesibilidad.spec.mjs | ✅ pasa | CI · job sistema | DEF-06 |
 | RNF-05 | — | CP-68, CP-69 | scripts/pruebas/contrato.sh | ✅ pasa | CI · job sistema | — |
 
-**Huecos: 0** — todo criterio de HU y todo RNF tiene al menos un caso. **Casos o defectos sin vínculo a una HU o RNF: 0**. El resultado de cada fila sale de los casos ejecutados en el run del tag; un caso sin ejecutar no cuenta como pasado.
+**Huecos: 0** — todo criterio de HU y todo RNF tiene al menos un caso. **Casos o defectos sin vínculo a una HU o RNF: 0**. El resultado de cada fila sale de sus casos ejecutados: los automáticos corren en la CI, que falla si cualquier test o aserción falla, así que un run en verde implica que todos pasaron (detalle por test en los artefactos `reportes-backend`, `reportes-sistema` y `reportes-seguridad`). Los manuales ejecutados se registran en la especificación. Un caso sin ejecutar no cuenta como pasado.
 
 
 **Requisitos no funcionales (vínculo de los casos transversales):**

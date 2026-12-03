@@ -179,7 +179,7 @@ Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 | **Resiliencia** | `scripts/pruebas/resiliencia.sh`: kill -9 con mensajes en la cola, sin pérdidas ni duplicados; mensaje veneno → DLQ |
 | **Carga** | k6, 50 usuarios × 5 min sobre el código final: p95 = 7,1 ms, 0 % de errores (59.150 requests) |
 | **Seguridad** | OWASP ZAP (baseline + activo autenticado), Trivy (dependencias), gitleaks (todo el historial) |
-| **Arranque** | El job `sistema` levanta todo con `./scripts/levantar.sh` en un runner sin Java ni WildFly; el job `docker`, con `docker compose` |
+| **Arranque** | El job `sistema` levanta todo con `./scripts/levantar.sh` en un runner sin WildFly y sin `setup-java` (la imagen de GitHub trae Java 25, que el script detecta y usa); el job `docker`, con `docker compose` |
 
 Detalle: [informe de testing](entrega-final/Clase15_Grupo5_Ecommerce_Testing.md) (plan, matriz, 98 casos, ejecución, defectos, seguridad, IA).
 

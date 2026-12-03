@@ -62,7 +62,7 @@ Todas las historias comprometidas en la entrega de diseño (06/11) más las dos 
 | Seguridad dinámica | Baseline pasivo + escaneo activo autenticado sobre la API | OWASP ZAP 2.16.1 | Cada push (job `zap`) |
 | Seguridad estática | Secretos en todo el historial; CVE de dependencias | gitleaks 8.30.1, Trivy 0.76.2 | Cada push (job `seguridad`) |
 | Análisis estático | Quality Gate de la cátedra | SonarQube 26.10 Community (efímero en la CI) | Cada push (job `sonarqube`) |
-| Arranque reproducible | G1 en un runner sin JDK ni WildFly | `./scripts/levantar.sh` / `docker compose up` | Cada push (jobs `sistema` y `docker`) |
+| Arranque reproducible | G1 en un runner sin WildFly y sin `setup-java` (la imagen trae Java 25, que el script usa) | `./scripts/levantar.sh` / `docker compose up` | Cada push (jobs `sistema` y `docker`) |
 | Exploratorio | Datos inválidos, doble click, volver atrás, sesión vencida, recarga en medio de una operación, dos usuarios | Navegador | Antes de la entrega (`INFORME-PRUEBAS.pdf`, 41 pruebas) |
 
 **Técnicas de diseño de casos.** Particiones de equivalencia (clave válida, ausente o mal formada), valores límite (1 y 50 ítems, stock exacto, 100 caracteres de búsqueda, 500 de consulta de IA, JWT que vence en el segundo exacto, precio máximo 10⁹), tabla de transiciones (los 49 pares estado × evento), inyección de fallas (broker caído, proveedor de IA lento, roto o con salida inventada) y casos de abuso (OWASP API Top 10 y LLM Top 10).
@@ -107,7 +107,7 @@ Escala: 1 (baja) a 3 (alta). Exposición = P × I.
 | R10 | La API se aparta del contrato publicado | 2 | 1 | 2 | Schemathesis (957 casos) |
 | R11 | Degradación de rendimiento bajo carga | 1 | 2 | 2 | k6 50 VU × 5 min |
 | R12 | Barreras de accesibilidad | 2 | 1 | 2 | axe a 3 anchos (WCAG 2.2 AA) |
-| R13 | El sistema no levanta en la máquina del docente (G1) | 1 | 3 | 3 | Job `sistema` sin JDK previo + job `docker` |
+| R13 | El sistema no levanta en la máquina del docente (G1) | 1 | 3 | 3 | Job `sistema` sin `setup-java` ni WildFly + job `docker` |
 | R14 | Un secreto queda en el historial (G6) | 1 | 3 | 3 | gitleaks sobre todos los commits en cada push |
 
 ---
@@ -262,7 +262,7 @@ Tipos: **positivo** (camino feliz), **negativo** (entrada inválida, permiso ins
 
 ## 5. Informe de ejecución
 
-Ejecución en GitHub Actions (run 47157859326 del 03/12 sobre el commit 641aa78, el mismo código del tag: 7/7 jobs en 7 min 14 s) y la misma suite en local. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código sobre el código del tag (02/12), con resultados idénticos: 310 tests, 0 fallas, 0 errores en Java, y 110/0 en JS. El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
+Ejecución en GitHub Actions (run 47157859326 del 03/12 sobre el commit 641aa78, el mismo código del tag: 7/7 jobs en 7 min 14 s) y la misma suite en local. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas, sin cambios de código, el 03/12 sobre el código final (después de los arreglos de ese día), con resultados idénticos: 310 tests, 0 fallas y 0 errores en Java, y 110/0 en JS. El 02/12 se había hecho lo mismo con la suite de entonces (305 tests). El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
 
 ### 5.1 Totales por nivel
 
@@ -281,7 +281,7 @@ Ejecución en GitHub Actions (run 47157859326 del 03/12 sobre el commit 641aa78,
 | Secretos + dependencias | todo el historial + WAR | 0 / 0 | — | 0 | ≈ 30 s |
 | **Pipeline completo** | 7 jobs en paralelo | 7 | 0 | 0 | **7 min 14 s** (máx. 15) |
 
-Criterios de aceptación: **38 de 38 ejecutados y pasados (100 %)**, en las 9 HU. Ningún criterio de una HU Must falla.
+Criterios de aceptación: **38 de 38 ejecutados y pasados (100 %)**, en las 9 HU. Ningún criterio de una HU Must falla. Respaldo: cada criterio tiene al menos un caso automatizado (matriz, sección 3). Esos casos corren en la CI, que falla si cualquier aserción falla; el run en verde implica que todos pasaron, y el detalle por test está en los artefactos del run. *Límite declarado:* el éxito del reproceso de la DLQ con un pedido real se prueba a nivel de servicio (`ReprocesoDlqTest`, `BuzonMensajesMuertosJpaTest`). Por HTTP se prueban 403 y 404 (Newman) y, después de un reinicio, el 422 de un mensaje veneno (`resiliencia.sh` R3), pero no un 200 de punta a punta con JMS real.
 
 ### 5.2 Cobertura
 
@@ -341,7 +341,7 @@ Quality Gate **«Catedra DAPII»**, creado con las condiciones de la cátedra y 
 | Security hotspots revisados | 100 % (0 hotspots) | 100 % | ✅ |
 | Mantenibilidad | A (53 code smells, ninguno bloqueante ni crítico) | informativo | ✅ |
 
-9.526 líneas analizadas (Java + JavaScript). El primer análisis encontró **33 bugs y 3 vulnerabilidades** (DEF-13); se corrigieron todos antes del tag. Captura: resumen del job `sonarqube` en el run del tag.
+9.620 líneas analizadas (Java + JavaScript). El primer análisis encontró **33 bugs y 3 vulnerabilidades** (DEF-13); se corrigieron todos antes del tag. Captura: resumen del job `sonarqube` en el run del tag.
 
 ---
 

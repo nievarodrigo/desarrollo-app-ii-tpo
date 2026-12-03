@@ -10,7 +10,7 @@
 | bugs | 0 |
 | code_smells | 53 |
 | duplicated_lines_density | 0.0 |
-| ncloc | 9526 |
+| ncloc | 9620 |
 | reliability_rating | 1.0 |
 | security_hotspots | 0 |
 | security_rating | 1.0 |

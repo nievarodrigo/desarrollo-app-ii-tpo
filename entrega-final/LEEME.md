@@ -24,7 +24,7 @@ Los fuentes en Markdown están al lado de cada PDF. Para regenerarlos: `python3 
 
 | Cód. | Condición | Estado | Cómo se verifica |
 |---|---|---|---|
-| G1 | Build reproducible desde cero, un comando, ≤ 15 min | ✅ | `./scripts/levantar.sh` (README, primera sección). Medido en limpio: 136 s. La CI lo corre en un runner sin Java. Alternativa: `docker compose up --build` |
+| G1 | Build reproducible desde cero, un comando, ≤ 15 min | ✅ | `./scripts/levantar.sh` (README, primera sección). Medido en limpio: 136 s. La CI lo corre en el job `sistema`, sin WildFly ni `setup-java` (la imagen trae Java 25). Alternativa: `docker compose up --build` |
 | G2 | Tag `v1.0-final` en `main` antes de las 08:00 del 04/12 | ✅ | Merge de `entrega-final` a `main` por PR (#7 y #8) y tag anotado `v1.0-final` sobre `main` |
 | G3 | CI en verde (compila, todos los tests y análisis estático) sobre el tag | ✅ | 7 jobs en paralelo; run 47157859326 del 03/12 sobre el commit 641aa78, el mismo código del tag: 7/7 jobs en 7 min 14 s. El run del tag se ve en GitHub Actions. La alerta intermitente de ZAP se resolvió de raíz (DEF-17) |
 | G4 | Plan, matriz, informe de ejecución y registro de defectos en Teams | ⏳ **equipo** | Subir `pdf/Clase15_Grupo5_Ecommerce_Testing.pdf` (contiene los cuatro) y el resto de `pdf/` |

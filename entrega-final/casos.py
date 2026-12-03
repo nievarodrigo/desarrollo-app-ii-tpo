@@ -94,7 +94,7 @@ CASOS = [
     ("CP-74", "RNF-03", "—", NEG, "Alta", "Repo clonado con todo el historial", "gitleaks git", "0 secretos (5 falsos positivos justificados en .gitleaksignore)", "job seguridad", "Iván"),
     ("CP-75", "RNF-03", "—", NEG, "Alta", "WAR empaquetado", "Trivy sobre pom.xml y el WAR", "0 CVE altas o críticas", "job seguridad", "Iván"),
     ("CP-76", "RNF-02", "—", POS, "Alta", "SonarQube efímero", "Análisis + Quality Gate de la cátedra", "Gate OK: rating A confiabilidad y seguridad, 0 vulnerabilidades, dup ≤ 3 %, hotspots 100 %", "job sonarqube", "Rodrigo"),
-    ("CP-77", "RNF-01", "—", POS, "Alta", "Runner sin JDK ni WildFly", "./scripts/levantar.sh", "Sistema arriba en < 15 min (medido 136 s local)", "job sistema", "Rodrigo"),
+    ("CP-77", "RNF-01", "—", POS, "Alta", "Runner sin WildFly ni setup-java", "./scripts/levantar.sh", "Sistema arriba en < 15 min (medido 136 s local)", "job sistema", "Rodrigo"),
     ("CP-78", "RNF-01", "—", POS, "Media", "Runner con Docker", "docker compose up --build", "Healthcheck OK y catálogo responde", "job docker", "Rodrigo"),
     ("CP-79", "HU06", "CA3", NEG, "Alta", "—", "Los 49 pares estado × evento", "17 válidos al estado esperado; 32 inválidos → 409 sin cambiar el pedido", "MatrizDeTransicionesTest", "Folco"),
     ("CP-80", "HU08", "CA5", NEG, "Alta", "—", "JWT malformado, alg=none, otra clave, otro emisor, rol desconocido, vencido en el segundo exacto", "401 en todos; un segundo antes, válido", "JwtInvalidosTest", "Iván"),
@@ -282,6 +282,8 @@ def evidencia_de(caso):
     a = caso[8]
     if a.startswith("manual"):
         return "manual"
+    if "zap" in a.lower():
+        return "CI · job zap"
     if ".mjs" in a and "e2e/" not in a:
         return "CI · job frontend"
     if any(k in a for k in ("Newman", "e2e/", "E2E", ".sh", "carga/", "contrato", "postman", "job sistema", "prueba en vivo")):
@@ -290,8 +292,6 @@ def evidencia_de(caso):
         return "CI · job seguridad"
     if "job sonarqube" in a:
         return "CI · job sonarqube"
-    if "zap" in a.lower():
-        return "CI · job zap"
     if "job docker" in a:
         return "CI · job docker"
     return "CI · job backend"
@@ -332,7 +332,7 @@ def matriz():
     sin_vinculo += [d[0] for d in DEFECTOS if d[4] not in RNF and d[4] not in CRITERIOS]
     resumen = (f"\n**Huecos: {len(huecos)}** {('(' + ', '.join(huecos) + ')') if huecos else '— todo criterio de HU y todo RNF tiene al menos un caso.'} "
                f"**Casos o defectos sin vínculo a una HU o RNF: {len(sin_vinculo)}**{(' (' + ', '.join(sin_vinculo) + ')') if sin_vinculo else ''}. "
-               f"El resultado de cada fila sale de los casos ejecutados en el run del tag; un caso sin ejecutar no cuenta como pasado.\n")
+               f"El resultado de cada fila sale de sus casos ejecutados: los automáticos corren en la CI, que falla si cualquier test o aserción falla, así que un run en verde implica que todos pasaron (detalle por test en los artefactos `reportes-backend`, `reportes-sistema` y `reportes-seguridad`). Los manuales ejecutados se registran en la especificación. Un caso sin ejecutar no cuenta como pasado.\n")
     rnf_tabla = "\n\n**Requisitos no funcionales (vínculo de los casos transversales):**\n\n| Id | Requisito |\n|---|---|\n" + \
         "\n".join(f"| {k} | {v} |" for k, v in RNF.items()) + "\n"
     return "\n".join(filas) + "\n" + resumen + rnf_tabla

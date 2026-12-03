@@ -76,7 +76,7 @@
 | CP-74 | RNF-03 · — | negativo | Alta | Repo clonado con todo el historial | gitleaks git | 0 secretos (5 falsos positivos justificados en .gitleaksignore) | sí · job seguridad |
 | CP-75 | RNF-03 · — | negativo | Alta | WAR empaquetado | Trivy sobre pom.xml y el WAR | 0 CVE altas o críticas | sí · job seguridad |
 | CP-76 | RNF-02 · — | positivo | Alta | SonarQube efímero | Análisis + Quality Gate de la cátedra | Gate OK: rating A confiabilidad y seguridad, 0 vulnerabilidades, dup ≤ 3 %, hotspots 100 % | sí · job sonarqube |
-| CP-77 | RNF-01 · — | positivo | Alta | Runner sin JDK ni WildFly | ./scripts/levantar.sh | Sistema arriba en < 15 min (medido 136 s local) | sí · job sistema |
+| CP-77 | RNF-01 · — | positivo | Alta | Runner sin WildFly ni setup-java | ./scripts/levantar.sh | Sistema arriba en < 15 min (medido 136 s local) | sí · job sistema |
 | CP-78 | RNF-01 · — | positivo | Media | Runner con Docker | docker compose up --build | Healthcheck OK y catálogo responde | sí · job docker |
 | CP-79 | HU06 · CA3 | negativo | Alta | — | Los 49 pares estado × evento | 17 válidos al estado esperado; 32 inválidos → 409 sin cambiar el pedido | sí · MatrizDeTransicionesTest |
 | CP-80 | HU08 · CA5 | negativo | Alta | — | JWT malformado, alg=none, otra clave, otro emisor, rol desconocido, vencido en el segundo exacto | 401 en todos; un segundo antes, válido | sí · JwtInvalidosTest |
