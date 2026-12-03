@@ -389,7 +389,7 @@ html[data-tema='oscuro'] .anuncio { color: #cfe6da; }
   min-height: var(--alto-cabecera);
   display: flex;
   align-items: center;
-  gap: clamp(0.6rem, 1.8vw, 1.6rem);
+  gap: clamp(0.6rem, 1.5vw, 1.35rem);
 }
 
 .marca {
@@ -507,8 +507,8 @@ html[data-tema='oscuro'] .anuncio { color: #cfe6da; }
   background: var(--acento);
   transition: right var(--transicion);
 }
-.navegacion a:hover { color: var(--tinta); }
-.navegacion a:hover::after { right: 0; }
+.navegacion a:is(:hover, :focus-visible) { color: var(--tinta); }
+.navegacion a:is(:hover, :focus-visible)::after { right: 0; }
 
 /* --------------------------------- Buscador ------------------------------ */
 
@@ -541,6 +541,7 @@ html[data-tema='oscuro'] .anuncio { color: #cfe6da; }
   box-shadow: 0 0 0 3.5px var(--acento-suave);
 }
 .buscador input::-webkit-search-cancel-button { display: none; }
+.buscador--panel input { padding-inline-end: 2rem; font-size: var(--t-sm); }
 
 .buscador__lupa {
   position: absolute;
