@@ -13,7 +13,7 @@ GOMARKET es un e-commerce construido con **Jakarta EE 10 sobre WildFly 41**. Un 
 Lo que distingue a esta entrega:
 
 - **Integración resiliente de punta a punta.** Una compra no se pierde ni se duplica aunque se caigan la red, el broker o el proveedor de IA. Se combinan Idempotency-Key, Transactional Outbox, consumidor idempotente, DLQ con reproceso, timeout de 5 s, circuit breaker y fallback. Lo prueba un script automático que hace `kill -9` del servidor con mensajes en la cola.
-- **Calidad medida y exigida por el pipeline.** 305 tests de backend y 110 de front; cobertura de negocio de 90,5 % de líneas y 80,1 % de ramas; mutation score de 85 %; 75 requests de API; 957 casos de contrato; 6 E2E; accesibilidad WCAG 2.2 AA; carga con p95 de 7,7 ms; ZAP, Trivy, gitleaks y el Quality Gate de SonarQube. Corren 7 jobs en paralelo en unos 5,5 minutos.
+- **Calidad medida y exigida por el pipeline.** 310 tests de backend y 110 de front; cobertura de negocio de 90,6 % de líneas y 80,4 % de ramas; mutation score de 85 %; 75 requests de API; 957 casos de contrato; 6 E2E; accesibilidad WCAG 2.2 AA; carga con p95 de 7,1 ms; ZAP, Trivy, gitleaks y el Quality Gate de SonarQube. Corren 7 jobs en paralelo en unos 5,5 minutos.
 - **Reproducible desde cero.** Un comando levanta app, base y broker en una máquina limpia: medido en 136 s. También funciona con `docker compose up`.
 
 ---
@@ -51,7 +51,7 @@ Dominio propio aprobado al inicio del cuatrimestre: un **e-commerce de tecnolog�
 │  Negocio        CatalogoService · PedidoService (@Transactional) · AuthService · GatewayIA       │
 │                 IdempotenciaPedidos · ReprocesoDlq · patrón State (EstadosPedido)                │
 │  Datos          Repositories (puertos) → PedidoJpa, UsuarioJpa, OutboxPedidos, RegistroDeMensajes│
-│                 CatalogoEnMemoria (JSON semilla) · Flyway V1–V6 · datasource GomarketDS (H2)     │
+│                 CatalogoEnMemoria (JSON semilla) · Flyway V1–V7 · datasource GomarketDS (H2)     │
 │  Mensajería     ProcesarPedidoQueue ──► ProcesarPedidoMDB            (punto a punto)              │
 │  (Artemis)      PedidoConfirmadoTopic ─► NotificacionMDB · AuditoriaMDB · EstadisticasMDB (pub/sub)│
 │                 ProcesarPedidoDLQ ─────► MensajesMuertosMDB → buzón → reproceso (ADMIN)          │
@@ -157,16 +157,16 @@ Evitamos agregar patrones sin un problema que los justifique ("patronitis", Clas
 | Aspecto | Resultado | Dónde |
 |---|---|---|
 | Arranque reproducible (G1) | Un comando, 136 s en una máquina limpia; también `docker compose up` | ADR-015, jobs `sistema` y `docker` |
-| Pipeline (G3) | 7 jobs en paralelo, en verde sobre el tag `v1.0-final` (run 46981275004: 7 min 24 s, máximo 15) | `.github/workflows/ci.yml` |
-| Cobertura de negocio | 90,5 % de líneas / 80,1 % de ramas (falla el build si baja de 80/70) | JaCoCo |
+| Pipeline (G3) | 7 jobs en paralelo, en verde (run 47157859326 del 03/12 sobre el commit 641aa78, el mismo código del tag: 7/7 jobs en 7 min 14 s; máximo 15) | `.github/workflows/ci.yml` |
+| Cobertura de negocio | 90,6 % de líneas / 80,4 % de ramas (falla el build si baja de 80/70) | JaCoCo |
 | Mutation score | 85 % (umbral 60 %); 8 de 8 mutaciones manuales detectadas | PIT |
 | Quality Gate | Aprobado: rating A en confiabilidad y seguridad, 0 vulnerabilidades, 0 % de duplicación | SonarQube |
 | API y contrato | 75 requests / 150 aserciones; 957 casos de contrato | Newman, Schemathesis |
 | E2E y accesibilidad | 6 escenarios críticos; WCAG 2.2 AA sin violaciones serias a 360/768/1280 px | Playwright + axe |
-| Carga | 50 usuarios × 5 min: p95 = 7,7 ms, 0 % de errores | k6 |
+| Carga | 50 usuarios × 5 min sobre el código final: p95 = 7,1 ms, 0 % de errores | k6 |
 | Seguridad | ZAP 0 Medium; Trivy 0 CVE altas o críticas; gitleaks 0 secretos | jobs `zap` y `seguridad` |
 
-Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 96 casos, ejecución, 20 defectos, seguridad, IA y lecciones).
+Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 98 casos, ejecución, 21 defectos, seguridad, IA y lecciones).
 
 ### 8.1 Checklist de requisitos transversales (sección 6 de la consigna)
 
@@ -199,7 +199,7 @@ Detalle completo: `Clase15_Grupo5_Ecommerce_Testing.pdf` (plan, matriz, 96 casos
 
 - PostgreSQL en producción (ADR-014) y un pool de conexiones dimensionado con la prueba de carga.
 - Probar el eval set contra Claude Haiku en un job nocturno con presupuesto, además del modelo local.
-- Separar Pedido y Catálogo en servicios desplegables por separado *si* la carga lo justifica. Los puertos y la mensajería ya lo permiten, y la prueba de carga (p95 = 7,7 ms) hoy no lo justifica.
+- Separar Pedido y Catálogo en servicios desplegables por separado *si* la carga lo justifica. Los puertos y la mensajería ya lo permiten, y la prueba de carga (p95 = 7,1 ms) hoy no lo justifica.
 - Pruebas visuales automatizadas y Lighthouse en la CI.
 
 ## 11. Reflexión: qué decisión de arquitectura cambiaríamos
@@ -253,7 +253,7 @@ Roles acordados por el equipo. El mismo reparto está en la columna «Responsabl
 | Rodrigo Nieva · **Líder** | Coordinación, arquitectura, pipeline de CI, análisis estático (Sonar, gitleaks, Trivy), gateway de IA, arranque con un comando y Docker |
 | Iván Karkoszka · **Back** | API REST de pedidos, patrón State (409), Idempotency-Key, ETag, eventos pub/sub, autenticación JWT, roles y bloqueo por intentos |
 | Tomás Ruzak · **Front** | Tienda (catálogo, carrito, usuario, Mis pedidos), cliente HTTP, E2E con Playwright y accesibilidad |
-| Folco Suarez · **Datos** | JPA y Data Mapper, migraciones Flyway V1–V6, outbox/inbox, usuarios persistentes y reserva de stock |
+| Folco Suarez · **Datos** | JPA y Data Mapper, migraciones Flyway V1–V7, outbox/inbox, usuarios persistentes y reserva de stock |
 | Nicolás Massimino · **QA** | Conduce la prueba: estrategia, métricas, riesgos y defectos; mensajería y resiliencia (DLQ, kill -9), contrato (Schemathesis), carga (k6), ZAP y mutation testing |
 
 Cualquier integrante puede ser interrogado sobre cualquier parte. Este reparto define quién conduce cada tema, no quién lo sabe.

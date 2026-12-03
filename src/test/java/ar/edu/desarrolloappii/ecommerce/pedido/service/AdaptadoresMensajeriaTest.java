@@ -92,7 +92,7 @@ class AdaptadoresMensajeriaTest {
     @Test
     void laDlqRegistraElMensajeConSuColaDeOrigen() throws Exception {
         var mdb = new MensajesMuertosMDB();
-        mdb.buzon = new BuzonMensajesMuertos();
+        mdb.buzon = new BuzonMensajesMuertosEnMemoria();
         Message m = mensajeCon("{\"id\":\"p-9\"}");
         when(m.getStringProperty(PublicadorPedidos.PROPIEDAD_ID_MENSAJE)).thenReturn("msg-9");
         when(m.propertyExists("_AMQ_ORIG_QUEUE")).thenReturn(true);
@@ -107,7 +107,7 @@ class AdaptadoresMensajeriaTest {
     @Test
     void laDlqSinColaDeOrigenYNuncaLanza() throws Exception {
         var mdb = new MensajesMuertosMDB();
-        mdb.buzon = new BuzonMensajesMuertos();
+        mdb.buzon = new BuzonMensajesMuertosEnMemoria();
         Message sinOrigen = mensajeCon("x");
         mdb.onMessage(sinOrigen);
         assertNull(mdb.buzon.listar().get(0).colaOrigen());

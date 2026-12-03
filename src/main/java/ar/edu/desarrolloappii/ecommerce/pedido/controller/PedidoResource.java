@@ -7,7 +7,6 @@ import ar.edu.desarrolloappii.ecommerce.pedido.service.IdempotenciaPedidos;
 import ar.edu.desarrolloappii.ecommerce.pedido.service.PedidoService;
 import ar.edu.desarrolloappii.ecommerce.seguridad.controller.AutenticacionFilter;
 import ar.edu.desarrolloappii.ecommerce.shared.dto.ProblemDetail;
-import ar.edu.desarrolloappii.ecommerce.shared.exception.PrecondicionFallidaException;
 import ar.edu.desarrolloappii.ecommerce.shared.http.Etags;
 import ar.edu.desarrolloappii.ecommerce.shared.http.Precondiciones;
 import jakarta.annotation.security.RolesAllowed;
@@ -116,14 +115,11 @@ public class PedidoResource {
     /** Control de concurrencia optimista: el cambio sólo se aplica sobre la versión que el cliente vio. */
     private Response aplicar(String id, EventoPedido evento, String ifMatch) {
         var identidad = AutenticacionFilter.identidadDe(seguridad);
-        if (ifMatch != null && !ifMatch.isBlank()) {
-            Pedido actual = servicio.obtener(id, identidad);
-            if (!Etags.coincide(ifMatch, etag(actual).getValue())) {
-                throw new PrecondicionFallidaException(
-                        "El pedido cambió desde la última vez que lo consultaste. Volvé a pedirlo y reintentá.");
-            }
-        }
-        Pedido actualizado = servicio.aplicarEvento(id, evento, identidad);
+        // La comparación corre dentro de la transacción del servicio, con el pedido bloqueado: no hay
+        // ventana entre comparar la versión y escribir el cambio.
+        boolean conVersion = ifMatch != null && !ifMatch.isBlank();
+        Pedido actualizado = servicio.aplicarEvento(id, evento, identidad,
+                actual -> !conVersion || Etags.coincide(ifMatch, etag(actual).getValue()));
         return Response.ok(actualizado).tag(etag(actualizado)).build();
     }
 

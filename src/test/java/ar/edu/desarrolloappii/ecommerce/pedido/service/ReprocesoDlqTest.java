@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 class ReprocesoDlqTest {
     private static final String ID = "11111111-2222-3333-4444-555555555555";
-    private final BuzonMensajesMuertos buzon = new BuzonMensajesMuertos();
+    private final BuzonMensajesMuertos buzon = new BuzonMensajesMuertosEnMemoria();
     private final PedidoEnMemoria repo = new PedidoEnMemoria();
     private final List<Pedido> publicados = new ArrayList<>();
     private ReprocesoDlq reproceso;

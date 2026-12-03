@@ -9,8 +9,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.Set;
 import java.util.logging.Logger;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Reproceso manual de un mensaje de la DLQ (Dead Letter Channel + intervención humana).
@@ -24,7 +22,6 @@ import java.util.regex.Pattern;
 @jakarta.transaction.Transactional
 public class ReprocesoDlq {
     private static final Logger LOG = Logger.getLogger(ReprocesoDlq.class.getName());
-    private static final Pattern ID_PEDIDO = Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-fA-F-]{1,36})\"");
     private static final Set<String> ESPERANDO = Set.of("PENDIENTE", "ERROR_ENVIO");
 
     @Inject BuzonMensajesMuertos buzon;
@@ -42,13 +39,13 @@ public class ReprocesoDlq {
     public Pedido reprocesar(String idMensaje) {
         var muerto = buzon.buscar(idMensaje)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No hay un mensaje " + idMensaje + " en la DLQ."));
-        Matcher m = ID_PEDIDO.matcher(muerto.cuerpo() == null ? "" : muerto.cuerpo());
-        if (!m.find()) {
+        String idPedido = muerto.idPedido();
+        if (idPedido == null) {
             throw new ContenidoNoProcesableException("El mensaje no trae un pedido reconocible: no se puede reprocesar.");
         }
-        Pedido pedido = repositorio.obtener(m.group(1));
+        Pedido pedido = repositorio.obtener(idPedido);
         if (pedido == null) {
-            throw new ContenidoNoProcesableException("El pedido " + m.group(1) + " no existe: el mensaje sólo queda como registro.");
+            throw new ContenidoNoProcesableException("El pedido " + idPedido + " no existe: el mensaje sólo queda como registro.");
         }
         if (!ESPERANDO.contains(pedido.getEstado())) {
             throw new ConflictoException("El pedido ya está " + pedido.getEstado() + ": no hace falta reprocesarlo.");
