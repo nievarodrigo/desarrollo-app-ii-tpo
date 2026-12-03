@@ -668,6 +668,7 @@ function mostrarEsqueletos(cantidad = 8) {
 function mostrarEstado(tipo) {
   if (!estado || !grilla) return;
   grilla.innerHTML = '';
+  grilla.setAttribute('aria-busy', 'false');
   estado.hidden = false;
   estado.className = `estado estado--${tipo}`;
 
