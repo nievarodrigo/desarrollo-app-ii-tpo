@@ -23,7 +23,7 @@ Esta declaración cumple la condición G8 de los criterios de testing (sección 
 | Claude Code (Anthropic) | Claude Opus 5.5 | Arranque con un comando (`levantar.sh`), Dockerfile y compose; pipeline de CI con SonarQube, ZAP, gitleaks, Trivy, Newman, Schemathesis, Playwright/axe, k6 y resiliencia; colección Newman; E2E; tests de JWT inválidos, de salida del modelo, de matriz de transiciones, de valores límite y de adaptadores JMS; Mis pedidos; registro contra el servidor; usuarios con JPA (V5); reproceso de la DLQ; cabeceras de seguridad; redacción del informe de testing, del documento final y de los ADR 015–016 | Definió prioridades y alcance (SOAP no aplica, no exigir Docker), decidió no reescribir el historial y documentar los falsos positivos, revisó cada cambio y lo defiende | Cada cambio corrió en la CI (7 jobs) y contra WildFly local. Se ensayó la verificación en vivo con 8 mutaciones manuales |
 | Claude Code (Anthropic) | Claude Opus 5.5 | Diagnóstico de los hallazgos de SonarQube (33 bugs, 3 vulnerabilidades) y de ZAP | Aceptó las correcciones salvo una. La primera propuesta para S3551 (agregar `synchronized` a un EJB) generó 2 bugs críticos nuevos (S2654) y se reemplazó por un cerrojo privado en la clase base | Nuevo análisis: Quality Gate OK |
 | Claude Code (agente auditor independiente) | Claude Opus 5.5 | Auditoría de solo lectura contra la rúbrica del docente y los criterios de la Clase 15 (02/12) | Encontró inconsistencias de números en los documentos, el bloqueo de cuenta por terceros (DEF-19), el body sin tope (DEF-20) y el riesgo del stock (DEF-16); todo se corrigió | Nuevas pruebas (`BloqueoPorIpTest`, `TamanioMaximoFilterTest`, `InventarioJpaTest`) y la CI |
-| Claude in Chrome (Anthropic) | Claude Opus 5.5 | Carga del tablero Trello: una tarjeta por caso de prueba y por defecto, generadas desde `entrega-final/casos.py` | Revisó el tablero; los responsables son una propuesta que confirma el equipo | Conteo de tarjetas por lista contra el informe |
+| Claude in Chrome (Anthropic) | Claude Opus 5.5 | Carga y actualización del tablero Trello: una tarjeta por caso de prueba y por defecto, generadas desde `entrega-final/casos.py`, con el responsable asignado según los roles | Definió los roles del equipo (Líder, Back, Front, Datos, QA) y revisó el tablero; cada tarjeta quedó asignada al dueño de su área | Conteo de tarjetas por lista contra el informe |
 | axe-core 4.14 (motor de reglas, no generativo) | — | Detección de barreras WCAG 2.2 AA | Corrigió los 4 tipos de violación | Re-ejecución sin violaciones serias |
 
 **Errores de la IA que detectamos** (también en el informe de testing, 8.2):
@@ -39,7 +39,16 @@ Esta declaración cumple la condición G8 de los criterios de testing (sección 
 
 **Responsabilidad:** el código entregado es del equipo. Cada integrante debe poder explicar la parte que expone y responder sobre código que no escribió (eliminatoria E8).
 
-> Pendiente del equipo antes del viernes: agregar, con el mismo formato, las herramientas de IA usadas en las entregas anteriores (diseño del 06/11 y 2.ª entrega), si las hubo. Cada integrante revisa que su uso personal de IA figure acá.
+### 1.2 Entregas anteriores (diseño y 2.ª entrega)
+
+| Entrega | Herramienta | Para qué se usó | Qué hizo el equipo | Dónde se ve |
+|---|---|---|---|---|
+| Diseño (06/11) | Codex (OpenAI) | Asistencia de revisión, implementación parcial del generador del informe y de los diagramas, y redacción de partes del documento de diseño | Definió la arquitectura, los componentes y las decisiones; revisó y expuso el diseño | `entrega-diseno/README.md` (lo declaraba en esa entrega) |
+| 2.ª entrega (13/11) | Claude Code (Anthropic) | Implementación del patrón State con 409, autenticación JWT con roles, verificación de la mensajería JMS (MDB), primeros tests unitarios, el resumen de la entrega y el guion de defensa. También **redactó la lista de tarjetas sugeridas para el tablero** (`JIRA.md`) a partir de un prompt que pedía escribirlas «en lenguaje simple, como de estudiantes universitarios» | Rodrigo escribió el prompt con la consigna y las restricciones (sin SOAP, no tocar main, commits chicos); el equipo cargó las tarjetas en el tablero y revisó el código | Carpeta `.entrega2/` (`PROMPT.md`, `RESUMEN.md`, `JIRA.md`), en el historial del repositorio |
+
+**Corrección de una afirmación anterior.** `.entrega2/JIRA.md` decía «Las armamos nosotros a mano (no se cargaron solas)». Es inexacto. La carga en el tablero la hizo el equipo, pero el texto de las tarjetas lo redactó la IA. El prompt menciona «grupo 6» por un error de numeración que venía de la versión del diseño del 06/11 (`entrega-diseno/_version-06-11`). Somos el Grupo 5. Esa carpeta era material de trabajo de la 2.ª entrega. En la entrega final se quitó del árbol del repositorio (`.gitignore`), pero **sigue en el historial y se declara acá**.
+
+**Alcance.** Esta declaración registra todo el uso de IA que dejó rastro en el repositorio: commits con el trailer `Co-Authored-By: Claude`, prompts y documentos generados. El uso individual que no dejó rastro (por ejemplo, consultas para estudiar un tema) lo declara cada integrante en la defensa.
 
 ## 2. IA como componente del producto
 

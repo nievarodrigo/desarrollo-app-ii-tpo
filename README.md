@@ -166,7 +166,7 @@ Base: **`/ecommerce/api/v1`** · contrato completo en [`docs/openapi.yaml`](docs
 
 ## Calidad
 
-Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) en cada push: 7 jobs en paralelo, ≈ 5,5 min.
+Todo esto corre en la CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) en cada push: 7 jobs en paralelo, 7 min 24 s en el run del tag `v1.0-final`.
 
 | | |
 |---|---|

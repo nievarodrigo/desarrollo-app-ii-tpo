@@ -39,62 +39,62 @@ Precondición: WildFly
 Pasos: Endpoint protegido sin token / con rol insuficiente
 Esperado: 401 / 403 en Problem Details
 Automatizado: AutorizadorDeAccesoTest · Newman"
-CP-09 Otro cliente consulta y cancela el pedido de Ana,Test,Alta,testing negativo HU03,HU03,Rodrigo,Done,"HU HU03 · CA3
+CP-09 Otro cliente consulta y cancela el pedido de Ana,Test,Alta,testing negativo HU03,HU03,Iván,Done,"HU HU03 · CA3
 Precondición: Pedido de Ana
 Pasos: Otro cliente consulta y cancela el pedido de Ana
 Esperado: 404 en los dos (BOLA): nunca el dato
 Automatizado: FlujoPedidoTest · Newman 02"
-"CP-10 POST /pedidos con precio, total, estado y cliente en el cuerpo",Test,Alta,testing negativo HU02,HU02,Rodrigo,Done,"HU HU02 · CA4
+"CP-10 POST /pedidos con precio, total, estado y cliente en el cuerpo",Test,Alta,testing negativo HU02,HU02,Iván,Done,"HU HU02 · CA4
 Precondición: Cliente autenticado
 Pasos: POST /pedidos con precio, total, estado y cliente en el cuerpo
 Esperado: Se ignoran: total del catálogo, dueño del token
 Automatizado: PedidoServiceTest · Newman 02"
-"CP-11 Pedido con 0 ítems, 50 y 51 ítems, ítem repetido o nulo, cantidad 0 o negativa, ",Test,Alta,testing borde HU02,HU02,Rodrigo,Done,"HU HU02 · CA3
+"CP-11 Pedido con 0 ítems, 50 y 51 ítems, ítem repetido o nulo, cantidad 0 o negativa, ",Test,Alta,testing borde HU02,HU02,Iván,Done,"HU HU02 · CA3
 Precondición: Cliente autenticado
 Pasos: Pedido con 0 ítems, 50 y 51 ítems, ítem repetido o nulo, cantidad 0 o negativa, sin stock
 Esperado: 50 ítems → OK; el resto → 400
 Automatizado: PedidoServiceTest · LimitesDelPedidoTest"
-CP-12 Crear pedido → cola → MDB,Test,Alta,testing positivo HU02,HU02,Rodrigo,Done,"HU HU02 · CA1
+CP-12 Crear pedido → cola → MDB,Test,Alta,testing positivo HU02,HU02,Iván,Done,"HU HU02 · CA1
 Precondición: WildFly + Artemis
 Pasos: Crear pedido → cola → MDB
 Esperado: PENDIENTE → PROCESADO
 Automatizado: FlujoPedidoTest · E2E-02"
-CP-13 Cancelar el confirmado; confirmar el pendiente,Test,Alta,testing negativo HU06,HU06,Folco,Done,"HU HU06 · CA3
+CP-13 Cancelar el confirmado; confirmar el pendiente,Test,Alta,testing negativo HU06,HU06,Iván,Done,"HU HU06 · CA3
 Precondición: Pedido CONFIRMADO / PENDIENTE
 Pasos: Cancelar el confirmado; confirmar el pendiente
 Esperado: 409 en Problem Details
 Automatizado: PedidoStateTest · MatrizDeTransicionesTest · Newman 02"
-CP-14 POST /pedidos sin Idempotency-Key,Test,Alta,testing negativo HU05,HU05,Folco,Done,"HU HU05 · CA3
+CP-14 POST /pedidos sin Idempotency-Key,Test,Alta,testing negativo HU05,HU05,Iván,Done,"HU HU05 · CA3
 Precondición: Cliente autenticado
 Pasos: POST /pedidos sin Idempotency-Key
 Esperado: 400
 Automatizado: IdempotenciaPedidosTest · Newman 02"
-CP-15 Reenviar mismo cuerpo con K,Test,Alta,testing positivo HU05,HU05,Folco,Done,"HU HU05 · CA1
+CP-15 Reenviar mismo cuerpo con K,Test,Alta,testing positivo HU05,HU05,Iván,Done,"HU HU05 · CA1
 Precondición: Pedido aceptado con clave K
 Pasos: Reenviar mismo cuerpo con K
 Esperado: 202, mismo id, Idempotent-Replayed: true, sin pedido nuevo
 Automatizado: IdempotenciaPedidosTest · Newman 02"
-CP-16 Reusar K con otro cuerpo,Test,Alta,testing negativo HU05,HU05,Folco,Done,"HU HU05 · CA3
+CP-16 Reusar K con otro cuerpo,Test,Alta,testing negativo HU05,HU05,Iván,Done,"HU HU05 · CA3
 Precondición: Pedido aceptado con clave K
 Pasos: Reusar K con otro cuerpo
 Esperado: 422
 Automatizado: IdempotenciaPedidosTest · Newman 02"
-CP-17 Segunda llamada con la misma K,Test,Media,testing borde HU05,HU05,Folco,Done,"HU HU05 · CA3
+CP-17 Segunda llamada con la misma K,Test,Media,testing borde HU05,HU05,Iván,Done,"HU HU05 · CA3
 Precondición: Primera operación en curso
 Pasos: Segunda llamada con la misma K
 Esperado: 409 con Retry-After
 Automatizado: IdempotenciaPedidosTest"
-CP-18 Reintentar con la misma K,Test,Media,testing borde HU05,HU05,Folco,Done,"HU HU05 · CA3
+CP-18 Reintentar con la misma K,Test,Media,testing borde HU05,HU05,Iván,Done,"HU HU05 · CA3
 Precondición: Broker caído en el primer intento
 Pasos: Reintentar con la misma K
 Esperado: Se procesa (la clave se liberó)
 Automatizado: IdempotenciaPedidosTest"
-CP-19 GET con If-None-Match: E,Test,Media,testing positivo HU03,HU03,Nicolás,Done,"HU HU03 · CA2
+CP-19 GET con If-None-Match: E,Test,Media,testing positivo HU03,HU03,Iván,Done,"HU HU03 · CA2
 Precondición: Pedido con ETag E
 Pasos: GET con If-None-Match: E
 Esperado: 304 sin cuerpo
 Automatizado: EtagsTest · Newman 02"
-CP-20 Confirmar con If-Match viejo,Test,Alta,testing negativo HU06,HU06,Nicolás,Done,"HU HU06 · CA3
+CP-20 Confirmar con If-Match viejo,Test,Alta,testing negativo HU06,HU06,Iván,Done,"HU HU06 · CA3
 Precondición: Pedido consultado con ETag E y modificado después
 Pasos: Confirmar con If-Match viejo
 Esperado: 412, el pedido no cambia
@@ -174,7 +174,7 @@ Precondición: Misma IP
 Pasos: 31 consultas de IA en un minuto
 Esperado: La 31.ª → 429 con Retry-After; otra IP no se ve afectada
 Automatizado: LimiteDeConsultasTest"
-CP-36 Replay con la misma clave,Test,Media,testing borde HU05,HU05,Folco,Done,"HU HU05 · CA2
+CP-36 Replay con la misma clave,Test,Media,testing borde HU05,HU05,Iván,Done,"HU HU05 · CA2
 Precondición: Pedido ya PROCESADO
 Pasos: Replay con la misma clave
 Esperado: Devuelve el estado ACTUAL
@@ -189,17 +189,17 @@ Precondición: WildFly
 Pasos: Recorrido completo de la interfaz
 Esperado: Búsqueda, ingreso, compra y consulta correctos
 Automatizado: E2E-01..06 (Playwright)"
-CP-39 Confirmar dos veces,Test,Alta,testing positivo HU06,HU06,Folco,Done,"HU HU06 · CA1/CA2
+CP-39 Confirmar dos veces,Test,Alta,testing positivo HU06,HU06,Iván,Done,"HU HU06 · CA1/CA2
 Precondición: Pedido PROCESADO
 Pasos: Confirmar dos veces
 Esperado: Un único PedidoConfirmado con el contrato del diseño
 Automatizado: EventosPedidoTest"
-CP-40 El mismo evento llega dos veces a cada suscriptor,Test,Media,testing borde HU06,HU06,Folco,Done,"HU HU06 · CA1
+CP-40 El mismo evento llega dos veces a cada suscriptor,Test,Media,testing borde HU06,HU06,Iván,Done,"HU HU06 · CA1
 Precondición: Evento publicado
 Pasos: El mismo evento llega dos veces a cada suscriptor
 Esperado: Cada uno lo procesa una vez
 Automatizado: EventosPedidoTest · AdaptadoresMensajeriaTest"
-CP-41 Confirmar,Test,Alta,testing negativo HU06,HU06,Folco,Done,"HU HU06 · CA4
+CP-41 Confirmar,Test,Alta,testing negativo HU06,HU06,Iván,Done,"HU HU06 · CA4
 Precondición: Broker caído
 Pasos: Confirmar
 Esperado: 200 CONFIRMADO; evento pendiente que sale al volver
@@ -224,47 +224,47 @@ Precondición: WildFly
 Pasos: Llamar /api/productos sin versión
 Esperado: 404 (sólo existe /api/v1)
 Automatizado: manual (curl)"
-CP-46 Migrar y volver a ejecutar Flyway,Test,Alta,testing positivo HU02,HU02,Nicolás,Done,"HU HU02 · CA5
+CP-46 Migrar y volver a ejecutar Flyway,Test,Alta,testing positivo HU02,HU02,Folco,Done,"HU HU02 · CA5
 Precondición: Base vacía
 Pasos: Migrar y volver a ejecutar Flyway
 Esperado: V1–V5 una sola vez; Hibernate valida sin generar DDL
 Automatizado: DatosJpaTest"
-CP-47 Guardar/leer ítems y aplicar State válido e inválido,Test,Media,testing positivo HU02,HU02,Nicolás,Done,"HU HU02 · CA1
+CP-47 Guardar/leer ítems y aplicar State válido e inválido,Test,Media,testing positivo HU02,HU02,Folco,Done,"HU HU02 · CA1
 Precondición: Base migrada
 Pasos: Guardar/leer ítems y aplicar State válido e inválido
 Esperado: Mapper conserva datos; transición inválida no cambia el pedido
 Automatizado: DatosJpaTest"
-"CP-48 Repetir clave, variar huella, vencer 24 h, duplicar UNIQUE",Test,Alta,testing borde HU05,HU05,Nicolás,Done,"HU HU05 · CA2/CA3
+"CP-48 Repetir clave, variar huella, vencer 24 h, duplicar UNIQUE",Test,Alta,testing borde HU05,HU05,Folco,Done,"HU HU05 · CA2/CA3
 Precondición: Base migrada
 Pasos: Repetir clave, variar huella, vencer 24 h, duplicar UNIQUE
 Esperado: Replay persistente, 422/409, reutilización tras vencer
 Automatizado: DatosJpaTest"
-"CP-49 Fallar después de escribir pedido, clave y outbox",Test,Alta,testing negativo HU02,HU02,Nicolás,Done,"HU HU02 · CA5
+"CP-49 Fallar después de escribir pedido, clave y outbox",Test,Alta,testing negativo HU02,HU02,Folco,Done,"HU HU02 · CA5
 Precondición: Base migrada
 Pasos: Fallar después de escribir pedido, clave y outbox
 Esperado: Rollback completo de esa operación
 Automatizado: DatosJpaTest"
-CP-50 Falla el publicador del relay y después funciona,Test,Alta,testing negativo HU02,HU02,Nicolás,Done,"HU HU02 · CA5
+CP-50 Falla el publicador del relay y después funciona,Test,Alta,testing negativo HU02,HU02,Folco,Done,"HU HU02 · CA5
 Precondición: Outbox con fila pendiente
 Pasos: Falla el publicador del relay y después funciona
 Esperado: Intentos persistidos; publicado una vez
 Automatizado: DatosJpaTest · ConsumidoresYRelayTest"
-CP-51 Duplicar idMensaje; fallar entre efecto e inbox,Test,Alta,testing borde HU03,HU03,Nicolás,Done,"HU HU03 · CA1
+CP-51 Duplicar idMensaje; fallar entre efecto e inbox,Test,Alta,testing borde HU03,HU03,Folco,Done,"HU HU03 · CA1
 Precondición: Base migrada
 Pasos: Duplicar idMensaje; fallar entre efecto e inbox
 Esperado: Duplicado descartado; rollback de estado e inbox juntos
 Automatizado: DatosJpaTest"
-CP-52 Repetir evento en los 3 suscriptores y recrear el servicio,Test,Media,testing borde HU06,HU06,Nicolás,Done,"HU HU06 · CA1
+CP-52 Repetir evento en los 3 suscriptores y recrear el servicio,Test,Media,testing borde HU06,HU06,Folco,Done,"HU HU06 · CA1
 Precondición: Base migrada
 Pasos: Repetir evento en los 3 suscriptores y recrear el servicio
 Esperado: Un efecto persistido por suscriptor
 Automatizado: DatosJpaTest"
-"CP-53 CLI dos veces, crear/confirmar, kill -9 con broker caído",Test,Alta,testing negativo HU03,HU03,Nicolás,Done,"HU HU03 · CA4
+"CP-53 CLI dos veces, crear/confirmar, kill -9 con broker caído",Test,Alta,testing negativo HU03,HU03,Folco,Done,"HU HU03 · CA4
 Precondición: WildFly
 Pasos: CLI dos veces, crear/confirmar, kill -9 con broker caído
 Esperado: Datasource idempotente; outbox/inbox sobreviven
 Automatizado: resiliencia.sh · evidencias/persistencia-jpa.txt"
-CP-54 Cambiar el datasource a PostgreSQL,Test,Baja,testing positivo HU02,HU02,Nicolás,To Do,"HU HU02 · CA1
+CP-54 Cambiar el datasource a PostgreSQL,Test,Baja,testing positivo HU02,HU02,Folco,To Do,"HU HU02 · CA1
 Precondición: PostgreSQL
 Pasos: Cambiar el datasource a PostgreSQL
 Esperado: Mismas migraciones y transacciones
@@ -279,12 +279,12 @@ Precondición: WildFly
 Pasos: Registrar cuenta nueva → agregar → confirmar → Mis pedidos
 Esperado: Cuenta creada con JWT, pedido recibido, 1 fila en Mis pedidos
 Automatizado: e2e/tests/criticos.spec.mjs (E2E-02)"
-CP-57 Ingresar con correo inexistente y clave incorrecta,Test,Alta,testing negativo HU08,HU08,Iván,Done,"HU HU08 · CA3
+CP-57 Ingresar con correo inexistente y clave incorrecta,Test,Alta,testing negativo HU08,HU08,Tomás,Done,"HU HU08 · CA3
 Precondición: WildFly
 Pasos: Ingresar con correo inexistente y clave incorrecta
 Esperado: «Correo o contraseña incorrectos», sin token
 Automatizado: e2e/tests/criticos.spec.mjs (E2E-03)"
-CP-58 Abrir el menú de cuenta con cada rol,Test,Alta,testing negativo HU07,HU07,Iván,Done,"HU HU07 · CA3
+CP-58 Abrir el menú de cuenta con cada rol,Test,Alta,testing negativo HU07,HU07,Tomás,Done,"HU HU07 · CA3
 Precondición: Cuentas CLIENTE y ADMIN
 Pasos: Abrir el menú de cuenta con cada rol
 Esperado: CLIENTE sin panel de administración; ADMIN lo abre
@@ -314,7 +314,7 @@ Precondición: WildFly
 Pasos: Carpeta 01: registro, login, roles, JWT alterado/none/vencido
 Esperado: 201/200/409/400/401/403 según el caso
 Automatizado: api/GOMARKET.postman_collection.json"
-"CP-64 Carpeta 02: Idempotency-Key, ETag, State, BOLA",Test,Alta,testing negativo HU02,HU02,Folco,Done,"HU HU02 · CA1-CA4
+"CP-64 Carpeta 02: Idempotency-Key, ETag, State, BOLA",Test,Alta,testing negativo HU02,HU02,Iván,Done,"HU HU02 · CA1-CA4
 Precondición: WildFly
 Pasos: Carpeta 02: Idempotency-Key, ETag, State, BOLA
 Esperado: 202/400/401/403/404/409/412/422 según el caso
@@ -334,12 +334,12 @@ Precondición: Cuenta nueva
 Pasos: 5 logins fallidos y un 6.º con la clave correcta
 Esperado: 401 ×5 y 429 con Retry-After
 Automatizado: api/GOMARKET.postman_collection.json (carpeta 05)"
-"CP-68 Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA",Test,Alta,testing negativo —,—,Rodrigo,Done,"HU — · —
+"CP-68 Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA",Test,Alta,testing negativo —,—,Nicolás,Done,"HU — · —
 Precondición: WildFly, token CLIENTE
 Pasos: Schemathesis: ejemplos + fuzzing sobre catálogo, pedidos e IA
 Esperado: 642 casos: código documentado, Content-Type, esquema, nunca 5xx
 Automatizado: scripts/pruebas/contrato.sh"
-"CP-69 Schemathesis sobre /admin/*, /auth/usuarios y confirmar",Test,Media,testing negativo —,—,Rodrigo,Done,"HU — · —
+"CP-69 Schemathesis sobre /admin/*, /auth/usuarios y confirmar",Test,Media,testing negativo —,—,Nicolás,Done,"HU — · —
 Precondición: WildFly, token ADMIN
 Pasos: Schemathesis sobre /admin/*, /auth/usuarios y confirmar
 Esperado: 315 casos conformes al contrato
@@ -354,22 +354,22 @@ Precondición: Usuario JMS de prueba
 Pasos: Mensaje veneno
 Esperado: En la DLQ tras 3 entregas
 Automatizado: scripts/pruebas/resiliencia.sh (R2)"
-"CP-72 k6: 50 VU × 5 min sobre GET /productos, POST /pedidos, GET /pedidos/{id}",Test,Alta,testing borde HU01/HU02/HU03,HU01/HU02/HU03,Folco,Done,"HU HU01/HU02/HU03 · —
+"CP-72 k6: 50 VU × 5 min sobre GET /productos, POST /pedidos, GET /pedidos/{id}",Test,Alta,testing borde HU01/HU02/HU03,HU01/HU02/HU03,Nicolás,Done,"HU HU01/HU02/HU03 · —
 Precondición: WildFly, cuenta cliente
 Pasos: k6: 50 VU × 5 min sobre GET /productos, POST /pedidos, GET /pedidos/{id}
 Esperado: p95 < 500 ms, errores < 1 %
 Automatizado: carga/carga.js"
-CP-73 ZAP baseline + activo autenticado sobre el OpenAPI,Test,Alta,testing negativo —,—,Iván,Done,"HU — · —
+CP-73 ZAP baseline + activo autenticado sobre el OpenAPI,Test,Alta,testing negativo —,—,Nicolás,Done,"HU — · —
 Precondición: WildFly, token ADMIN
 Pasos: ZAP baseline + activo autenticado sobre el OpenAPI
 Esperado: 0 alertas High
 Automatizado: scripts/pruebas/zap.sh"
-CP-74 gitleaks git,Test,Alta,testing negativo —,—,Iván,Done,"HU — · —
+CP-74 gitleaks git,Test,Alta,testing negativo —,—,Rodrigo,Done,"HU — · —
 Precondición: Repo clonado con todo el historial
 Pasos: gitleaks git
 Esperado: 0 secretos (5 falsos positivos justificados en .gitleaksignore)
 Automatizado: job seguridad"
-CP-75 Trivy sobre pom.xml y el WAR,Test,Alta,testing negativo —,—,Iván,Done,"HU — · —
+CP-75 Trivy sobre pom.xml y el WAR,Test,Alta,testing negativo —,—,Rodrigo,Done,"HU — · —
 Precondición: WAR empaquetado
 Pasos: Trivy sobre pom.xml y el WAR
 Esperado: 0 CVE altas o críticas
@@ -389,7 +389,7 @@ Precondición: Runner con Docker
 Pasos: docker compose up --build
 Esperado: Healthcheck OK y catálogo responde
 Automatizado: job docker"
-CP-79 Los 49 pares estado × evento,Test,Alta,testing negativo HU06,HU06,Folco,Done,"HU HU06 · CA3
+CP-79 Los 49 pares estado × evento,Test,Alta,testing negativo HU06,HU06,Iván,Done,"HU HU06 · CA3
 Precondición: —
 Pasos: Los 49 pares estado × evento
 Esperado: 17 válidos al estado esperado; 32 inválidos → 409 sin cambiar el pedido
@@ -404,7 +404,7 @@ Precondición: —
 Pasos: Salida del modelo con HTML, control, categoría/orden/precio fuera de contrato
 Esperado: Descartada → fallback
 Automatizado: ValidacionSalidaModeloTest"
-CP-82 GET /pedidos con cada token y sin token,Test,Alta,testing positivo HU09,HU09,Rodrigo,Done,"HU HU09 · CA1/CA3
+CP-82 GET /pedidos con cada token y sin token,Test,Alta,testing positivo HU09,HU09,Iván,Done,"HU HU09 · CA1/CA3
 Precondición: Dos clientes con pedidos
 Pasos: GET /pedidos con cada token y sin token
 Esperado: Sólo los propios (máx. 50) / 401
@@ -414,7 +414,7 @@ Precondición: Mensaje en la DLQ
 Pasos: Reprocesar con pedido esperando / ya avanzado / sin pedido / id inexistente
 Esperado: 200 y sale de la DLQ / 409 / 422 / 404
 Automatizado: ReprocesoDlqTest · Newman 03"
-"CP-84 Cabeceras en tienda, API y raíz del servidor",Test,Alta,testing negativo —,—,Iván,Done,"HU — · —
+"CP-84 Cabeceras en tienda, API y raíz del servidor",Test,Alta,testing negativo —,—,Rodrigo,Done,"HU — · —
 Precondición: —
 Pasos: Cabeceras en tienda, API y raíz del servidor
 Esperado: CSP sin unsafe-*, HSTS, nosniff, DENY; sin CORS
@@ -439,12 +439,12 @@ Precondición: —
 Pasos: Búsqueda de 100 y de 101 caracteres
 Esperado: 100 → 200; 101 → 400
 Automatizado: Newman 00"
-CP-89 PIT sobre *.domain y *.service,Test,Alta,testing positivo —,—,Rodrigo,Done,"HU — · —
+CP-89 PIT sobre *.domain y *.service,Test,Alta,testing positivo —,—,Nicolás,Done,"HU — · —
 Precondición: —
 Pasos: PIT sobre *.domain y *.service
 Esperado: Mutation score ≥ 60 %
 Automatizado: pitest-maven (job backend)"
-"CP-91 Registrar, reiniciar (EntityManager nuevo / kill -9) e ingresar; re-registrar el",Test,Alta,testing borde HU08,HU08,Nicolás,Done,"HU HU08 · CA1
+"CP-91 Registrar, reiniciar (EntityManager nuevo / kill -9) e ingresar; re-registrar el",Test,Alta,testing borde HU08,HU08,Folco,Done,"HU HU08 · CA1
 Precondición: Base migrada (V5)
 Pasos: Registrar, reiniciar (EntityManager nuevo / kill -9) e ingresar; re-registrar el mismo correo con rol ADMIN
 Esperado: La cuenta sobrevive; el re-registro no la pisa ni escala el rol
@@ -474,7 +474,7 @@ Precondición: WildFly
 Pasos: Cuerpo de 64 KB y de 100 KB a la API
 Esperado: 64 KB pasa; 100 KB → 413 en Problem Details
 Automatizado: TamanioMaximoFilterTest · prueba en vivo"
-CP-90 Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles,Test,Media,testing borde HU06,HU06,Folco,Done,"HU HU06 · CA1
+CP-90 Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles,Test,Media,testing borde HU06,HU06,Iván,Done,"HU HU06 · CA1
 Precondición: —
 Pasos: Suscriptores del tópico y DLQ con mensajes duplicados o ilegibles
 Esperado: Idempotentes; ilegible → rollback; la DLQ nunca relanza

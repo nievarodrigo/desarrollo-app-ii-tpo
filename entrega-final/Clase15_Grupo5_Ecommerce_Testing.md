@@ -50,7 +50,7 @@ Todas las historias comprometidas en la entrega de diseño (06/11) más las dos 
 | Nivel | Qué cubre | Herramienta | Cuándo |
 |---|---|---|---|
 | Unitario backend | Reglas de negocio, State (matriz completa), idempotencia, ETag, JWT, autorización, gateway de IA, circuit breaker, mappers de error, adaptadores JMS con dobles | JUnit 5 + Mockito (305 tests) | Cada push (job `backend`) |
-| Integración con base real | Repository, Data Mapper, outbox, inbox, migraciones Flyway V1–V4 y rollback | JUnit + Hibernate + H2 (`DatosJpaTest`) | Cada push |
+| Integración con base real | Repository, Data Mapper, outbox, inbox, migraciones Flyway V1–V6, stock concurrente y rollback | JUnit + Hibernate + H2 en memoria (`DatosJpaTest`, `UsuarioJpaTest`, `InventarioJpaTest`). **Limitación:** no usamos Testcontainers ni Arquillian; la base y el broker reales (WildFly + Artemis) se prueban en el job `sistema` | Cada push |
 | Mutación | Que los tests detecten cambios en el código de negocio | PIT (umbral 60 %) | Cada push |
 | Unitario front | Carrito, catálogo, usuario, cliente HTTP (timeout, 401), avisos, menú, mis pedidos | `node --test` (110 tests) | Cada push (job `frontend`) |
 | API | Los 20 endpoints con éxito y error, más los ataques del eje D | Newman (75 requests, 150 aserciones) | Cada push (job `sistema`, contra WildFly real) |
@@ -260,7 +260,7 @@ Tipos: **positivo** (camino feliz), **negativo** (entrada inválida, permiso ins
 
 ## 5. Informe de ejecución
 
-Ejecución en GitHub Actions sobre la rama `entrega-final` (run 46979782321 y anteriores del 02/12) y la misma suite en local. El run definitivo será el del tag `v1.0-final`. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código, con resultados idénticos (291/0/0 y 110/0). El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
+Ejecución en GitHub Actions sobre el tag `v1.0-final` (run 46981275004, 7/7 jobs en verde) y la misma suite en local. **0 tests inestables (flaky) en las suites de tests** (la única intermitencia del pipeline es la alerta de ZAP de DEF-17, que no es un test). Las suites de Java y JS se corrieron 3 veces seguidas sin cambios de código sobre el código del tag (02/12), con resultados idénticos: 305 tests, 0 fallas, 0 errores en Java, y 110/0 en JS. El job `sistema` (Newman, contrato, E2E, accesibilidad y resiliencia) pasó en las 8 corridas de CI del 02/12. Las cuentas y claves descartables hacen que repetir la suite no dependa del estado que dejó la corrida anterior.
 
 ### 5.1 Totales por nivel
 
@@ -277,7 +277,7 @@ Ejecución en GitHub Actions sobre la rama `entrega-final` (run 46979782321 y an
 | Carga (k6, humo en CI / completa) | 45 s × 20 VU / 5 min × 50 VU | umbrales OK | 0 | 0 | 45 s / 5 min |
 | Seguridad dinámica (ZAP) | baseline + activo | 0 High | — | 0 | ≈ 3 min |
 | Secretos + dependencias | todo el historial + WAR | 0 / 0 | — | 0 | ≈ 30 s |
-| **Pipeline completo** | 7 jobs en paralelo | 7 | 0 | 0 | **≈ 5,5 min** (máx. 15) |
+| **Pipeline completo** | 7 jobs en paralelo | 7 | 0 | 0 | **7 min 24 s** (máx. 15) |
 
 Criterios de aceptación: **38 de 38 ejecutados y pasados (100 %)**, en las 9 HU. Ningún criterio de una HU Must falla.
 
@@ -332,9 +332,9 @@ Quality Gate **«Catedra DAPII»**, creado con las condiciones de la cátedra y 
 | Vulnerabilidades | 0 | 0 | ✅ |
 | Duplicación | 0,0 % | ≤ 3 % | ✅ |
 | Security hotspots revisados | 100 % (0 hotspots) | 100 % | ✅ |
-| Mantenibilidad | A (46 code smells, ninguno bloqueante ni crítico) | informativo | ✅ |
+| Mantenibilidad | A (53 code smells, ninguno bloqueante ni crítico) | informativo | ✅ |
 
-9.264 líneas analizadas (Java + JavaScript). El primer análisis encontró **33 bugs y 3 vulnerabilidades** (DEF-13); se corrigieron todos antes del tag. Captura: resumen del job `sonarqube` en el run del tag.
+9.526 líneas analizadas (Java + JavaScript). El primer análisis encontró **33 bugs y 3 vulnerabilidades** (DEF-13); se corrigieron todos antes del tag. Captura: resumen del job `sonarqube` en el run del tag.
 
 ---
 

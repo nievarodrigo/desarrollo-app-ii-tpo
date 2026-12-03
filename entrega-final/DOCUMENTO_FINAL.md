@@ -51,7 +51,7 @@ Dominio propio aprobado al inicio del cuatrimestre: un **e-commerce de tecnolog�
 │  Negocio        CatalogoService · PedidoService (@Transactional) · AuthService · GatewayIA       │
 │                 IdempotenciaPedidos · ReprocesoDlq · patrón State (EstadosPedido)                │
 │  Datos          Repositories (puertos) → PedidoJpa, UsuarioJpa, OutboxPedidos, RegistroDeMensajes│
-│                 CatalogoEnMemoria (JSON semilla) · Flyway V1–V5 · datasource GomarketDS (H2)     │
+│                 CatalogoEnMemoria (JSON semilla) · Flyway V1–V6 · datasource GomarketDS (H2)     │
 │  Mensajería     ProcesarPedidoQueue ──► ProcesarPedidoMDB            (punto a punto)              │
 │  (Artemis)      PedidoConfirmadoTopic ─► NotificacionMDB · AuditoriaMDB · EstadisticasMDB (pub/sub)│
 │                 ProcesarPedidoDLQ ─────► MensajesMuertosMDB → buzón → reproceso (ADMIN)          │
@@ -157,7 +157,7 @@ Evitamos agregar patrones sin un problema que los justifique ("patronitis", Clas
 | Aspecto | Resultado | Dónde |
 |---|---|---|
 | Arranque reproducible (G1) | Un comando, 136 s en una máquina limpia; también `docker compose up` | ADR-015, jobs `sistema` y `docker` |
-| Pipeline (G3) | 7 jobs en paralelo, ≈ 5 min, en verde en la rama `entrega-final` (run 46979782321); el run definitivo es el del tag | `.github/workflows/ci.yml` |
+| Pipeline (G3) | 7 jobs en paralelo, en verde sobre el tag `v1.0-final` (run 46981275004: 7 min 24 s, máximo 15) | `.github/workflows/ci.yml` |
 | Cobertura de negocio | 90,5 % de líneas / 80,1 % de ramas (falla el build si baja de 80/70) | JaCoCo |
 | Mutation score | 85 % (umbral 60 %); 8 de 8 mutaciones manuales detectadas | PIT |
 | Quality Gate | Aprobado: rating A en confiabilidad y seguridad, 0 vulnerabilidades, 0 % de duplicación | SonarQube |
@@ -244,16 +244,16 @@ Base `/ecommerce/api/v1`. Contrato completo en `docs/openapi.yaml` (OpenAPI 3.1)
 
 La 2.ª entrega fue el punto de inflexión. No falló el sistema: falló que nada se podía verificar. A partir de ahí adoptamos una regla que se ve en toda esta entrega: **una afirmación sin un test, un reporte o un comando que la reproduzca no va en el informe**. Gracias a esa regla encontramos, antes que la cátedra, una mutación que ningún test detectaba, un escaneo de dependencias que en realidad no corría y 33 bugs de análisis estático.
 
-## Anexo C · Propuesta de reparto de la defensa (a confirmar por el equipo)
+## Anexo C · Roles del equipo y reparto de la defensa
 
-Propuesta armada a partir de los responsables de la matriz SEC de la Clase 11 y de los guiones de defensa anteriores. **El equipo la tiene que confirmar o corregir antes del viernes.** La misma propuesta está en la columna «Responsable» de la especificación de casos y en los CSV de Jira.
+Roles acordados por el equipo. El mismo reparto está en la columna «Responsable» de los CSV de casos y defectos y en las tarjetas del Trello. El responsable es el **dueño del área**: verifica sus casos y defectos y conduce ese tema en la defensa. La implementación de buena parte del código y de las correcciones la hizo Rodrigo con Claude Code; queda registrada en los commits y en la declaración de uso de IA.
 
 | Integrante | Área |
 |---|---|
-| Nicolás Massimino | **QA del equipo**: conduce la prueba (estrategia, métricas, riesgos, defectos). Mensajería (cola, DLQ, reproceso), persistencia (JPA, Flyway, outbox/inbox) y resiliencia |
-| Rodrigo Nieva | Pedido (REST, idempotencia, Problem Details), gateway de IA, CI y análisis estático |
-| Tomás Ruzak | Front (catálogo, carrito, usuario), E2E y accesibilidad |
-| Iván Karkoszka | Seguridad: JWT, roles, matriz SEC, ZAP, gitleaks y Trivy |
-| Folco Suarez | Patrón State, idempotencia, pub/sub, reserva de stock y carga |
+| Rodrigo Nieva · **Líder** | Coordinación, arquitectura, pipeline de CI, análisis estático (Sonar, gitleaks, Trivy), gateway de IA, arranque con un comando y Docker |
+| Iván Karkoszka · **Back** | API REST de pedidos, patrón State (409), Idempotency-Key, ETag, eventos pub/sub, autenticación JWT, roles y bloqueo por intentos |
+| Tomás Ruzak · **Front** | Tienda (catálogo, carrito, usuario, Mis pedidos), cliente HTTP, E2E con Playwright y accesibilidad |
+| Folco Suarez · **Datos** | JPA y Data Mapper, migraciones Flyway V1–V6, outbox/inbox, usuarios persistentes y reserva de stock |
+| Nicolás Massimino · **QA** | Conduce la prueba: estrategia, métricas, riesgos y defectos; mensajería y resiliencia (DLQ, kill -9), contrato (Schemathesis), carga (k6), ZAP y mutation testing |
 
 Cualquier integrante puede ser interrogado sobre cualquier parte. Este reparto define quién conduce cada tema, no quién lo sabe.

@@ -31,3 +31,6 @@ __pycache__/
 /carga/resultado.json
 /.schemathesis/
 /carga/resultado.txt
+
+# Material de trabajo de la 2.ª entrega (declarado en entrega-final/DECLARACION_USO_IA.md, sección 1.2)
+/.entrega2/
