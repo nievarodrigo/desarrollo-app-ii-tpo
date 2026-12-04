@@ -35,6 +35,7 @@ import { TEMAS, temaActual, aplicarTema } from './compartido/tema.js';
 import { precio, numero } from './compartido/formato.js';
 import { arteProducto } from './compartido/arte.js';
 import { abrirCapa, cerrarCapa } from './compartido/capa-modal.js';
+import { pareceDatoPersonal } from './compartido/datos-personales.js';
 import { iniciarMenuMovil } from './compartido/menu-movil.js';
 import { avisar } from './compartido/avisos.js';
 import { ErrorDeRed, hayBackend, obtener, publicar } from './compartido/cliente-http.js';
@@ -437,6 +438,11 @@ function iniciarFiltros() {
  * Varita (`forzarIA`): cualquier consulta pasa por la IA, sin mínimo de palabras.
  */
 async function buscarConEnter(consulta, { forzarIA = false } = {}) {
+  /* Una tarjeta o un correo no se buscan, responda o no el gateway de IA. */
+  if (pareceDatoPersonal(consulta)) {
+    avisar('¿Podés reformular? Usá precios en pesos y sin datos personales.', 'alerta');
+    return;
+  }
   const esFrase = forzarIA || consulta.split(/\s+/).length >= 3;
   if (esFrase && (await hayBackend())) {
     if (busquedaIA.ocupado) return;
